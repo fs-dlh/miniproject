@@ -72,8 +72,8 @@ Feature slugs are new: the sprint-1 file carried none.
   3. Given the service restarts, then the remaining recipes are still there.
   4. Given the container is stopped and started again on the same `/data`, then the recipes are still there.
   5. Given the app is redeployed (new image, same `/data`), then the recipes are still there.
-- **Traces:** derives_from (docs/project.md § Requirements, § Technology) | tested_by (TST-011, TST-012) | supersedes (—) | superseded_by (—)
-- **Note:** criteria 4 and 5 have no test yet. Criterion 3 is TST-012. TASK-003 in this sprint closes 4 and 5.
+- **Traces:** derives_from (docs/project.md § Requirements, § Technology) | tested_by (TST-011, TST-012, TST-020) | supersedes (—) | superseded_by (—)
+- **Note:** criterion 3 is TST-012 (app restart). Criteria 4 and 5 were verified on 2026-12-10 by TST-020 (`tests/e2e/container_check.sh`) — see evidence TCP-001.
 
 ### REQ-004 — Use the interface in her languages
 - **Feature:** ui-languages
@@ -113,7 +113,7 @@ Feature slugs are new: the sprint-1 file carried none.
 |---|---|---|---|---|
 | REQ-001 | recipe-crud | 1 | TST-001…006 | — |
 | REQ-002 | find-and-read | 1 | TST-007…010 | — |
-| REQ-003 | shared-store | 1 | TST-011, TST-012 | TASK-003 (criteria 4–5) |
+| REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | — (to be written) | TASK-002 |
 

@@ -412,3 +412,25 @@ Consequences:
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+### DEC-011 — Amendment (2026-12-10, RVW-074)
+
+The original decision required "a redeploy timestamp between the phases" and nothing that marks either phase.
+RVW-074 showed the gap concretely: TCP-011 contains every field the decision lists — `url`, both manifests, both
+containers, `redeploy_at`, the marker, both statuses — and still cannot exclude a `verify` that ran *before* the
+redeploy, because Coolify keeps the replaced container serving until the new one passes health. Such a `verify`
+passes with zero survival, deletes the marker, and produces a byte-identical record.
+
+**Amended requirement.** The record must carry `phase1_at` and `phase2_at`, emitted by `deploy_check.sh` itself
+(`PHASE_AT=$(date -u …)`), plus the start/finish window of the deployment that created `container_before` and of
+the one that created `container_after`, and they must satisfy:
+
+```
+phase1_at < deploy_after.started_at < deploy_after.finished_at < phase2_at
+```
+
+A record that does not satisfy this ordering is **rejected, not downgraded** — the same disposition the original
+decision gave to a missing image change. TCP-012 is the first record written under the amended rule; TCP-011 is
+superseded and left intact, including its missing timestamps, as the evidence of why this amendment exists.
+
+Traces: RVW-074, DES-009, TCP-011, TCP-012.

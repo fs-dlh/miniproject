@@ -32,6 +32,10 @@ A deploy is evidenced by one block in the sprint's TCP, with these fields:
 | Field | Why it is required |
 |---|---|
 | `url` | the origin actually probed — not the intended one |
+| `phase1_at` | wall-clock of the `add` run, **emitted by the script** (`PHASE_AT=`), never typed by the operator |
+| `phase2_at` | wall-clock of the `verify` run, same source |
+| `deploy_before` | the deployment that created `container_before`: its uuid and its **start/finish** timestamps |
+| `deploy_after` | the deployment that replaced it: uuid and start/finish timestamps |
 | `image_before` | image id or digest of the running container **before** the redeploy |
 | `image_after` | image id or digest **after** — must differ, or no redeploy happened |
 | `container_before` / `container_after` | container ids; the second is a new container, not a restart |
@@ -40,9 +44,22 @@ A deploy is evidenced by one block in the sprint's TCP, with these fields:
 | `phase1_status`, `phase2_status` | `add` / `verify` exit codes |
 | `rss_mib` | the measured figure against REQ-101 criterion 1, re-taken on the real host |
 
+**The ordering invariant (DES-009, amended after RVW-074):**
+
+```
+phase1_at  <  deploy_after.started_at  <  deploy_after.finished_at  <  phase2_at
+```
+
+A `verify` that runs before the replacement container exists answers from the container being replaced — it
+passes with zero survival and deletes the marker, leaving a record that looks identical to a real one. Coolify
+keeps the old container serving until the new one passes health (`Waiting 5 seconds for the proxy to send
+traffic`), so the window is real, not hypothetical. `redeploy_at` alone cannot exclude it: the two ends of the
+interval must be observed, which is why both phases print their own clock and both deployments contribute their
+log window.
+
 **The attribution rule (DES-009):** a `verify` PASS with no `image_before ≠ image_after` is **not evidence** that
-data survived a redeploy. It is evidence that data survived *nothing*. The record is rejected rather than
-downgraded.
+data survived a redeploy. It is evidence that data survived *nothing*. A record whose phase timestamps do not
+satisfy the ordering invariant is likewise **rejected rather than downgraded**.
 
 **Why container ids as well as image ids.** A restart keeps the container's writable layer; only a new container
 tests the mount. Sprint 3's negative control proved this: with no volume, a `docker restart` still kept the data.

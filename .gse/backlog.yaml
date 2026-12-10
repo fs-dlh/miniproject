@@ -1,17 +1,15 @@
-# .gse/backlog.yaml — the pool. Delivered tasks live in backlog-archive.yaml.
 gse:
   type: backlog
   sprint: null
   status: draft
-  created: "2026-12-10"
-  updated: "2026-12-10T14:00:00Z"
-
+  created: '2026-12-10'
+  updated: '2026-12-10T14:00:00Z'
 tasks:
 - id: TASK-001
   title: Write the four requirements (REQ-001..004) from docs/project.md and trace
     the 16 existing tests to them
   artefact_type: doc
-  status: open
+  status: done
   sprint: null
   origin: assess
   origin_ref: GAP-01
@@ -23,6 +21,9 @@ tasks:
     derives_from:
     - GAP-01
   created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Satisfied by the adopting /gse:reqs pass: REQ-001..004 exist and
+    are traced. The only gap (a DES- artefact) was deliberately not backfilled.'
 - id: TASK-004
   title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
     unit and notes'
@@ -40,8 +41,8 @@ tasks:
 - id: TASK-006
   title: Close the five LOW review findings (RVW-017..021)
   artefact_type: code
-  status: open
-  sprint: null
+  status: planned
+  sprint: 4
   origin: compound
   origin_ref: RVW-017
   complexity: 1
@@ -53,13 +54,16 @@ tasks:
     - RVW-020
     - RVW-021
   created: '2026-12-10'
+  git:
+    branch: gse/sprint-04/feat/low-findings
+    branch_status: planned
 - id: TASK-008
   title: Prove the ARM64 build on the course server (REQ-101 second half)
   note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
     box is x86_64 native; clients (iPhone/tablet) run no app code. Only the course
     build is a platform question.'
   artefact_type: config
-  status: open
+  status: done
   sprint: null
   origin: compound
   origin_ref: section-2
@@ -69,11 +73,14 @@ tasks:
     derives_from:
     - REQ-101
   created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Folded into TASK-010: the first deploy IS the ARM64 proof. Two tasks
+    for one act would double-count the same evidence.'
 - id: TASK-009
   title: Record the Lightweight override as a decision, and the review trigger before
     the first deploy
   artefact_type: doc
-  status: open
+  status: done
   sprint: null
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/2
@@ -86,22 +93,28 @@ tasks:
     derives_from:
     - DEC-005
   created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Moot after DEC-006: the Lightweight override it was meant to document
+    no longer exists. Its review-before-deploy trigger is now guaranteed by Full mode.'
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: open
-  sprint: null
+  status: planned
+  sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: 'Closes REQ-101 criterion 2 (the only unproven criterion). Needs a Hetzner
-    account and a paid instance — cost Gate at /gse:deploy. Also records DEC: browser
-    tests are excluded from TEST_CMD by marker (-m ''not visual'').'
+  note: Covers TASK-008 (the ARM64 proof is this deploy). Needs a Hetzner account
+    and a paid instance — cost Gate at /gse:deploy. Also records the DEC excluding
+    browser tests from TEST_CMD.
   traces:
     derives_from:
     - REQ-101
     implements:
     - REQ-101
   created: '2026-12-10'
+  git:
+    branch: gse/sprint-04/chore/first-deploy
+    branch_status: planned

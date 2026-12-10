@@ -4,10 +4,10 @@ gse:
   updated: "2026-12-10T11:50:00Z"
 
 project: RecipeBox
-current_sprint: 3
-current_phase: LC03
-last_activity: compound
-last_activity_timestamp: "2026-12-10T13:45:00Z"
+current_sprint: 4
+current_phase: LC01
+last_activity: plan
+last_activity_timestamp: "2026-12-10T14:20:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -33,25 +33,9 @@ sprints:
 
 activity_history:
   - activity: plan
-    completed_at: "2026-12-10T11:50:00Z"
-    sprint: 3
-    notes: "Sprint 3 opened (PLN-002): TASK-005 coverage + TASK-007 visual automation, 3 pts. Home install deferred to 18:00."
-  - activity: reqs
-    completed_at: "2026-12-10T11:58:00Z"
-    sprint: 3
-    notes: "7 active REQs: REQ-101 changed (three-machine deployment), REQ-102 added (coverage ≥ 60%)."
-  - activity: produce
-    completed_at: "2026-12-10T12:05:00Z"
-    sprint: 3
-    notes: "TASK-005 to review: pytest-cov + --cov-fail-under=60; measured 90.39% (TCP-004)."
-  - activity: produce
-    completed_at: "2026-12-10T12:20:00Z"
-    sprint: 3
-    notes: "TASK-007 to review: browser harness (now 68 cases, TCP-007); found the brand link at 95x29px and fixed it."
-  - activity: compound
-    completed_at: "2026-12-10T13:45:00Z"
-    sprint: 3
-    notes: "10 observations in 5 themes; local export only. Delivered tasks archived; ARC 0 (no seeding in Lightweight)."
+    completed_at: "2026-12-10T14:20:00Z"
+    sprint: 4
+    notes: "Sprint 4 opened in Full mode (PLN-003): TASK-010 deploy + TASK-006 LOW findings, 3/3. COLLECT and ASSESS skipped with recorded reasons."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
 counters:
   fix_attempts_on_current_symptom: 0
@@ -59,11 +43,12 @@ counters:
 
 sessions_without_progress: 0
 task_status_snapshot:
-  TASK-001: open
-  TASK-002: delivered
-  TASK-003: delivered
+  TASK-001: done
   TASK-004: open
-  TASK-005: open
+  TASK-006: planned
+  TASK-008: done
+  TASK-009: done
+  TASK-010: planned
 
 health:
   score: 9.2

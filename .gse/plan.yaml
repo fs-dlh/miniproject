@@ -1,63 +1,61 @@
-# The living sprint plan — single source of truth for planning state (PLN-002).
-id: PLN-002
-sprint: 3
-mode: lightweight
-status: completed
+# The living sprint plan — single source of truth for planning state (PLN-003).
+id: PLN-003
+sprint: 4
+mode: full
+status: active
 goal: >
-  Close the two evidence gaps the card still carries — a measured coverage number, and automated checks
-  for the visual claims that today rest on manual screenshots — so nothing in the demo is believed
-  only because a human looked at it once.
+  Put the app where the demo runs: the first deploy on the course server, which is also the only way to
+  prove REQ-101 criterion 2 (the ARM64 build). Close the five LOW review findings in the same sprint so
+  the delivered tree has no open finding older than one sprint.
 
 tasks:
-  - id: TASK-005
+  - id: TASK-010
     order: 1
-    title: "Coverage run and test evidence (pytest-cov)"
-    complexity: 1
-    branch: "gse/sprint-03/test/coverage-evidence"
-  - id: TASK-007
-    order: 2
-    title: "Automate the visual claims: 44 px tap targets, no horizontal scroll at 3 viewports"
+    title: "First deploy on the course server (ARM64) + DEC for the CI test exclusion"
     complexity: 2
-    branch: "gse/sprint-03/test/visual-automation"
+    branch: "gse/sprint-04/chore/first-deploy"
+    note: "Absorbs TASK-008: the deploy is the ARM64 proof."
+  - id: TASK-006
+    order: 2
+    title: "Close the five LOW review findings (RVW-017…021)"
+    complexity: 1
+    branch: "gse/sprint-04/feat/low-findings"
 
 budget:
   total: 3
-  consumed: 3
-  remaining: 0
+  consumed: 0
+  remaining: 3
 
 workflow:
-  expected: [plan, reqs, produce, deliver]
+  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
     - activity: plan
-      completed_at: "2026-12-10T11:50:00Z"
-      notes: "Sprint 3 opened: TASK-005 + TASK-007 (3 pts). Home install (TASK-004) parked until 18:00 — the user is at the course, not at the home machine."
-    - activity: fix
-      completed_at: "2026-12-10T12:45:00Z"
-      notes: "HIGH pass: RVW-032 (TST-031 rewritten), RVW-033 (RSS asserted, ARM64 deferred), RVW-034 (topology + run.sh). 16 MEDIUM open."
-    - activity: review
-      completed_at: "2026-12-10T12:40:00Z"
-      notes: "7 reviewers, 21 findings (3 HIGH, 16 MEDIUM, 2 LOW). TST-031 cannot fail; REQ-101 unverified; visual suite runs in no gate."
-    - activity: reqs
-      completed_at: "2026-12-10T11:58:00Z"
-      notes: "REQ-101 restated for three machines (DEC-005); REQ-102 added (coverage floor 60%) so TASK-005 has a requirement to trace to."
-  active: deliver
-  pending: []
+      completed_at: "2026-12-10T14:20:00Z"
+      notes: "Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points. TASK-001, TASK-008 and TASK-009 closed as bookkeeping."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped:
-    - activity: preview
-      reason: "No new screen this sprint. One CSS rule changed existing geometry (.brand 95x29 -> 95x44, found by the new harness), which a preview would not have caught — corrected after RVW-048."
+    - activity: collect
+      reason: "PLAN was invoked directly. The inventory was refreshed minutes earlier by /gse:health (8 dimensions, traceability 5.8) and the pool was re-read in the same turn. Recorded as a deviation, not silently."
+    - activity: assess
+      reason: "Same: the goal coverage was measured by /gse:health, which found traceability 5.8 as the only gap. ASSESS will run properly at sprint 5's opening."
 
 coherence:
-  last_evaluated: "2026-12-10T11:58:00Z"
-  scope_changes: []
+  last_evaluated: "2026-12-10T14:20:00Z"
+  scope_changes:
+    - timestamp: "2026-12-10T14:20:00Z"
+      trigger: plan
+      description: "TASK-008 folded into TASK-010; TASK-001 and TASK-009 closed as moot/satisfied"
+      budget_impact: "-2 pts"
   alerts: []
 
 risks:
-  - description: "Playwright would enter dev dependencies, and the image build runs `uv sync --frozen`, which installs dev dependencies too."
-    mitigation: "Put the browser tooling in its own dependency group (or install it outside the image) and check the image size before/after; the 205 MB image is a course constraint."
-  - description: "REQ-101 and the sprint-2 release notes are frozen with the old architecture wording."
-    mitigation: "REQS carries REQ-101 as `Changed: sprint 3`; DEC-005 is the durable record. No edit to the frozen sprint."
-  - description: "A coverage number can flatter: integration tests exercise routes, so line coverage may be high while the UI claims stay untested."
-    mitigation: "Report the number and the untested areas together; never quote the percentage alone."
+  - description: "The deploy needs a paid Hetzner instance and an account; nothing is provisioned until the cost Gate in /gse:deploy."
+    mitigation: "The Gate is explicit; the sprint can end with the deploy deferred and REQ-101 c2 still open rather than with an unpaid bill."
+  - description: "Full mode's ceremony (REQS with the ISO-25010 checklist, DESIGN, PREVIEW, TESTS) around a 3-point sprint leaves little room."
+    mitigation: "PREVIEW will be skipped with a reason if no screen changes; the budget is a ceiling, not a target."
+  - description: "A first deploy can half-work — URL up, data lost on redeploy."
+    mitigation: "TCP-008 already proves the container keeps data across a redeploy; the deploy repeats that check on the real server before the sprint closes."
 
-created: "2026-12-10T11:50:00Z"
-updated: "2026-12-10T11:50:00Z"
+created: "2026-12-10T14:20:00Z"
+updated: "2026-12-10T14:20:00Z"

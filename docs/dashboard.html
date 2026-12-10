@@ -57,7 +57,7 @@
     <span class="muted">GSE-One Dashboard &mdash; web &mdash; full mode</span>
   </div>
   <div class="header-right">
-    <div>Updated: 2026-12-10 13:45:48</div>
+    <div>Updated: 2026-12-10 13:50:29</div>
     <button class="refresh-btn" onclick="location.reload()">Refresh</button>
     <div class="muted" style="margin-top:4px">Auto-refresh every 30s</div>
   </div>
@@ -68,9 +68,9 @@
   <!-- Project State -->
   <div class="card">
     <div class="card-title">Project State</div>
-    <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">3</span></div>
-    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC03</span></div>
-    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">compound</span></div>
+    <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">4</span></div>
+    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC01</span></div>
+    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">plan</span></div>
     <div class="metric"><span class="metric-label">User</span><span class="metric-value">Faruk (intermediate)</span></div>
     <div class="metric"><span class="metric-label">Decisions</span><span class="metric-value">collaborative</span></div>
   </div>
@@ -80,7 +80,7 @@
     <div class="card-title">Tasks (10 total)</div>
     <div class="kanban">
       <div class="kanban-col" style="background:#2c3e50">
-        <div class="kanban-count">0</div><div class="kanban-label">Planned</div>
+        <div class="kanban-count">2</div><div class="kanban-label">Planned</div>
       </div>
       <div class="kanban-col" style="background:#2980b9">
         <div class="kanban-count">0</div><div class="kanban-label">In Progress</div>
@@ -89,43 +89,47 @@
         <div class="kanban-count">0</div><div class="kanban-label">Review/Fix</div>
       </div>
       <div class="kanban-col" style="background:#27ae60">
-        <div class="kanban-count">4</div><div class="kanban-label">Done</div>
+        <div class="kanban-count">7</div><div class="kanban-label">Done</div>
       </div>
     </div>
     <div class="progress-bar" style="margin-top:10px">
-      <div class="progress-fill" style="width:40%;background:var(--green)"></div>
+      <div class="progress-fill" style="width:70%;background:var(--green)"></div>
     </div>
-    <div class="muted">40% complete</div>
+    <div class="muted">70% complete</div>
   </div>
 
   <!-- Lifecycle Checklist -->
   <div class="card">
-    <div class="card-title">Lifecycle — Sprint 3 (3 total)</div>
+    <div class="card-title">Lifecycle — Sprint 4 (3 total)</div>
     <ul class="checklist">
       <li class="done">Onboarding (HUG)</li>
       <li class="done">Discovery (COLLECT &gt; ASSESS &gt; PLAN)</li>
       <li class="done">Requirements (7 REQs, 7 approved)</li>
-      <li class="done">Design</li>
+      <li class="pending">Design</li>
       <li class="done">Test Strategy</li>
-      <li class="done">Production (4/10 tasks)</li>
-      <li class="done">Review (<span class="badge" style="background:#9b59b6">AI-INTEGRITY: 7</span> )</li>
-      <li class="done">Capitalization (COMPOUND)</li>
+      <li class="pending">Production (7/10 tasks)</li>
+      <li class="pending">Review (<span class="badge" style="background:#9b59b6">AI-INTEGRITY: 7</span> )</li>
+      <li class="pending">Capitalization (COMPOUND)</li>
     </ul>
   </div>
 
   <div class="card">
-    <div class="card-title">Sprint Workflow <span class="muted">(lightweight mode · completed)</span></div>
+    <div class="card-title">Sprint Workflow <span class="muted">(full mode · active)</span></div>
     <ul class="checklist">
       <li class="done">plan</li>
-      <li class="done">fix</li>
-      <li class="done">review</li>
-      <li class="done">reqs</li>
-      <li class="active">deliver <span class="muted">(active)</span></li>
-      <li class="skipped">preview <span class="muted">(skipped — No new screen this sprint. One CSS rule changed existing geometry (.brand 95x29 -> 95x44, found by the new harness), which a preview would not have caught — corrected after RVW-048.)</span></li>
+      <li class="active">reqs <span class="muted">(active)</span></li>
+      <li class="pending">design</li>
+      <li class="pending">preview</li>
+      <li class="pending">tests</li>
+      <li class="pending">produce</li>
+      <li class="pending">review</li>
+      <li class="pending">deliver</li>
+      <li class="skipped">collect <span class="muted">(skipped — PLAN was invoked directly. The inventory was refreshed minutes earlier by /gse:health (8 dimensions, traceability 5.8) and the pool was re-read in the same turn. Recorded as a deviation, not silently.)</span></li>
+      <li class="skipped">assess <span class="muted">(skipped — Same: the goal coverage was measured by /gse:health, which found traceability 5.8 as the only gap. ASSESS will run properly at sprint 5's opening.)</span></li>
     </ul>
     <div class="metric"><span class="metric-label">Budget</span>
-      <span class="metric-value">3/3 pts (100%)</span></div>
-    <div class="progress-bar"><div class="progress-fill" style="width:100%;background:#e74c3c"></div></div>
+      <span class="metric-value">0/3 pts (0%)</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:0%;background:#2ecc71"></div></div>
   </div>
 
   <!-- Health Radar -->
@@ -147,8 +151,8 @@
   <!-- Git -->
   <div class="card">
     <div class="card-title">Version Control</div>
-    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">1</span></div>
-    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">7dd044d gse(mode): switch lifecycle to full, workt</span></div>
+    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">2</span></div>
+    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">bcb0c71 gse(health): first 8-dimension measurement</span></div>
     <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">v0.1.1, gse-backup/sprint-03-integration-deleted, gse-backup/sprint-03-test-visual-automation-deleted</span></div>
     <div class="metric"><span class="metric-label">Sprint History</span><span class="metric-value">3 active, 0 archived</span></div>
   </div>

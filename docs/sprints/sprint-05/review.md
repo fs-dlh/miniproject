@@ -54,6 +54,7 @@ are not in doubt.
 
 ### RVW-076 [HIGH] — REQ-101 criterion 2 is marked PASS on half of a compound criterion
 - severity: HIGH · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: 87998ef
 - location: `docs/sprints/sprint-05/reqs.md:146`, `test-reports/deploy-2026-12-10.md:57`
 - finding: c2 reads "the course container builds on the ARM64 server (no cross-build, no multi-arch manifest) **and** the home product runs natively on x86_64 with no Docker". The verdict row restates it as "builds and runs on ARM64" and drops the second conjunct, which is REQ-006 c1 — 0/3, accepted by DEC-010. `GSE-ARCH aarch64` is `platform.machine()` in the running container: it proves *running*, never *building*, and cannot distinguish a native build from emulation.
 - suggestion: split c2a (course image built and run on ARM64 — evidenced) from c2b (home product native x86_64 — unverified, DEC-010); quote the criterion verbatim in the verdict.

@@ -381,5 +381,5 @@ Consequences:
   - derives_from: [REQ-103, REQ-101, TASK-010]
   - impacts: [TCP-011, DES-009]
   - supersedes: []
-- **Status:** accepted (agent-applied) — user confirmation outstanding
-- **Decided by:** agent, disclosed post-hoc
+- **Status:** accepted — **confirmed by the user on 2026-12-10** after post-hoc disclosure at PRODUCE closure
+- **Decided by:** agent, applied before the Gate; confirmed by user

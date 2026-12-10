@@ -119,15 +119,16 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: fixing
+  status: deferred
   sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: 'Artefact half delivered (TST-033 + DEC-008; four host guards proven). Deploy
-    deferred by the user on 2026-12-10: needs a paid Hetzner account and instance.
-    REQ-103 is marked deferred, not delivered. First task of sprint 5.'
+  note: 'Artefact half delivered (TST-033 + DEC-008). Deploy deferred 2026-12-10 by
+    user decision (DEC-009): needs a paid Hetzner instance. REQ-103 and REQ-101 c2
+    deferred with it. First task of sprint 5 — if deferred twice, DEC-009 says to
+    provision a host or retire the requirement honestly.'
   traces:
     derives_from:
     - REQ-101

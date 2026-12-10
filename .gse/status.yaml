@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 4
 current_phase: LC01
-last_activity: tests
-last_activity_timestamp: "2026-12-10T15:20:00Z"
+last_activity: review
+last_activity_timestamp: "2026-12-10T15:45:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -32,6 +32,14 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: review
+    completed_at: "2026-12-10T16:30:00Z"
+    sprint: 4
+    notes: "20 findings: deferral not propagated, out-of-enum Status, TST-034 vacuous + skips in CI."
+  - activity: produce
+    completed_at: "2026-12-10T15:45:00Z"
+    sprint: 4
+    notes: "TASK-006 to review; RVW-017..021 closed; 30 tests (TCP-009), coverage 91%."
   - activity: tests
     completed_at: "2026-12-10T15:20:00Z"
     sprint: 4
@@ -57,26 +65,25 @@ sessions_without_progress: 0
 task_status_snapshot:
   TASK-001: done
   TASK-004: open
-  TASK-006: planned
+  TASK-006: review
   TASK-008: done
   TASK-009: done
-  TASK-010: planned
+  TASK-010: deferred
 
 health:
-  score: 9.2
-  last_computed: "2026-12-10T14:10:00Z"
+  score: 5.9
+  last_computed: "2026-12-10T16:30:00Z"
   mode: full
   dimensions:
-    requirements_coverage: 10.0   # 7/7 active REQs have at least one implementing task (archive included)
-    test_pass_rate: 10.0          # 95/95 across TCP-007: 27 pytest + 68 visual
-    design_debt: 10.0             # no UNRESOLVED design finding (RVW-034, RVW-042 raised and both fixed)
-    review_findings: 9.4          # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 2 LOW*0.3)
-    complexity_budget: null       # N/A between cycles: plan completed, 0/3 remaining by design
-    traceability: 5.8             # 3.5/6 pool tasks: 1 fully traced, 5 partial (derives but no implements)
-    git_hygiene: 10.0             # 1 branch, 0 stale, 0 uncommitted, 0 conflicts, clean + v0.1.1, 0 unreviewed
-    ai_integrity: 9.4             # 0.4*8.5 (3 AI-integrity findings, all fixed) + 0.3*10 + 0.3*10
-  excluded: [complexity_budget]   # no active sprint between cycles
-  note: "Full mode computes 8 dimensions on 0-10. Scores 1-2 are computed; design_debt counts UNRESOLVED design findings only (debt owed, not debt paid); ai_integrity uses an explicit mapping (10 - 3*unresolved - 0.5*resolved)."
+    requirements_coverage: 7.8   # 7/9 active REQs have an implementing task; REQ-006 (tested_by —) and REQ-103 (deferred) do not
+    test_pass_rate: 10.0         # 30/30 (TCP-009)
+    design_debt: 6.0             # 4 design-tagged findings open (RVW-060 HIGH-weight 2.0? no: 060 MEDIUM 1.0, 061 MEDIUM 1.0, 062 MEDIUM 1.0, 063 MEDIUM 1.0) -> 10-4
+    review_findings: 0.0         # 10 - (4*1.5 + 14*0.8 + 2*0.3) -> floored
+    complexity_budget: 6.7       # remaining 2 of 3 consumed by deferring 2 of 3 points
+    traceability: 4.2            # 2.5/6 pool tasks fully or partially traced
+    git_hygiene: 10.0            # 1 branch, 0 uncommitted, clean, tagged v0.1.1
+    ai_integrity: 6.0            # 0.4*(10-3*2 open AI-integrity HIGHs=4) + 0.3*10 + 0.3*10
+  note: "Full mode, 8 dimensions. design_debt counts 4 open design-tagged findings; review_findings floors at 0 with 4 HIGH + 14 MEDIUM open."
 
 activity_start_sha: ""
-review_findings_open: 2    # sprint 3: 2 LOW open (RVW-050, RVW-051); 18 HIGH/MEDIUM fixed
+review_findings_open: 2    # sprint 4: 2 LOW open (RVW-071, RVW-072); 18 HIGH/MEDIUM fixed

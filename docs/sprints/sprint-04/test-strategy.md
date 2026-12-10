@@ -35,9 +35,10 @@ a rung that runs against a host that is not the developer's machine.
   stop being specific ("recipe lost" vs "HTTPS not served"). Two scripts with one job each fail better.
 - **Revisit when:** the deploy check needs an API token to trigger the redeploy itself (DEC-007's trigger), or
   a fourth rung appears — at which point the manual gates should become one `make verify` entry point.
-- **CI:** the image build runs `TEST_CMD` verbatim — `uv run --frozen pytest -q --cov-fail-under=87` — i.e. the
-  27 integration + policy tests with the coverage floor. Everything else is manual and named in the release
-  notes. The image build executes roughly a quarter of the suite; that is a deliberate trade, not an oversight.
+- **CI:** the image build runs `TEST_CMD` verbatim — `uv run --frozen pytest -q --cov-fail-under=87`. Measured
+  with `docker build` on 2026-12-10 (RVW-056): **32 collected, 30 passed, 2 skipped, coverage 90.83 %** — the two
+  skips are the visual module and TST-037, which needs `docs/`. Locally the same command gives 31 passed, 1 skipped.
+  Everything else is manual and named in the release notes.
 
 ## Integration Tests
 
@@ -45,8 +46,20 @@ Carried unchanged from sprint 3 — TST-001…019 and TST-021…026 in `tests/te
 `tests/test_db.py` (full entries in `docs/sprints/sprint-03/test-strategy.md`). Not re-declared here: they are
 not this sprint's work.
 
-**TST-034 is added this sprint**, in the policy section below, because REQ-102 c1 asserts a property of the
-test tree that nothing checked.
+**TST-035 and TST-036 are added this sprint** (TASK-006), and **TST-034/TST-037** in the policy section below.
+TST-035 and TST-036 are declared here because RVW-058 found them written and unspecced:
+
+### TST-035 — a half-emptied demo is not restored
+- **Level:** integration · **Validates:** REQ-005 c2
+- **File:** `tests/test_seed.py::test_TST_035_a_half_emptied_demo_is_not_restored`
+- **Given** a seeded database with one of the three demo recipes deleted, **when** the seed runs again,
+  **then** it adds nothing, the count stays 2, and the deleted title does not return.
+
+### TST-036 — an invalid demo fixture fails loudly
+- **Level:** integration · **Validates:** REQ-005 (the seed's write path)
+- **File:** `tests/test_seed.py::test_TST_036_an_invalid_demo_fixture_fails_loudly`
+- **Given** a fixture with a blank title, **when** the seed runs, **then** it raises with the message key and the
+  table stays empty — proving no partial write (RVW-017).
 
 ## Policy Tests
 
@@ -56,13 +69,18 @@ test tree that nothing checked.
 - **Checks:** `.gse/config.yaml → testing.coverage.minimum` and `Dockerfile ARG TEST_CMD` carry the same floor,
   and the floor is **not** in the global `addopts`.
 
-### TST-034 — every declared TST is findable in the test tree
+### TST-034 — every declared TST has a test definition
 - **Level:** policy · **Validates:** REQ-102 c1
-- **File:** `tests/test_policy.py` (written with TASK-006)
-- **Checks:** parses every `docs/sprints/*/test-strategy.md` for `### TST-NNN`, then asserts the literal id
-  appears under `tests/`. **It will fail when first written**: TST-001…016 are declared and absent, which is
-  exactly RVW-019 and exactly what TASK-006 fixes in the same sprint.
-- **Note:** this test is the reason the strategy can no longer *claim* coverage a grep cannot find.
+- **File:** `tests/test_policy.py::test_TST_034_every_declared_tst_has_a_test_definition`
+- **Checks:** reads `pyproject.toml → [tool.gse] declared_tsts` (which ships with the image) and asserts each
+  id is attached to an actual **definition** — a `def test_TST_NNN_…` name, or a comment immediately above a
+  `def test_…`, or the header of a `.sh` suite. A comment on its own no longer counts (RVW-055).
+
+### TST-037 — the shipped manifest matches the strategies
+- **Level:** policy · **Validates:** REQ-102 c1
+- **File:** `tests/test_policy.py::test_TST_037_the_manifest_matches_the_strategies`
+- **Checks:** the manifest and `docs/sprints/*/test-strategy.md` declare the same ids. Skips in the image
+  build, where `docs/` is excluded — and says so, instead of pretending (RVW-056).
 
 ## E2E Tests
 
@@ -79,7 +97,9 @@ test tree that nothing checked.
 
 ### TST-033 — the public instance is reachable and keeps its data
 - **Level:** deploy · **Validates:** REQ-103
-- **File:** `tests/e2e/deploy_check.sh` (written with TASK-010) · **Decision:** DEC-007
+- **Status:** written — `tests/e2e/deploy_check.sh` (TASK-010); the `planned` exemption in TST-034 is no longer needed for it
+- **File:** `tests/e2e/deploy_check.sh` · **Decision:** DEC-007
+- **Evidence so far:** the four refusals pass (non-HTTPS, loopback, private range, missing `PUBLIC_URL`); phases 1–2 need a deployed URL and are recorded in a TCP at delivery.
 - **Phase 1 `add`:** asserts `$PUBLIC_URL` answers **200 over HTTPS** and lists the three sample recipes, then
   creates one recipe titled `GSE probe <UTC timestamp>` and prints its id.
 - **Phase 2 `verify`:** after the operator redeploys, asserts the marker is still there, then deletes it.

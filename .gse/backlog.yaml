@@ -41,7 +41,7 @@ tasks:
 - id: TASK-006
   title: Close the five LOW review findings (RVW-017..021)
   artefact_type: code
-  status: planned
+  status: done
   sprint: 4
   origin: compound
   origin_ref: RVW-017
@@ -60,9 +60,21 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/feat/low-findings
-    branch_status: planned
+    branch_status: active
+    worktree: .worktrees/sprint-04-feat-low-findings
+    worktree_status: active
+    uncommitted_changes: 0
   note: RVW-019 → REQ-102 c1; RVW-017/018 → REQ-005 (seed write path); RVW-020 → REQ-003
     (e2e script); RVW-021 → closed by running the quality checklist in sprint 4.
+  test_evidence:
+    status: pass
+    campaign: TCP-010
+    run_at: '2026-12-10T13:33:48Z'
+    passed: 31
+    total: 31
+    coverage: 90.1
+  completed_at: '2026-12-10T17:00:00Z'
+  review_findings_fixed: 12
 - id: TASK-008
   title: Prove the ARM64 build on the course server (REQ-101 second half)
   note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
@@ -106,15 +118,15 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: planned
+  status: fixing
   sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: Covers TASK-008 (the ARM64 proof is this deploy). Needs a Hetzner account
-    and a paid instance — cost Gate at /gse:deploy. Also records the DEC excluding
-    browser tests from TEST_CMD.
+  note: 'Artefact half delivered (TST-033 + DEC-008; four host guards proven). Deploy
+    deferred by the user on 2026-12-10: needs a paid Hetzner account and instance.
+    REQ-103 is marked deferred, not delivered. First task of sprint 5.'
   traces:
     derives_from:
     - REQ-101
@@ -124,4 +136,9 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/chore/first-deploy
-    branch_status: planned
+    branch_status: merged
+    worktree: .worktrees/sprint-04-chore-first-deploy
+    worktree_status: removed
+    uncommitted_changes: 0
+  deferred_at: '2026-12-10T16:10:00Z'
+  review_findings_fixed: 6

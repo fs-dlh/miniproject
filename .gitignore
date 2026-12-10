@@ -9,3 +9,6 @@ data/
 *.log
 .coverage
 coverage.xml
+
+# git worktrees are working copies, never committed
+.worktrees/

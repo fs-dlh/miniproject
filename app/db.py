@@ -7,6 +7,8 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from app.text import lines  # re-exported: existing callers keep using db.lines
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS recipes (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,11 +52,6 @@ def fold(text: str) -> str:
         for char in unicodedata.normalize("NFKD", text.casefold())
         if not unicodedata.combining(char)
     )
-
-
-def lines(text: str) -> list[str]:
-    """The non-empty lines of a textarea, in order."""
-    return [line.strip() for line in text.splitlines() if line.strip()]
 
 
 def search_text(title: str, ingredients: str) -> str:

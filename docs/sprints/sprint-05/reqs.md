@@ -182,7 +182,7 @@ a sprint.
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
 - **Measurement:** **TST-033** — `PUBLIC_URL=https://… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
-- **Delivery:** **verified 2026-12-10 (TCP-012)** — phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T145205` → `…T145259`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
+- **Delivery:** **verified 2026-12-10** — TCP-012 at commit `7159a6d`, re-verified by **TCP-013** at `85f38dd` (the live instance). Phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T151758` → `…T151850`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
 - **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — TCP-012) | implements TASK-010 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope.
 
@@ -197,7 +197,7 @@ a sprint.
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-012) |
 | REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; DEC-010 accepts the gap) |
-| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-012) | TASK-010 ✅ (TCP-012) |
+| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-013) | TASK-010 ✅ (TCP-013) |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1 ✅, TCP-010) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage

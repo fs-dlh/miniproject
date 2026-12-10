@@ -524,3 +524,32 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent, applied during a HIGH fix; disclosed here
+
+---
+
+## DEC-016 — TST-033's contract: host-bound, nonce-titled, and non-destructive
+
+- **Sprint:** 5
+- **Type:** test tooling
+- **Tier:** Gate — it changes the operator contract of the only verifier of a `Must` requirement.
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix (RVW-083/084/085/086)
+- **Branch:** gse/sprint-05/fix/medium-batch-b
+- **Decision:** `deploy_check.sh` now (a) **requires `EXPECTED_HOST`** and refuses a mismatch, (b) writes an unguessable **nonce** into the marker title, (c) **`verify` no longer deletes** the marker — `clean` does, once the evidence is recorded, (d) classifies a read as `ours | absent | reused | error:<code> | transport` instead of collapsing every non-200 into "data lost", and (e) sets the created-flag before parsing the id, so the cleanup trap can reach the failures that actually leave debris.
+- **Context:** the script is the sole verifier of REQ-103, and it could (i) be pointed at a peer's instance and pass, because every learner's deployment seeds the same three titles; (ii) report a 502 during a container swap as permanent data loss; (iii) delete the evidence it had just verified, so a second run produced a false failure; (iv) leave a marker behind on exactly the failures where the id could not be parsed.
+- **Options considered:** (a) bind + nonce + non-destructive verify (chosen); (b) keep the script as-is and rely on the operator; (c) move the whole check into pytest against the container.
+- **Chosen:** (a).
+- **Excluded alternative:** **c (pytest)** — excluded: the property is a *remote HTTPS host across a real deployment*, which only an operator-triggered script can observe (DEC-007). **b (rely on the operator)** — excluded: that is the failure mode RVW-075 named one layer up.
+- **Rationale:** the verifier must be at least as trustworthy as the claim it certifies. A check that can pass on the wrong host, or destroy its own evidence, is a check nobody can audit.
+- **Consequence horizon:**
+  - **Now:** the invocation everyone copies needs `EXPECTED_HOST`, and a passing `verify` is followed by `clean` — recorded in TCP-013's transcripts.
+  - **3 months:** a copy-pasted `PUBLIC_URL` fails loudly instead of writing into someone else's database.
+  - **1 year:** a reader can re-run a recorded `verify` and get the same answer, which is the minimum for evidence.
+- **Reversibility:** High — three env vars and a phase split.
+- **Review trigger:** a deploy check that needs to create more than one row, or a host whose proxy answers 200 for a missing route.
+- **Traces:**
+  - derives_from: [RVW-083, RVW-084, RVW-085, RVW-086, REQ-103]
+  - impacts: [TST-033, TCP-013]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent, applied during a MEDIUM fix; exercised live and recorded

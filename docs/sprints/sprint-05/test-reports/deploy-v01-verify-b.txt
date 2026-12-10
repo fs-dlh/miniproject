@@ -1,0 +1,8 @@
+== phase 2: marker 5 must be exactly 'GSE probe 2026-12-10T15:18:44Z 031f32ad' after the redeploy ==
+PHASE_AT=2026-12-10T15:19:37Z
+PASS: the marker survived the redeploy (REQ-103)
+MARKER_ID=5
+MARKER=GSE probe 2026-12-10T15:18:44Z 031f32ad
+NOTE: verify leaves the marker in place so this command can be re-run (RVW-085).
+      When the evidence is recorded, remove it:
+  PUBLIC_URL=https://miniproject-v01.gse.streamtex.org EXPECTED_HOST=miniproject-v01.gse.streamtex.org MARKER_ID=5 MARKER="GSE probe 2026-12-10T15:18:44Z 031f32ad" ./tests/e2e/deploy_check.sh clean

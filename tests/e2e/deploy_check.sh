@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # TST-033 — REQ-103: the public course instance answers over HTTPS and keeps a recipe across a redeploy.
 #
-#   PUBLIC_URL=https://<host> ./tests/e2e/deploy_check.sh add
-#       → asserts HTTPS 200 + the sample titles, creates a marker, prints MARKER_ID and MARKER
-#   PUBLIC_URL=https://<host> MARKER_ID=<id> MARKER="<exact title>" ./tests/e2e/deploy_check.sh verify
-#       → after the operator redeploys: asserts THAT marker survived, then deletes it
-#   PUBLIC_URL=https://<host> MARKER_ID=<id> MARKER="<exact title>" ./tests/e2e/deploy_check.sh clean
-#       → removes a marker left behind by an abandoned run (identity-checked, no assert on survival)
+#   PUBLIC_URL=https://<host> EXPECTED_HOST=<host> ./tests/e2e/deploy_check.sh add
+#       → asserts HTTPS 200 + the sample titles, creates a nonce-titled marker, prints MARKER_ID and MARKER
+#   PUBLIC_URL=… EXPECTED_HOST=… MARKER_ID=<id> MARKER="<exact title>" ./tests/e2e/deploy_check.sh verify
+#       → after the operator redeploys: asserts THAT marker survived. It does NOT delete it (RVW-085), so
+#         the same command can be re-run and must give the same answer.
+#   PUBLIC_URL=… EXPECTED_HOST=… MARKER_ID=<id> MARKER="<exact title>" ./tests/e2e/deploy_check.sh clean
+#       → removes the marker once the evidence is recorded (identity-checked)
 #
 # Two phases because the redeploy between them is an operator action (DEC-007).
-# It refuses any target that is not HTTPS or that resolves anywhere but a globally routable address.
+# It refuses any target that is not HTTPS, that resolves anywhere but a globally routable address, or whose
+# host is not EXPECTED_HOST — the marker writes into a shared database, so a copy-pasted URL must fail loudly
+# rather than land on a peer's instance (RVW-086).
 set -euo pipefail
 
 PHASE="${1:-add}"
 PUBLIC_URL="${PUBLIC_URL:-}"
+EXPECTED_HOST="${EXPECTED_HOST:-}"
 MARKER_ID="${MARKER_ID:-}"
 MARKER="${MARKER:-}"
 EXPECTED_TITLES="${EXPECTED_TITLES:-Pancakes|Soupe à l|Mercimek çorbası}"
@@ -22,16 +26,38 @@ MARKER_CREATED=0
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-cleanup_work() { rm -rf "$WORK"; }
-# A failed run must not leave debris on a public instance (RVW-068). Only the marker is removed, and only
-# when this process created it and its identity can be proven.
+url_host() { python3 -c 'import sys;from urllib.parse import urlparse;print(urlparse(sys.argv[1]).hostname or "")' "$1"; }
+
+# Echo one of: ours | absent | reused | error:<code> | transport. Never collapses "not ours" into
+# "gone": a 502 while the replacement container boots must not read as data loss (RVW-083).
+marker_state() {
+  local code
+  if ! code="$(curl -q -sS --max-time 20 --connect-timeout 5 -o "$WORK/body" -w '%{http_code}' \
+      "$PUBLIC_URL/recipes/$MARKER_ID" 2>/dev/null)"; then
+    echo transport
+    return 0
+  fi
+  case "$code" in
+    200) if grep -qF -- "$MARKER" "$WORK/body"; then echo ours; else echo reused; fi ;;
+    404) echo absent ;;
+    *)   echo "error:$code" ;;
+  esac
+}
+
+# A failed run must not leave debris on a public instance (RVW-068). The marker is removed only when its
+# identity can be proven, and the flag is set as soon as the row exists — not after the id is parsed — so
+# the failures that actually leave debris can still reach this trap (RVW-084).
 cleanup_marker() {
   local rc=$?
-  cleanup_work
-  if [ "$MARKER_CREATED" = "1" ] && [ "$rc" != "0" ] && [ -n "${MARKER:-}" ] && [ -n "$MARKER_ID" ]; then
-    curl -q -sS --max-time 15 -o /dev/null -X POST "$PUBLIC_URL/recipes/$MARKER_ID/delete" || true
-    echo "note: removed the marker created by this failed run" >&2
+  if [ "$MARKER_CREATED" = "1" ] && [ "$rc" != "0" ]; then
+    if [ -n "$MARKER_ID" ] && [ -n "${MARKER:-}" ] && [ "$(marker_state)" = "ours" ]; then
+      curl -q -sS --max-time 15 -o /dev/null -X POST "$PUBLIC_URL/recipes/$MARKER_ID/delete" || true
+      echo "note: removed the marker created by this failed run" >&2
+    else
+      echo "note: a marker titled '$MARKER' may remain and its id is unknown — remove it by title" >&2
+    fi
   fi
+  rm -rf "$WORK"
   exit "$rc"
 }
 trap cleanup_marker EXIT
@@ -39,6 +65,10 @@ trap cleanup_marker EXIT
 [ -n "$PUBLIC_URL" ] || fail "PUBLIC_URL is not set, e.g. PUBLIC_URL=https://recipebox.example.org"
 
 # ---- refusals, before any request -------------------------------------------------------------
+[ -n "$EXPECTED_HOST" ] || fail "EXPECTED_HOST is not set — name the host you expect to write to (RVW-086)"
+[ "$(url_host "$PUBLIC_URL")" = "$EXPECTED_HOST" ] ||
+  fail "PUBLIC_URL host is '$(url_host "$PUBLIC_URL")', EXPECTED_HOST is '$EXPECTED_HOST' — refusing (RVW-086)"
+
 # Whitelist, not blacklist (RVW-067): accept only globally routable addresses. A blacklist of
 # loopback/private/link-local let 100.64.0.0/10 (every Tailscale node) and NAT64 prefixes through.
 python3 - "$PUBLIC_URL" <<'PY'
@@ -87,15 +117,6 @@ require_marker() {  # phase 2/3 need the id AND the exact title
   [ -n "$MARKER" ] || fail "MARKER is not set — pass the exact title printed by 'add'"
 }
 
-# Returns 0 when the row at /recipes/$MARKER_ID is *this* marker, 1 otherwise.
-is_our_marker() {
-  local code
-  code="$(fetch_or_fail "/recipes/$MARKER_ID")"
-  [ "$code" = "200" ] || return 1
-  grep -qF -- "$MARKER" "$WORK/body" || return 1
-  return 0
-}
-
 delete_marker() {
   local code
   code="$(curl -q -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST "$PUBLIC_URL/recipes/$MARKER_ID/delete")" \
@@ -119,48 +140,73 @@ case "$PHASE" in
     for title in "${titles[@]}"; do expect_on_page "/" "$title"; done
     echo "PASS: the public instance answers 200 over HTTPS and lists the sample recipes"
 
-    MARKER="GSE probe $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    location="$(curl -q -sS --max-time 20 -o /dev/null -D - -X POST "$PUBLIC_URL/recipes" \
+    # An unguessable nonce makes the title unique to this run, so "clean by id" cannot hit a peer's row
+    # even if the id is guessed (RVW-086).
+    NONCE="$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
+    MARKER="GSE probe $(date -u +%Y-%m-%dT%H:%M:%SZ) $NONCE"
+    status="$(curl -q -sS --max-time 20 -o /dev/null -D "$WORK/headers" -w '%{http_code}' -X POST "$PUBLIC_URL/recipes" \
       --data-urlencode "title=$MARKER" \
       --data-urlencode $'ingredients=probe\nprobe' \
       --data-urlencode 'steps=probe' \
-      -d language=en | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')"
-    [ -n "$location" ] || fail "creating the marker returned no Location header (status was not a redirect)"
+      -d language=en)" || fail "POST /recipes failed at the transport layer (title '$MARKER')"
 
+    case "$status" in
+      301|302|303|307) MARKER_CREATED=1 ;;   # the row exists from here on, whatever happens next
+      *) fail "POST /recipes answered $status, expected a redirect — no marker was created" ;;
+    esac
+
+    location="$(awk 'tolower($1)=="location:"{print $2}' "$WORK/headers" | tr -d '\r' | tail -1)"
+    [ -n "$location" ] ||
+      fail "the marker WAS created (status $status) but no Location header came back — its title is '$MARKER'; remove it by title"
     MARKER_ID="$(basename "${location%%\?*}")"
     case "$MARKER_ID" in
-      ''|*[!0-9]*) fail "could not read a numeric id from Location: $location" ;;
+      ''|*[!0-9]*) fail "could not read a numeric id from Location: $location — the marker is titled '$MARKER'" ;;
     esac
-    MARKER_CREATED=1
 
     echo "MARKER_ID=$MARKER_ID"
     echo "MARKER=$MARKER"
-    echo "PASS: marker created — redeploy, then run:"
-    echo "  PUBLIC_URL=$PUBLIC_URL MARKER_ID=$MARKER_ID MARKER=\"$MARKER\" $0 verify"
+    echo "PASS: marker created — redeploy, then run verify (which no longer deletes it):"
+    echo "  PUBLIC_URL=$PUBLIC_URL EXPECTED_HOST=$EXPECTED_HOST MARKER_ID=$MARKER_ID MARKER=\"$MARKER\" $0 verify"
     ;;
 
   verify)
     require_marker
     echo "== phase 2: marker $MARKER_ID must be exactly '$MARKER' after the redeploy =="
     echo "PHASE_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    if is_our_marker; then
-      echo "PASS: the marker survived the redeploy (REQ-103)"
-      MARKER_CREATED=0        # ownership proven; delete below, not in the trap
-      delete_marker
-    else
-      # The row is gone, or it is somebody else's after a database reset. Never delete an unproven id
-      # (RVW-064): ids restart at 1 when /data is lost, which is exactly the failure being tested.
-      echo "NOTE: no row at /recipes/$MARKER_ID carries this marker — not deleting anything." >&2
-      fail "the marker is gone after the redeploy — the instance lost data (REQ-103 c3)"
-    fi
+    state="$(marker_state)"
+    case "$state" in
+      ours)
+        echo "PASS: the marker survived the redeploy (REQ-103)"
+        echo "MARKER_ID=$MARKER_ID"
+        echo "MARKER=$MARKER"
+        echo "NOTE: verify leaves the marker in place so this command can be re-run (RVW-085)."
+        echo "      When the evidence is recorded, remove it:"
+        echo "  PUBLIC_URL=$PUBLIC_URL EXPECTED_HOST=$EXPECTED_HOST MARKER_ID=$MARKER_ID MARKER=\"$MARKER\" $0 clean"
+        ;;
+      absent)
+        fail "the marker is gone after the redeploy — the instance lost data (REQ-103 c3)" ;;
+      reused)
+        fail "id $MARKER_ID now labels a different recipe — the database was reset and ids were reused" ;;
+      transport)
+        fail "transport error reading /recipes/$MARKER_ID — survival undecided, re-run verify" ;;
+      error:*)
+        fail "the instance answered ${state#error:} on /recipes/$MARKER_ID — survival undecided, re-run verify" ;;
+      *)
+        fail "unexpected state '$state'" ;;
+    esac
     ;;
 
   clean)
     require_marker
-    echo "== clean: removing an abandoned marker =="
-    if is_our_marker; then delete_marker; else
-      echo "NOTE: /recipes/$MARKER_ID is not this marker — nothing removed" >&2
-    fi
+    echo "== clean: removing marker $MARKER_ID =="
+    state="$(marker_state)"
+    case "$state" in
+      ours) delete_marker ;;
+      absent) echo "NOTE: /recipes/$MARKER_ID is already gone — nothing to remove" >&2 ;;
+      reused) fail "/recipes/$MARKER_ID is a different recipe — refusing to delete it (RVW-064)" ;;
+      transport) fail "transport error reading /recipes/$MARKER_ID — try again" ;;
+      error:*) fail "the instance answered ${state#error:} — try again later" ;;
+    esac
     ;;
 
   *)

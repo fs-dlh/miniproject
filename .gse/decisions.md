@@ -157,3 +157,34 @@ feature needs JSON (e.g. a phone app), the route is a five-line addition then.
 - **Decided by:** user
 
 **Freeze note.** `docs/sprints/sprint-02/` is frozen (`plan.yaml.status: completed`), so REQ-101 and the release notes in that folder keep their original wording. The corrected REQ-101 is carried into sprint 3 as `**Changed:** sprint 3` by REQS; this decision is the durable record in the meantime.
+
+---
+
+## DEC-006 — Switch the lifecycle mode from Lightweight to Full
+
+- **Sprint:** 4 (not yet opened)
+- **Type:** methodology
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** user request (config change, reviewed before commit)
+- **Branch:** main (uncommitted at time of writing)
+- **Decision:** `.gse/config.yaml` moves from `mode: lightweight` to the canonical `lifecycle.mode: full`, and `git.strategy` moves from `branch-only` to `worktree`.
+- **Context:** sprints 2 and 3 ran Lightweight — chosen as a judgement call because the only Full signal was one stdlib SQLite file. Both sprints nonetheless ran a full 7-reviewer REVIEW and one or two FIX passes *by hand*, i.e. the ceremonies Lightweight does not schedule were the ones that caught every defect. Sprint 4 opens with a deploy pending (TASK-010) and the last unproven requirement (REQ-101 criterion 2), so the question is whether the scheduled version of those ceremonies is worth the overhead.
+- **Options considered:** (A) stay Lightweight and keep invoking REVIEW/DESIGN by hand; (B) move to Full; (C) stay Lightweight and record the override (advisor ticket #2, TASK-009).
+- **Chosen:** B.
+- **Excluded alternative:** **C (record the override and stay Lightweight)** — excluded because the override's justification ("the only Full signal is persistence") has been falsified by two sprints of evidence: the un-scheduled activities are precisely the ones that found the 95×29 px control, the tautological test and the fabricated evidence. Recording an override that the data no longer supports would be bookkeeping, not judgement.
+- **Rationale:** Full schedules what has been done manually anyway, and adds three things Lightweight cannot: a formal test strategy checked before PRODUCE, DESIGN/PREVIEW as activities with artefacts, and sprint consolidation (seeded next-sprint files + alignment report + traceability audit) at COMPOUND.
+- **Consequence horizon:**
+  - **Now:** sprint 4 opens with COLLECT > ASSESS > PLAN, not PLAN alone; REQS gains the ISO-25010 checklist and coverage analysis; each task gets a worktree.
+  - **3 months:** at 3 points per sprint, ceremony will dominate work — the budget must rise (5 points) or expect roughly one delivered task per sprint.
+  - **1 year:** the artefacts accumulate per sprint (design, review, compound, alignment), which is what makes a handover or a second contributor possible at all.
+- **Reversibility:** Low cost — one line back to `lifecycle.mode: lightweight`; the artefacts already produced stay valid.
+- **Review trigger:** after sprint 4 — if Full's ceremony consumed more than half the sprint's time for no finding that a manual REVIEW would have missed, revert to Lightweight with this decision as the evidence.
+- **Traces:**
+  - derives_from: [OQ-advisor-2]
+  - impacts: [TASK-009, PLN-003]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+**Note on TASK-009.** The advisor ticket it implements ("record the Lightweight choice as a decision") becomes moot: choosing Full dissolves the override rather than documenting it. TASK-009 should be closed, not produced — and the review trigger the advisor asked for ("run /gse:review before the first deploy") is now guaranteed by the mode itself.

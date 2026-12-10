@@ -25,17 +25,21 @@ goals:
     statement: "The interface in English, French and Turkish; each recipe keeps the language it was written in."
     requirements: [REQ-004]
 
-# Lightweight is a judgement call, not a measurement: one component, one developer, 4 requirements,
-# 3-point sprints. The only Full-mode signal is persistence, and that is one stdlib SQLite file.
-# Overrule with `mode: full` if you want DESIGN/PREVIEW/REVIEW gates on every sprint.
-mode: lightweight
+# Lifecycle mode. `full` since 2026-12-10 (was `lightweight` for sprints 2 and 3 — see DEC-006).
+# Full adds, per sprint: COLLECT > ASSESS at the opening, REQS with the ISO-25010 quality checklist,
+# DESIGN and PREVIEW as scheduled activities, a formal test strategy (Hard guardrail before PRODUCE),
+# a scheduled REVIEW, sprint consolidation at COMPOUND, and 8 health dimensions instead of 3.
+lifecycle:
+  mode: full
 
 # docs/project.md: "Sprints of about 3 points; each ends with tests green and a commit."
 complexity:
   budget_per_sprint: 3
 
 git:
-  strategy: branch-only     # no worktree: single component, one developer (valid enum: worktree | branch-only | none)
+  # Full mode isolates each task in its own worktree: .worktrees/sprint-NN-{type}-{name}.
+  strategy: worktree       # valid: worktree | branch-only | none
+  worktree_dir: .worktrees
   protect_main: true
 
 testing:

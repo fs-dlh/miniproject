@@ -63,4 +63,4 @@ health:
   last_evaluated: null
   note: "not evaluated yet — run /gse:health"
 
-activity_start_sha: null
+activity_start_sha: ""

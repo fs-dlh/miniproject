@@ -23,14 +23,15 @@ tasks:
   - id: TASK-002
     title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
     artefact_type: config
-    status: planned
+    status: review
     sprint: 2
     origin: assess
     origin_ref: GAP-03
     complexity: 1
     git:
       branch: "gse/sprint-02/chore/seed-demo-data"
-      branch_status: planned
+      branch_status: active
+      uncommitted_changes: 0
     traces:
       derives_from: [GAP-03]
       implements: [REQ-005]

@@ -22,8 +22,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 0
-  remaining: 3
+  consumed: 1
+  remaining: 2
 
 workflow:
   expected: [plan, reqs, produce, deliver]
@@ -39,10 +39,12 @@ workflow:
       notes: "Invoked explicitly (not in the Lightweight sequence). DES-001..003 written, DEC-004 taken on the seed strategy; first design document of the project, describing code that already exists."
   active: produce
   pending: [deliver]
-  skipped: []
+  skipped:
+    - activity: preview
+      reason: "Sprint 2 changes no UI (a seed command and a container check). The existing screens were already reviewed visually at 360×640, 768×1024 and 1280×800 on 2026-12-10, so a preview would show what exists."
 
 coherence:
-  last_evaluated: "2026-12-10T09:58:15Z"
+  last_evaluated: "2026-12-10T10:20:00Z"
   scope_changes: []
   alerts: []
 

@@ -11,6 +11,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-001, DEC-002]
+    tested_by: [TST-001, TST-002, TST-003, TST-004, TST-005, TST-006, TST-007, TST-008, TST-009, TST-010, TST-011, TST-012, TST-013, TST-014, TST-015, TST-016, TST-017, TST-018, TST-019]
 ---
 
 # Requirements — Sprint 2
@@ -105,7 +106,7 @@ Feature slugs are new: the sprint-1 file carried none.
   1. Given an empty course database, when the seed runs, then "Pancakes" (en), "Soupe à l'oignon" (fr) and "Mercimek çorbası" (tr) are listed.
   2. Given the seed has already run, when it runs again, then the recipe count is unchanged (idempotent).
   3. Given the course instance and the home instance, then they read different database files (`/data/recipebox.db` on the course server, `./data/app.db` at home), so a visitor on the course URL cannot reach a home recipe.
-- **Traces:** derives_from (docs/project.md § Demo) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019) | supersedes (—) | superseded_by (—)
 
 ## Traceability Matrix
 
@@ -115,7 +116,7 @@ Feature slugs are new: the sprint-1 file carried none.
 | REQ-002 | find-and-read | 1 | TST-007…010 | — |
 | REQ-003 | shared-store | 1 | TST-011, TST-012 | TASK-003 (criteria 4–5) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
-| REQ-005 | demo-data | 2 | — (to be written) | TASK-002 |
+| REQ-005 | demo-data | 2 | TST-017…019 | TASK-002 ✅ |
 
 ## Retired Requirements
 

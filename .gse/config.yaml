@@ -35,7 +35,7 @@ complexity:
   budget_per_sprint: 3
 
 git:
-  strategy: branch          # no worktree: single component, one developer
+  strategy: branch-only     # no worktree: single component, one developer (valid enum: worktree | branch-only | none)
   protect_main: true
 
 testing:

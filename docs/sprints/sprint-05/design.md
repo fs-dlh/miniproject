@@ -59,7 +59,8 @@ log window.
 
 **The attribution rule (DES-009):** a `verify` PASS with no `image_before ≠ image_after` is **not evidence** that
 data survived a redeploy. It is evidence that data survived *nothing*. A record whose phase timestamps do not
-satisfy the ordering invariant is likewise **rejected rather than downgraded**.
+satisfy the ordering invariant is likewise **rejected rather than downgraded** — and since RVW-075 that is
+enforced by **TST-038** (`tests/test_deploy_record.py`), not by prose.
 
 **Why container ids as well as image ids.** A restart keeps the container's writable layer; only a new container
 tests the mount. Sprint 3's negative control proved this: with no volume, a `docker restart` still kept the data.

@@ -434,3 +434,15 @@ decision gave to a missing image change. TCP-012 is the first record written und
 superseded and left intact, including its missing timestamps, as the evidence of why this amendment exists.
 
 Traces: RVW-074, DES-009, TCP-011, TCP-012.
+
+**Enforcement (RVW-075).** The amended rule above was still prose when it was written: the same actor deployed
+and certified, and nothing read the record. **TST-038** (`tests/test_deploy_record.py`) now parses every live
+deploy record and rejects it on a missing field, a phase that does not straddle the redeploy, identical
+containers, identical image manifests, a non-zero phase status, or a replacement container whose seed line does
+not report `Nothing to do`. A record marked "Superseded by TCP-NNN" is skipped as history; if every record is
+superseded, the test fails rather than passing vacuously. The test carries a negative control — it re-runs on a
+copy whose `phase2_at` predates the redeploy and fails if that copy is accepted — so a green run cannot mean
+"the parser found nothing to complain about". It runs in the suite (repo checkout and DELIVER) and skips inside
+the image, which excludes `docs/`.
+
+Traces: RVW-075, TST-038, DES-009, DEC-011.

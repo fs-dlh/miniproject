@@ -3,10 +3,10 @@ gse:
   type: test
   sprint: 5
   branch: gse/sprint-05/integration
-  status: seeded
+  status: draft
   carried_from: 4
   created: "2026-12-10"
-  updated: "2026-12-10T17:30:00Z"
+  updated: "2026-12-10T15:05:46Z"
   traces:
     derives_from: [PLN-003]
 ---
@@ -39,6 +39,20 @@ a rung that runs against a host that is not the developer's machine.
   skips are the visual module and TST-037, which needs `docs/`. Locally the same command gives 31 passed, 1 skipped.
   Everything else is manual and named in the release notes.
 
+### TST-038 — the deploy evidence record is checked, not trusted
+
+- **Level:** integration (policy), no app code involved.
+- **Proves:** every **live** deploy record carries all fields DES-009 requires; its phases straddle the
+  redeploy (`phase1_at < deploy_after.start < deploy_after.end < phase2_at`); the two containers differ and so
+  do the image manifests; both phases exited 0; and the replacement container's own seed line (`Nothing to do`)
+  testifies that `/data` survived. A record marked "Superseded by TCP-NNN" is history and is skipped — but if
+  **every** record is superseded, the test fails: a claim with no live evidence is what it guards against.
+- **Where it runs:** `uv run pytest`, so in the repo checkout and in DELIVER's suite. Skipped inside the image
+  build, which excludes `docs/` — the same shape as TST-034 and TST-037.
+- **Why (RVW-075):** until this test, "rejected, not downgraded" was prose whose only reader was the actor who
+  wrote the record. The test carries its own negative control: it re-runs on a copy whose `phase2_at` predates
+  the redeploy and fails if that copy is accepted, so a green run cannot mean "the parser found nothing".
+
 ## Test Data
 
 Each pytest test builds its own database in `tmp_path`. The container and visual suites use throwaway
@@ -50,4 +64,4 @@ why it carries a marker title and a cleanup that runs even on failure.
 
 Auto-triggers checked: domain is `web` (not security-sensitive), sprint budget is 3 (not > 15), no
 `--review-strategy` flag. **No trigger fired — the pass is skipped**, as the workflow prescribes for a
-three-point sprint. The TST-spec pass likewise (2 new TSTs, none carrying `quality_gap`).
+three-point sprint. The TST-spec pass likewise (3 new TSTs, none carrying `quality_gap`).

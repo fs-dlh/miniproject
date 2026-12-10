@@ -32,14 +32,17 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T14:20:00Z"
       notes: "Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points. TASK-001, TASK-008 and TASK-009 closed as bookkeeping."
+    - activity: tests
+      completed_at: "2026-12-10T15:20:00Z"
+      notes: "test-strategy.md: a fourth level (deploy, TST-033) with a public/private host guard; TST-034 declared and expected to fail until TASK-006 lands. Strategy review not triggered (3-point sprint, non-security domain)."
     - activity: design
       completed_at: "2026-12-10T15:05:00Z"
       notes: "design.md + DES-006/007 + DEC-007: the deploy check is a two-phase script that refuses non-HTTPS and private hosts; TST-034 is a policy test. Security pass run inline (one shell script, one policy test)."
     - activity: reqs
       completed_at: "2026-12-10T14:50:00Z"
       notes: "9 active REQs: REQ-101 (ARM64 no longer deferred), REQ-006 home instance (Must; Docker is a course vehicle), REQ-103 public reachability, REQ-102 +1 criterion. Quality pass found 2 HIGH (criteria credited to verifiers that cannot observe them) — fixed, TST-033/TST-034 declared."
-  active: tests
-  pending: [produce, review, deliver]
+  active: produce
+  pending: [review, deliver]
   skipped:
     - activity: preview
       reason: "No user-visible task in this sprint — TASK-010 deploys the existing app and TASK-006 fixes internals. The screens were measured in a browser in sprint 3 (TCP-005/007); previewing them again would preview shipped, verified UI."

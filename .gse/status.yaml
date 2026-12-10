@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 4
 current_phase: LC01
-last_activity: design
-last_activity_timestamp: "2026-12-10T15:05:00Z"
+last_activity: tests
+last_activity_timestamp: "2026-12-10T15:20:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -32,6 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: tests
+    completed_at: "2026-12-10T15:20:00Z"
+    sprint: 4
+    notes: "Strategy: 4 levels; TST-033 deploy (two-phase, host guards), TST-034 policy. Review passes not triggered."
   - activity: design
     completed_at: "2026-12-10T15:05:00Z"
     sprint: 4

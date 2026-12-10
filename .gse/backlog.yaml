@@ -50,7 +50,7 @@ tasks:
     branch: gse/sprint-05/chore/first-deploy
     branch_status: committed
   deferred_at: '2026-12-10T16:10:00Z'
-  review_findings_fixed: 6
+  review_findings_fixed: 1
   test_evidence:
     status: pass
     campaign: TCP-012

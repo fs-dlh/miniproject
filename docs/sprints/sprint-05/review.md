@@ -39,6 +39,7 @@ are not in doubt.
 
 ### RVW-074 [HIGH] — The evidence record cannot show the redeploy fell between the phases
 - severity: HIGH · perspectives: architect, test-strategist
+- status: fixed · fixed_by_commit: dbc9c53
 - location: `docs/sprints/sprint-05/test-reports/deploy-2026-12-10.md:33-37`, `design.md:30-41`
 - finding: DEC-011's rule is that a phase-2 PASS only counts if a redeploy happened *between* the phases. The record has no phase-2 timestamp — phase 1's time survives only inside the marker title — so a `verify` fired before the redeploy would delete the just-created marker and produce a byte-identical table. Coolify's own log shows the window is real: `New container is healthy` → `Waiting 5 seconds for the proxy to send traffic` → `Removing old containers`. The proxy answers from the old container for that gap.
 - suggestion: print `PHASE_AT=$(date -u …)` in both phases, record `phase1_at` / `phase2_at` and Coolify's start/finish pair, and state the invariant `phase1_at < deploy.started_at < deploy.finished_at < phase2_at`.

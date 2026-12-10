@@ -57,7 +57,7 @@
     <span class="muted">GSE-One Dashboard &mdash; web &mdash; lightweight mode</span>
   </div>
   <div class="header-right">
-    <div>Updated: 2026-12-10 10:55:49</div>
+    <div>Updated: 2026-12-10 10:58:43</div>
     <button class="refresh-btn" onclick="location.reload()">Refresh</button>
     <div class="muted" style="margin-top:4px">Auto-refresh every 30s</div>
   </div>
@@ -68,9 +68,9 @@
   <!-- Project State -->
   <div class="card">
     <div class="card-title">Project State</div>
-    <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">1</span></div>
-    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC02</span></div>
-    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">hug</span></div>
+    <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">2</span></div>
+    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC01</span></div>
+    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">plan</span></div>
     <div class="metric"><span class="metric-label">User</span><span class="metric-value">Faruk (intermediate)</span></div>
     <div class="metric"><span class="metric-label">Decisions</span><span class="metric-value">collaborative</span></div>
   </div>
@@ -80,7 +80,7 @@
     <div class="card-title">Tasks (5 total)</div>
     <div class="kanban">
       <div class="kanban-col" style="background:#2c3e50">
-        <div class="kanban-count">0</div><div class="kanban-label">Planned</div>
+        <div class="kanban-count">2</div><div class="kanban-label">Planned</div>
       </div>
       <div class="kanban-col" style="background:#2980b9">
         <div class="kanban-count">0</div><div class="kanban-label">In Progress</div>
@@ -100,19 +100,31 @@
 
   <!-- Lifecycle Checklist -->
   <div class="card">
-    <div class="card-title">Lifecycle — Sprint 1 (1 total)</div>
+    <div class="card-title">Lifecycle — Sprint 2 (1 total)</div>
     <ul class="checklist">
       <li class="done">Onboarding (HUG)</li>
-      <li class="done">Discovery (COLLECT &gt; ASSESS &gt; PLAN)</li>
+      <li class="active">Discovery (COLLECT &gt; ASSESS &gt; PLAN)</li>
       <li class="pending">Requirements (0 REQs)</li>
       <li class="pending">Design</li>
       <li class="done">Test Strategy</li>
-      <li class="active">Production (0/5 tasks)</li>
+      <li class="pending">Production (0/5 tasks)</li>
       <li class="pending">Review</li>
       <li class="pending">Capitalization (COMPOUND)</li>
     </ul>
   </div>
 
+  <div class="card">
+    <div class="card-title">Sprint Workflow <span class="muted">(lightweight mode · active)</span></div>
+    <ul class="checklist">
+      <li class="done">plan</li>
+      <li class="active">produce <span class="muted">(active)</span></li>
+      <li class="pending">deliver</li>
+      <li class="skipped">reqs <span class="muted">(skipped — No new requirement: TASK-003 closes an existing acceptance criterion of REQ-003 (redeploy survival), recorded as UNVERIFIED in reqs.md. No REQ is added or changed.)</span></li>
+    </ul>
+    <div class="metric"><span class="metric-label">Budget</span>
+      <span class="metric-value">0/3 pts (0%)</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:0%;background:#2ecc71"></div></div>
+  </div>
 
   <!-- Health Radar -->
   <div class="card">
@@ -133,8 +145,8 @@
   <!-- Git -->
   <div class="card">
     <div class="card-title">Version Control</div>
-    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">2</span></div>
-    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">eda6a42 chore: start from the course stack</span></div>
+    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">4</span></div>
+    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">4bc00c7 gse(recovery): checkpoint — unsaved work f</span></div>
     <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">none</span></div>
     <div class="metric"><span class="metric-label">Sprint History</span><span class="metric-value">1 active, 0 archived</span></div>
   </div>

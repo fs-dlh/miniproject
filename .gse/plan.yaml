@@ -1,0 +1,52 @@
+# The living sprint plan — single source of truth for planning state (PLN-001).
+# Maintained by the orchestrator at every activity transition; scope is set by /gse:plan --strategic.
+id: PLN-001
+sprint: 2
+mode: lightweight
+status: active
+goal: >
+  Prove the two things the demo depends on: the three sample recipes exist before 0:00,
+  and the container keeps its data across a redeploy.
+
+tasks:
+  - id: TASK-002
+    order: 1
+    title: "Seed script with the three demo recipes"
+    complexity: 1
+    branch: "gse/sprint-02/chore/seed-demo-data"
+  - id: TASK-003
+    order: 2
+    title: "Build the image, mount /data, prove restart survival, measure RSS"
+    complexity: 2
+    branch: "gse/sprint-02/chore/container-verify"
+
+budget:
+  total: 3
+  consumed: 0
+  remaining: 3
+
+workflow:
+  expected: [plan, reqs, produce, deliver]
+  completed:
+    - activity: plan
+      completed_at: "2026-12-10T09:58:15Z"
+      notes: "Sprint 2 opened: TASK-002 + TASK-003 (3 pts) pulled from the pool."
+  active: produce
+  pending: [deliver]
+  skipped:
+    - activity: reqs
+      reason: "No new requirement: TASK-003 closes an existing acceptance criterion of REQ-003 (redeploy survival), recorded as UNVERIFIED in reqs.md. No REQ is added or changed."
+
+coherence:
+  last_evaluated: "2026-12-10T09:58:15Z"
+  scope_changes: []
+  alerts: []
+
+risks:
+  - description: "The image build may fail (uv sync --frozen inside the build stage, ARM64 base)."
+    mitigation: "TASK-003 starts with a plain `docker build` before anything is deployed; a failure is a fix, not a surprise."
+  - description: "Memory may exceed the 512 MB course ceiling."
+    mitigation: "Measured in TASK-003 with `docker stats`; FastAPI + uvicorn + SQLite should sit far below, but the number is recorded, not assumed."
+
+created: "2026-12-10T09:58:15Z"
+updated: "2026-12-10T09:58:15Z"

@@ -4,10 +4,10 @@ gse:
   updated: "2026-12-10T09:45:24Z"
 
 project: RecipeBox
-current_sprint: 1
-current_phase: LC02
-last_activity: hug
-last_activity_timestamp: "2026-12-10T10:05:00Z"
+current_sprint: 2
+current_phase: LC01
+last_activity: plan
+last_activity_timestamp: "2026-12-10T09:58:15Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -20,20 +20,22 @@ sprints:
     plan: null
     artefacts: "docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/test-strategy.md"
     note: "Code and tests were written on 2026-12-10 before this state existed; 16 tests green, 12 files uncommitted at adoption time."
+    activity_history:
+      - activity: collect
+        completed_at: "2026-12-10T09:20:00Z"
+        notes: "Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted, one merged branch."
+      - activity: assess
+        completed_at: "2026-12-10T09:45:24Z"
+        notes: "Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered (GAP-01..06); 5 pool tasks created."
+      - activity: hug
+        completed_at: "2026-12-10T10:05:00Z"
+        notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
-  - activity: collect
-    completed_at: "2026-12-10T09:20:00Z"
-    sprint: 1
-    notes: "Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted, one merged branch."
-  - activity: assess
-    completed_at: "2026-12-10T09:45:24Z"
-    sprint: 1
-    notes: "Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered (GAP-01..06); 5 pool tasks created."
-  - activity: hug
-    completed_at: "2026-12-10T10:05:00Z"
-    sprint: 1
-    notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
+  - activity: plan
+    completed_at: "2026-12-10T09:58:15Z"
+    sprint: 2
+    notes: "Sprint 2 opened (PLN-001): TASK-002 + TASK-003, 3 pts. REQS skipped — no new requirement."
 
 counters:
   fix_attempts_on_current_symptom: 0

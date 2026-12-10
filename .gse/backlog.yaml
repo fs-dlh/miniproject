@@ -23,11 +23,14 @@ tasks:
   - id: TASK-002
     title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
     artefact_type: config
-    status: open
-    sprint: null
+    status: planned
+    sprint: 2
     origin: assess
     origin_ref: GAP-03
     complexity: 1
+    git:
+      branch: "gse/sprint-02/chore/seed-demo-data"
+      branch_status: planned
     traces:
       derives_from: [GAP-03]
     created: "2026-12-10"
@@ -35,11 +38,14 @@ tasks:
   - id: TASK-003
     title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
     artefact_type: config
-    status: open
-    sprint: null
+    status: planned
+    sprint: 2
     origin: assess
     origin_ref: GAP-02
     complexity: 2
+    git:
+      branch: "gse/sprint-02/chore/container-verify"
+      branch_status: planned
     traces:
       derives_from: [GAP-02, GAP-05]
     created: "2026-12-10"

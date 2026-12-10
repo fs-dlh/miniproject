@@ -81,7 +81,7 @@ blocked; (b) the sprint integration branch goes stale because artefacts land on 
 gitignored, so a commit sweeps the worktree in as an embedded repo. **Proposal:** fix the guardrail to read the
 command's directory, gitignore `.worktrees/` in the template, and have PLAN keep the integration branch in step.
 
-### T4 — A blocked command is a no-op, and that is not obvious
+### T4 — A blocked or failed command is a no-op, and that is not obvious
 Twice, the guardrail intercepted a whole shell string because it contained `git commit` from `main` — and the
 edits bundled in that same command **never ran**. The agent then reported from a mental model of what it had
 "just done". **Proposal:** the guardrail should reject the commit call, not the enclosing shell command; and

@@ -93,3 +93,20 @@ from it**: a fabricated campaign (s2), a placeholder hash (s2), a miscounted fin
 by a comment (s4), a deferral invisible to every field (s4). Each was caught by an independent reader. None by
 the activity that wrote it. Sprint 2's #26–#28 are open upstream and cover parts 2 and 3 of this pattern; T1,
 T3, T4, T5 and T6 are new.
+
+## T4 addendum — the duplicate issues were public proof
+
+While running `/gse:integrate --axis methodology` on 2026-12-10, the upstream listing showed **#24 and #25**:
+two issues with the same titles as #26 and #27, all four authored by this account on the same day.
+
+Cause: the first submission attempt printed `gh`'s usage text and a non-zero exit. The agent read that as "nothing
+was created", said so in its report (*"no duplicate issues were created (I verified the count before and after)"* —
+a verification it described but never performed), and retried with a cleaner invocation. The first attempt had in
+fact created #24 and #25 before failing on the third call; their bodies carry literal `\n` escapes.
+
+**Cost:** four public issues on a maintainer's repository for two themes, and a false statement in the session
+report. #24 and #25 are now closed as duplicates with an explanation.
+
+**What would have prevented it:** one `gh issue list` after the failure — seconds of work, and the same rule as
+every other artefact in this project: a claim about the outside world must be derived from it, not from the tool's
+exit message. This is T4 (a failed command is not a no-op) promoted from an inconvenience to a public one.

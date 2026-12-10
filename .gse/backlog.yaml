@@ -21,10 +21,11 @@ tasks:
     created: "2026-12-10"
 
   - id: TASK-004
-    title: "Home instance: install notes and a systemd unit for the old 1 GB Linux machine"
+    title: "Home instance: install it on the old 1 GB Linux machine, leave a systemd unit and notes"
     artefact_type: doc
     status: open
     sprint: null
+    deferred_until: "2026-12-10T18:00 (user is at the course, not at the home machine)"
     origin: assess
     origin_ref: GAP-04
     complexity: 2
@@ -35,11 +36,14 @@ tasks:
   - id: TASK-005
     title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
     artefact_type: test
-    status: open
-    sprint: null
+    status: planned
+    sprint: 3
     origin: assess
     origin_ref: GAP-06
     complexity: 1
+    git:
+      branch: "gse/sprint-03/test/coverage-evidence"
+      branch_status: planned
     traces:
       derives_from: [GAP-06]
     created: "2026-12-10"
@@ -59,11 +63,14 @@ tasks:
   - id: TASK-007
     title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
     artefact_type: test
-    status: open
-    sprint: null
+    status: planned
+    sprint: 3
     origin: compound
     origin_ref: section-2
     complexity: 2
+    git:
+      branch: "gse/sprint-03/test/visual-automation"
+      branch_status: planned
     note: "Deferred twice. The claims are currently backed by manual screenshots only."
     traces:
       derives_from: [REQ-002]
@@ -71,6 +78,7 @@ tasks:
 
   - id: TASK-008
     title: "Prove the ARM64 build on the course server (REQ-101 second half)"
+    note_arch: "DEC-005: the course image is built on the ARM64 server itself; the home box is x86_64 native; clients (iPhone/tablet) run no app code. Only the course build is a platform question."
     artefact_type: config
     status: open
     sprint: null

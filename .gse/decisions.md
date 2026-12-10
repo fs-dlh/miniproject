@@ -126,3 +126,34 @@ feature needs JSON (e.g. a phone app), the route is a five-line addition then.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+---
+
+## DEC-005 — Three machines, three architectures, one codebase
+
+- **Sprint:** 3
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:plan --strategic
+- **Branch:** main
+- **Decision:** The deployment is described as three distinct machines: an ARM64 container built **on** the course server, an **x86_64** Linux box running the app natively at home, and clients (iPhone, tablet) that only speak HTTP. No cross-build and no multi-arch manifest; no application code runs on the client.
+- **Context:** the card said "one ARM64 container", which read as a property of the project. The user's home machine is x86_64 and runs natively; the clients are phones and tablets. Without this, REQ-101 ("the image builds for linux/arm64") could be read as a requirement on every environment, and a reviewer could reasonably ask for a cross-build that will never exist.
+- **Options considered:** (A) one architecture everywhere, by cross-building or by forcing a multi-arch image · (B) architecture per environment, each environment builds what it runs · (C) a single Docker image used at home too.
+- **Chosen:** B.
+- **Excluded alternative:** **C (Docker at home)** — the card already rules it out: the home machine is a 1 GB box where a Docker daemon and image are pure overhead for one process and one file. **A (cross-build)** — excluded because a `--platform=linux/arm64` build on an x86 host needs emulation to test, and the course server already builds natively.
+- **Rationale:** the Dockerfile has no `--platform`, so the artefact is correct by construction in each environment; all dependencies are pure Python, so nothing compiled has to match an architecture. Clients are unaffected because the pages are rendered on the server.
+- **Consequence horizon:**
+  - **Now:** one sentence in the card; REQ-101 restated in sprint 3 to say "builds on the platform it is deployed to".
+  - **3 months:** a new environment (a Raspberry Pi, a cloud x86 VM) needs no code change, only its own build.
+  - **1 year:** if a compiled dependency ever enters (a C-extension for image handling, for instance), the "no compiled extension" property is lost and wheels must exist per architecture — that is the review trigger.
+- **Reversibility:** Low cost — the code is architecture-agnostic today.
+- **Review trigger:** the first dependency that ships a compiled extension, or the first environment that cannot build natively.
+- **Traces:**
+  - derives_from: [REQ-101]
+  - impacts: [TASK-008, docs/project.md § Technology]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user
+
+**Freeze note.** `docs/sprints/sprint-02/` is frozen (`plan.yaml.status: completed`), so REQ-101 and the release notes in that folder keep their original wording. The corrected REQ-101 is carried into sprint 3 as `**Changed:** sprint 3` by REQS; this decision is the durable record in the meantime.

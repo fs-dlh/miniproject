@@ -40,6 +40,10 @@ activity_history:
     completed_at: "2026-12-10T10:09:05Z"
     sprint: 2
     notes: "5 active REQs in the canonical template (4 carried + REQ-005); REQ-003 criteria 4-5 reopened for TASK-003."
+  - activity: design
+    completed_at: "2026-12-10T10:12:42Z"
+    sprint: 2
+    notes: "design.md written (DES-001..003, DEC-004 seed strategy, security notes); first design artefact of the project."
 
 counters:
   fix_attempts_on_current_symptom: 0

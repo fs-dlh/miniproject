@@ -89,3 +89,32 @@ surface that has to be validated, tested and audited forever.
 feature needs JSON (e.g. a phone app), the route is a five-line addition then.
 
 **Note:** this is a deliberate deviation from the guide's file description, not an oversight.
+
+---
+
+## DEC-004 — Seed demo data only when the recipes table is empty
+
+- **Sprint:** 2
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-02/integration
+- **Decision:** `seed.py` (run as `python -m seed`) inserts the three card recipes only when the `recipes` table is empty; a non-empty table is left untouched.
+- **Context:** REQ-005 requires the course instance to open with sample recipes *and* a second seed run to add nothing (criterion 2). The mechanism had to be chosen before TASK-002 is written, because "idempotent" has three different meanings depending on who asks.
+- **Options considered:** (A) seed only when the table is empty · (B) upsert each recipe by title if absent · (C) a `meta` table holding a `seeded` flag.
+- **Chosen:** A.
+- **Excluded alternative:** **B (upsert per recipe)** — credible and tempting, excluded because it re-creates recipes a person deliberately deleted: a home user deletes "Pancakes", restarts, and the demo recipe is back. Silent resurrection is worse than an empty list.
+- **Rationale:** the check is `SELECT COUNT(*)`, one statement, no schema change. It satisfies criterion 2 exactly, and because the demo is public and writable, an emptied demo can be restored by re-running the same command. Option C buys control this project has no use for and adds a table to maintain.
+- **Consequence horizon:**
+  - **Now:** ~20 lines, one test that runs the seed twice and asserts the count is unchanged.
+  - **3 months:** if the fixture grows (20 seeded recipes), the empty-table check still holds; upsert would have needed per-row bookkeeping.
+  - **1 year:** two instances (home, course) stay distinguishable — seeding home never happens implicitly, because the seed is a manual command, not a startup hook.
+- **Reversibility:** Low cost — the seed is a separate module; switching to B or C touches no schema and no route.
+- **Review trigger:** when personal recipes must survive a seed run on a *non-empty* database (today the check prevents that class of damage entirely).
+- **Traces:**
+  - derives_from: [REQ-005]
+  - impacts: [TASK-002, DES-003]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

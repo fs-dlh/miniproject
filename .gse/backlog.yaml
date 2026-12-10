@@ -53,10 +53,16 @@ tasks:
     - RVW-019
     - RVW-020
     - RVW-021
+    implements:
+    - REQ-102
+    - REQ-005
+    - REQ-003
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/feat/low-findings
     branch_status: planned
+  note: RVW-019 → REQ-102 c1; RVW-017/018 → REQ-005 (seed write path); RVW-020 → REQ-003
+    (e2e script); RVW-021 → closed by running the quality checklist in sprint 4.
 - id: TASK-008
   title: Prove the ARM64 build on the course server (REQ-101 second half)
   note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
@@ -114,6 +120,7 @@ tasks:
     - REQ-101
     implements:
     - REQ-101
+    - REQ-103
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/chore/first-deploy

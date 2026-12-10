@@ -188,3 +188,22 @@ feature needs JSON (e.g. a phone app), the route is a five-line addition then.
 - **Decided by:** user
 
 **Note on TASK-009.** The advisor ticket it implements ("record the Lightweight choice as a decision") becomes moot: choosing Full dissolves the override rather than documenting it. TASK-009 should be closed, not produced — and the review trigger the advisor asked for ("run /gse:review before the first deploy") is now guaranteed by the mode itself.
+
+---
+
+## DEC-005 (amendment, 2026-12-10) — Docker is a course vehicle, not the product
+
+The original decision described three machines but left the container's status ambiguous. The user's
+clarification: **Docker and Hetzner exist to deploy and test the course instance; the delivered product at
+home runs natively, with no container.**
+
+Consequences:
+- REQ-006 (home instance) is the product requirement and is `Must`; it forbids Docker and `uv sync` is the
+  whole installation.
+- REQ-101 criterion 2 binds the ARM64 build to the *course* container only. A native install has no
+  architecture question beyond the wheels in `uv.lock`.
+- The container checks (`tests/e2e/container_check.sh`, `/data` persistence, the no-volume control) test the
+  deployment mechanics, not the product's shape. They remain valid and they are the only evidence for
+  criterion 2 and REQ-103.
+- `docs/project.md § Technology` now says this in one sentence, so a reader cannot infer that the home
+  instance needs Docker.

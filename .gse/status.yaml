@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 4
 current_phase: LC01
-last_activity: plan
-last_activity_timestamp: "2026-12-10T14:20:00Z"
+last_activity: reqs
+last_activity_timestamp: "2026-12-10T14:50:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -32,6 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: reqs
+    completed_at: "2026-12-10T14:50:00Z"
+    sprint: 4
+    notes: "9 REQs approved; REQ-006 Must (product), Docker recorded as a course vehicle in card + DEC-005."
   - activity: plan
     completed_at: "2026-12-10T14:20:00Z"
     sprint: 4

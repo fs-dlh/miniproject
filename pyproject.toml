@@ -16,6 +16,9 @@ dev = [
     "httpx2>=2.18",
     "pytest-cov>=7.1.0",
 ]
+visual = [
+    "playwright>=1.65.3",
+]
 
 [tool.uv]
 package = false
@@ -24,4 +27,5 @@ package = false
 testpaths = ["tests"]
 pythonpath = ["."]
 # REQ-102 / TST-027 — the floor is enforced by the runner, so every `uv run pytest` checks it.
-addopts = "--cov=app --cov=seed --cov-report=term-missing --cov-fail-under=60"
+addopts = "-m 'not visual' --cov=app --cov=seed --cov-report=term-missing --cov-fail-under=60"
+markers = ["visual: browser checks for the layout claims of REQ-002 (needs the visual dependency group)"]

@@ -53,7 +53,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
   2. Given a term that appears only in an ingredient, when she searches it, then the recipe is found.
   3. Given no match, when she searches, then the page says "No recipe matches this search."
   4. Given a recipe page at 360×640, 768×1024 and 1280×800, then ingredients and steps are visible with no horizontal scroll, and tap targets are at least 44×44 px.
-- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010, TST-023, TST-024) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010, TST-023, TST-024, TST-028, TST-029, TST-030) | supersedes (—) | superseded_by (—)
 
 ### REQ-003 — Use the same box from any device at home
 - **Feature:** shared-store
@@ -88,7 +88,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
   1. Given the UI switched to Turkish, then the labels for Recipes/Add/Search read "Tarifler"/"Ekle"/"Ara" (French: "Recettes"/"Ajouter"/"Rechercher").
   2. Given a French recipe, when the UI is Turkish, then the recipe text stays French.
   3. Given an unknown language code, then the app answers 404.
-- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-013, TST-014, TST-015, TST-016) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-013, TST-014, TST-015, TST-016, TST-031) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — The course instance opens with sample recipes
 - **Feature:** demo-data
@@ -142,7 +142,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 | REQ | Feature | Since | Tests | Sprint-2 work |
 |---|---|---|---|---|
 | REQ-001 | recipe-crud | 1 | TST-001…006 | — |
-| REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024 | — |
+| REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024, TST-028…030 | TASK-007 ✅ (TCP-005) |
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |

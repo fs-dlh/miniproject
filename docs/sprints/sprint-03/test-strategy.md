@@ -37,6 +37,39 @@ Unchanged from sprint 2 (two levels: integration + a container e2e script). This
 - **Checks:** any `uv run pytest` exits non-zero when total coverage of `app/` + `seed.py` falls under
   60 %. It is a configuration rule rather than a test function — hence level `policy`.
 
+### TST-028 — no horizontal scroll at three viewports
+- **Level:** e2e (visual)
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_no_horizontal_scroll`
+- **Checks:** on `/`, `/recipes/1` and `/new`, at 360×640, 768×1024 and 1280×800: `scrollWidth <= innerWidth + 1`.
+
+### TST-029 — every visible control is at least 44×44 px
+- **Level:** e2e (visual)
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_tap_targets_are_at_least_44px`
+- **Checks:** the same three pages at the same three viewports; fetches every visible `a, button, input, select, textarea` bounding box. **This test found a real defect on first run** — the brand link measured 95×29 px; `.brand` now has `min-height: 44px`.
+
+### TST-030 — the recipe page is readable on a phone
+- **Level:** e2e (visual)
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_recipe_page_shows_ingredients_and_numbered_steps`
+- **Checks:** at 360×640, the title, at least one ingredient and at least one numbered step are rendered and visible.
+
+### TST-031 — switching the language keeps the recipe text
+- **Level:** e2e (visual)
+- **Validates:** REQ-004
+- **File:** `tests/visual/test_layout.py::test_language_switch_changes_labels_without_reloading_the_recipe_text`
+
+**Running the visual suite**
+
+```
+uv run --group visual playwright install chromium   # once
+uv run --group visual pytest -m visual --no-cov     # 20 tests
+```
+
+`--no-cov` is required: a subset run cannot meet the 60 % gate that the full suite enforces, and the
+gate is about the whole suite, not this slice.
+
 Carried from sprint 2, still running: TST-017…026 (`tests/test_seed.py`, `tests/test_db.py`,
 `tests/test_app.py`) and TST-001…016 (sprint 1, `tests/test_app.py`). TST-020 (e2e) stays in
 `tests/e2e/container_check.sh`.

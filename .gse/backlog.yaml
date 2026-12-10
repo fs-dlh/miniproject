@@ -116,15 +116,15 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: planned
+  status: in-progress
   sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: Covers TASK-008 (the ARM64 proof is this deploy). Needs a Hetzner account
-    and a paid instance — cost Gate at /gse:deploy. Also records the DEC excluding
-    browser tests from TEST_CMD.
+  note: Artefact half delivered (TST-033 + DEC-008, guards proven). The deploy itself
+    needs a paid Hetzner instance — awaiting the cost Gate in /gse:deploy. Not at
+    review until a URL answers.
   traces:
     derives_from:
     - REQ-101
@@ -134,4 +134,7 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/chore/first-deploy
-    branch_status: planned
+    branch_status: active
+    worktree: .worktrees/sprint-04-chore-first-deploy
+    worktree_status: active
+    uncommitted_changes: 0

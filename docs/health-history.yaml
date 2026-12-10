@@ -7,6 +7,13 @@ sprints:
     kind: adopted-baseline
     computed: false
     note: "The state did not exist during sprint 1; no health was ever computed for it."
+  - sprint: 3
+    mode: lightweight
+    score: 9.8
+    test_pass_rate: 10.0
+    review_findings: 9.4
+    git_hygiene: 10.0
+    note: "At delivery of v0.1.1: 2 LOW findings open, all branches merged and cleaned, tagged."
   - sprint: 2
     mode: lightweight
     score: 9.5

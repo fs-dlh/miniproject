@@ -5,7 +5,7 @@ gse:
 
 project: RecipeBox
 current_sprint: 3
-current_phase: LC01
+current_phase: LC03
 last_activity: reqs
 last_activity_timestamp: "2026-12-10T11:58:00Z"
 
@@ -58,13 +58,13 @@ task_status_snapshot:
   TASK-005: open
 
 health:
-  score: 9.7
-  last_computed: "2026-12-10T13:05:00Z"
+  score: 9.8
+  last_computed: "2026-12-10T13:30:00Z"
   mode: lightweight
   dimensions:
     test_pass_rate: 10.0     # 25/25 passing (TCP-003)
     review_findings: 9.4     # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 2 LOW*0.3)
-    git_hygiene: 9.7         # 4 branches, 0 stale, 0 uncommitted, 0 conflicts, clean + v0.1.0, 0 unreviewed
+    git_hygiene: 10.0        # 1 branch (main), 0 stale, 0 uncommitted, 0 conflicts, clean + v0.1.1, 0 unreviewed
   not_computed_in_lightweight: [requirements_coverage, design_debt, complexity_budget, traceability, ai_integrity]
   note: "Lightweight computes 3 of 8 dimensions on a 0-10 scale (spec §13.2). This block replaces an earlier 0-100, 8-dimension block the same agent hand-wrote at review time - that one was not spec-conformant."
 

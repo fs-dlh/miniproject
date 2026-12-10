@@ -2,7 +2,7 @@
 id: PLN-002
 sprint: 3
 mode: lightweight
-status: active
+status: completed
 goal: >
   Close the two evidence gaps the card still carries — a measured coverage number, and automated checks
   for the visual claims that today rest on manual screenshots — so nothing in the demo is believed

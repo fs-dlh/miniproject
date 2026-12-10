@@ -12,3 +12,6 @@ coverage.xml
 
 # git worktrees are working copies, never committed
 .worktrees/
+
+# machine-local deployment state (app uuid, host) — written by deploy.py
+.gse/deploy.json

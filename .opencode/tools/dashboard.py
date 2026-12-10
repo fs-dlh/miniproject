@@ -501,28 +501,76 @@ def count_tests(sprint_dir):
     return has_strategy, report_count
 
 
-def count_review_findings(sprint_dir):
-    """Count review findings by severity.
+_FINDING_HEADING = re.compile(r'^\s*(?:#{1,6}\s*|[-*+]\s*(?:\*\*)?)RVW-(\d+)')
+_SEV_INLINE = re.compile(
+    r'RVW-\d+\s*[\[\(]\s*(CRITICAL|HIGH|MEDIUM|LOW)\s*[\]\)]', re.I)
+_SEV_FIELD = re.compile(
+    r'severity\**\s*[:=]\s*\**\s*(CRITICAL|HIGH|MEDIUM|LOW)', re.I)
+_SECTION_SEV = re.compile(r'^\s*#{1,3}\s*(CRITICAL|HIGH|MEDIUM|LOW)\b', re.I)
+_ANY_HEADING = re.compile(r'^\s*#{1,6}\s')
+_AI_TAG = '[AI-INTEGRITY]'
 
-    Canonical format (per reviewer agents — e.g., src/agents/code-reviewer.md):
-        RVW-NNN [SEVERITY] — {title}
-    Baseline severity: HIGH / MEDIUM / LOW. CRITICAL is reserved for P15
-    escalation at review merge time (spec §6.5).
-    Tolerates square brackets [HIGH] (canonical) or parentheses (HIGH) (LLM drift).
-    See design §3.4 — Dashboard parser format contracts.
+
+def count_review_findings(sprint_dir):
+    """Count review findings by severity, one per finding id.
+
+    Three conventions are in use across this project's sprints, and all three are
+    legitimate output of the reviewer templates:
+
+        ## HIGH                          ### RVW-053 — title            ### RVW-073 [CRITICAL] — title
+        ### RVW-053 — title              - **severity:** HIGH · ...      severity: CRITICAL · perspective: ...
+
+    Severity is therefore resolved in three steps: inline bracket, then a
+    `severity:` field in the finding's own block, then the enclosing `## SEVERITY`
+    section. A finding id may reappear in a recap ("**RVW-073 (CRITICAL)**") or in a
+    cross-reference; the first occurrence wins, so a summary never inflates a count.
     """
     review_file = sprint_dir / "review.md"
     if not review_file.exists():
         return {}
-    content = review_file.read_text(encoding="utf-8")
+    lines = review_file.read_text(encoding="utf-8").splitlines()
+
+    severity = {}
+    ai_integrity = set()
+    section = None
+
+    for idx, line in enumerate(lines):
+        match = _FINDING_HEADING.match(line)
+        if not match:
+            section_match = _SECTION_SEV.match(line)
+            if section_match:
+                section = section_match.group(1).upper()
+            elif _ANY_HEADING.match(line):
+                section = None
+            continue
+
+        rid = match.group(1)
+        if rid in severity:
+            continue                      # recap of an already-counted finding
+        end = idx + 1
+        while end < len(lines) and not _ANY_HEADING.match(lines[end]) and end < idx + 40:
+            end += 1
+        body = lines[idx:end]
+
+        sev = None
+        inline = _SEV_INLINE.search(line)
+        if inline:
+            sev = inline.group(1).upper()
+        else:
+            for body_line in body[1:]:
+                field = _SEV_FIELD.search(body_line)
+                if field:
+                    sev = field.group(1).upper()
+                    break
+        severity[rid] = sev or section or "UNSPECIFIED"
+        if any(_AI_TAG in body_line for body_line in body):
+            ai_integrity.add(rid)
+
     findings = {}
-    for sev in ["CRITICAL", "HIGH", "MEDIUM", "LOW"]:
-        count = len(re.findall(rf'RVW-\d+\s*[\[\(]\s*{sev}\s*[\]\)]', content))
-        if count > 0:
-            findings[sev] = count
-    ai_integrity = len(re.findall(r'\[AI-INTEGRITY\]', content))
-    if ai_integrity > 0:
-        findings["AI-INTEGRITY"] = ai_integrity
+    for sev in severity.values():
+        findings[sev] = findings.get(sev, 0) + 1
+    if ai_integrity:
+        findings["AI-INTEGRITY"] = len(ai_integrity)   # findings tagged, not mentions
     return findings
 
 
@@ -586,6 +634,11 @@ def collect_data():
     data["last_activity_timestamp"] = status.get("last_activity_timestamp", "never")
     # GSE-One plugin version stamped at project init by /gse:hug Step 4 (empty if pre-v0.59 project)
     data["gse_version"] = status.get("gse_version", "")
+    # Open findings are a different number from findings ever raised: the counter in
+    # status.yaml is decremented by /gse:fix, the per-sprint counts are not.
+    open_findings = status.get("review_findings_open")
+    if open_findings is not None:
+        data["review_findings_open"] = open_findings
 
     # Health scores — canonical nested path per template src/templates/status.yaml:
     #   health:
@@ -596,9 +649,13 @@ def collect_data():
     data["health"] = {}
     for dim in ["test_pass_rate", "review_findings", "git_hygiene", "design_debt",
                  "complexity_budget", "requirements_coverage", "traceability", "ai_integrity"]:
-        val = (status.get(f"health.dimensions.{dim}")
-               or status.get(f"health.{dim}")
-               or status.get(dim))
+        # `or` chaining is wrong here: a dimension can legitimately be 0.0 (a clean
+        # review floor, an exhausted budget), and `0.0 or next_path` skips it.
+        val = None
+        for path in (f"health.dimensions.{dim}", f"health.{dim}", dim):
+            if path in status and status[path] is not None:
+                val = status[path]
+                break
         if val is not None:
             data["health"][dim] = val
 
@@ -793,7 +850,14 @@ def generate_html(data, use_cdn=True):
             color = "#e74c3c" if sev == "HIGH" else "#f39c12" if sev == "MEDIUM" else "#95a5a6"
             if sev == "AI-INTEGRITY":
                 color = "#9b59b6"
+            if sev == "CRITICAL":
+                color = "#8e1b1b"
             findings_html += f'<span class="badge" style="background:{color}">{sev}: {count}</span> '
+        opened = data.get("review_findings_open")
+        if isinstance(opened, int):
+            findings_html = (
+                f'<span class="badge" style="background:#2c3e50">open: {opened}</span> ' + findings_html
+            )
     else:
         findings_html = '<span class="muted">No findings yet</span>'
 

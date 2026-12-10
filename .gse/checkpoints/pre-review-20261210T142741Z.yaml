@@ -1,0 +1,152 @@
+created_at: '2026-12-10T14:27:41Z'
+activity: review
+sprint: 5
+status:
+  gse:
+    type: status
+    updated: '2026-12-10T11:50:00Z'
+  project: RecipeBox
+  current_sprint: 5
+  current_phase: LC01
+  last_activity: produce
+  last_activity_timestamp: '2026-12-10T14:25:00Z'
+  sprints:
+    '1':
+      kind: adopted-baseline
+      opened: '2026-12-10'
+      plan: null
+      artefacts: docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/test-strategy.md
+      note: Code and tests were written on 2026-12-10 before this state existed; 16
+        tests green, 12 files uncommitted at adoption time.
+      activity_history:
+      - activity: collect
+        completed_at: '2026-12-10T09:20:00Z'
+        notes: 'Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted,
+          one merged branch.'
+      - activity: assess
+        completed_at: '2026-12-10T09:45:24Z'
+        notes: 'Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered
+          (GAP-01..06); 5 pool tasks created.'
+      - activity: hug
+        completed_at: '2026-12-10T10:05:00Z'
+        notes: Profile rewritten in the canonical schema; all 13 dimensions resolved
+          (4 confirmed inferences, 9 answered).
+  activity_history:
+  - activity: produce
+    completed_at: '2026-12-10T14:25:00Z'
+    sprint: 5
+    notes: TASK-010 deployed; TST-033 PASS both phases with a container swap; REQ-101
+      c1/c2 observed on aarch64. DEC-012.
+  - activity: preview
+    completed_at: '2026-12-10T18:45:00Z'
+    sprint: 5
+    notes: 'Skipped (standard): empty diff under app/ — TASK-010 deploys the existing
+      build. UX heuristic pass skipped with it.'
+  - activity: design
+    completed_at: '2026-12-10T18:40:00Z'
+    sprint: 5
+    notes: 'design.md + DES-009/DES-010 + DEC-011: deploy evidence requires before/after
+      image and container ids.'
+  - activity: reqs
+    completed_at: '2026-12-10T18:25:00Z'
+    sprint: 5
+    notes: Two REQs re-scheduled; DEC-010 accepts REQ-006 unverified; quality pass
+      found 1 HIGH (prose contradicted fields) + 4 MEDIUM, all fixed.
+  - activity: plan
+    completed_at: '2026-12-10T18:05:00Z'
+    sprint: 5
+    notes: 'Sprint 5 opened (PLN-004): TASK-010 deploy, 2/3. Three closed-as-moot
+      tasks archived; seeded sprint-05 folder adopted.'
+  counters:
+    fix_attempts_on_current_symptom: 0
+    consecutive_acceptances: 0
+  sessions_without_progress: 0
+  task_status_snapshot:
+    TASK-001: done
+    TASK-004: open
+    TASK-006: review
+    TASK-008: done
+    TASK-009: done
+    TASK-010: deferred
+  health:
+    score: 9.1
+    last_computed: '2026-12-10T17:55:00Z'
+    mode: full
+    dimensions:
+      requirements_coverage: 8.9
+      test_pass_rate: 10.0
+      design_debt: 10.0
+      review_findings: 9.4
+      complexity_budget: null
+      traceability: 6.0
+      git_hygiene: 10.0
+      ai_integrity: 9.6
+    excluded:
+    - complexity_budget
+    note: 'Full mode, 8 dimensions, 7 computed. ai_integrity: 0.4*(10-0.5*1 resolved
+      incident) + 0.3*10 + 0.3*10.'
+  activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
+  review_findings_open: 2
+backlog:
+  gse:
+    type: backlog
+    sprint: null
+    status: draft
+    created: '2026-12-10'
+    updated: '2026-12-10T14:00:00Z'
+  tasks:
+  - id: TASK-004
+    title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
+      unit and notes'
+    artefact_type: doc
+    status: open
+    sprint: null
+    deferred_until: 2026-12-10T18:00 (user is at the course, not at the home machine)
+    origin: assess
+    origin_ref: GAP-04
+    complexity: 2
+    traces:
+      derives_from:
+      - GAP-04
+      implements:
+      - REQ-006
+    created: '2026-12-10'
+    note: Home instance — the card's purpose. The 18:00 deferral lapsed 2026-12-10;
+      DEC-010 accepts REQ-006 unverified for sprint 5. Next sprint either schedules
+      it or retires the requirement.
+  - id: TASK-010
+    title: First deploy on the course server (ARM64), and record the CI exclusion
+      of browser tests
+    artefact_type: config
+    status: review
+    sprint: 5
+    origin: advisor
+    origin_ref: https://github.com/fs-dlh/miniproject/issues/1
+    github_issue: 1
+    complexity: 2
+    note: 'Deployed to the shared course instance: https://miniproject-learner01.gse.streamtex.org
+      (commit d178069). TST-033 phases 1-2 PASS with a container swap between them
+      (…T141753 → …T141856); REQ-101 c2 observed aarch64, c1 re-measured 52.1 MiB.
+      Two deployment-layer defects found and fixed under DEC-012: no persistent /data
+      (the DB would have died on redeploy) and nothing seeding the instance. Evidence:
+      TCP-011.'
+    traces:
+      derives_from:
+      - REQ-101
+      implements:
+      - REQ-101
+      - REQ-103
+    created: '2026-12-10'
+    git:
+      branch: gse/sprint-05/chore/first-deploy
+      branch_status: committed
+    deferred_at: '2026-12-10T16:10:00Z'
+    review_findings_fixed: 6
+    test_evidence:
+      status: pass
+      campaign: TCP-011
+      run_at: '2026-12-10T14:27:41Z'
+      passed: 31
+      total: 31
+      note: 31 passed, 68 deselected (-m 'not visual'), coverage 90.12 % at 73aba33.
+        TST-033 phases 1-2 PASS against https://miniproject-learner01.gse.streamtex.org.

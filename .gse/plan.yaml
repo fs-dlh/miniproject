@@ -32,6 +32,10 @@ workflow:
   - review
   - deliver
   completed:
+  - activity: review
+    completed_at: '2026-12-10T14:37:49Z'
+    notes: 28 findings (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW); 5 AI-INTEGRITY. The
+      deploy works; the record of it does not. TASK-010 -> fixing.
   - activity: produce
     completed_at: '2026-12-10T14:25:00Z'
     notes: 'TASK-010: deploy + TST-033 phases 1-2 PASS; REQ-103 verified, REQ-101
@@ -50,7 +54,7 @@ workflow:
     notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
       TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
       adopted.'
-  active: review
+  active: fix
   pending:
   - deliver
   skipped:
@@ -73,7 +77,7 @@ workflow:
       ''tests'' first would have restated the file. Inform-tier: the planned order
       was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
 coherence:
-  last_evaluated: '2026-12-10T14:25:00Z'
+  last_evaluated: '2026-12-10T14:37:49Z'
   scope_changes:
   - timestamp: '2026-12-10T18:05:00Z'
     trigger: plan
@@ -85,6 +89,10 @@ coherence:
     description: TASK-010 delivered; two deployment-layer settings added under DEC-012
       (persistent /data, post-deploy seed+probe). No app, REQ, DES or TST changed.
     budget_impact: +0 pts (same task)
+  - timestamp: '2026-12-10T14:37:49Z'
+    trigger: review
+    description: 24 HIGH+CRITICAL+MEDIUM findings -> fix inserted before deliver
+    budget_impact: +0 pts (repair of TASK-010)
   alerts:
   - type: velocity_risk
     raised_at: '2026-12-10T18:05:00Z'

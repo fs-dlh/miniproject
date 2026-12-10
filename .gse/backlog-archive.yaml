@@ -159,3 +159,61 @@ tasks:
   completed_at: '2026-12-10T17:00:00Z'
   review_findings_fixed: 12
   delivered_at: '2026-12-10T17:10:00Z'
+- id: TASK-001
+  title: Write the four requirements (REQ-001..004) from docs/project.md and trace
+    the 16 existing tests to them
+  artefact_type: doc
+  status: done
+  sprint: null
+  origin: assess
+  origin_ref: GAP-01
+  complexity: 2
+  note: Largely done by the adopting /gse:reqs pass (REQ-001..004 exist and are traced).
+    Only a DES- artefact is missing, and it was deliberately not backfilled. Rewrite
+    or close it before sprint 3.
+  traces:
+    derives_from:
+    - GAP-01
+  created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Satisfied by the adopting /gse:reqs pass: REQ-001..004 exist and
+    are traced. The only gap (a DES- artefact) was deliberately not backfilled.'
+- id: TASK-008
+  title: Prove the ARM64 build on the course server (REQ-101 second half)
+  note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
+    box is x86_64 native; clients (iPhone/tablet) run no app code. Only the course
+    build is a platform question.'
+  artefact_type: config
+  status: done
+  sprint: null
+  origin: compound
+  origin_ref: section-2
+  complexity: 2
+  note: 'Cannot be done locally: the host is x86_64. First deploy is the test.'
+  traces:
+    derives_from:
+    - REQ-101
+  created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Folded into TASK-010: the first deploy IS the ARM64 proof. Two tasks
+    for one act would double-count the same evidence.'
+- id: TASK-009
+  title: Record the Lightweight override as a decision, and the review trigger before
+    the first deploy
+  artefact_type: doc
+  status: done
+  sprint: null
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/2
+  github_issue: 2
+  complexity: 1
+  note: 'DEC: mode lightweight overrides the spec (persistence maps to Full); it gives
+    up REVIEW, the formal test strategy and 5 health dimensions. Review trigger: run
+    /gse:review explicitly before the first deploy, as DESIGN was run in sprint 2.'
+  traces:
+    derives_from:
+    - DEC-005
+  created: '2026-12-10'
+  completed_at: '2026-12-10T14:20:00Z'
+  closed_reason: 'Moot after DEC-006: the Lightweight override it was meant to document
+    no longer exists. Its review-before-deploy trigger is now guaranteed by Full mode.'

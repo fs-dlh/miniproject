@@ -5,25 +5,6 @@ gse:
   created: '2026-12-10'
   updated: '2026-12-10T14:00:00Z'
 tasks:
-- id: TASK-001
-  title: Write the four requirements (REQ-001..004) from docs/project.md and trace
-    the 16 existing tests to them
-  artefact_type: doc
-  status: done
-  sprint: null
-  origin: assess
-  origin_ref: GAP-01
-  complexity: 2
-  note: Largely done by the adopting /gse:reqs pass (REQ-001..004 exist and are traced).
-    Only a DES- artefact is missing, and it was deliberately not backfilled. Rewrite
-    or close it before sprint 3.
-  traces:
-    derives_from:
-    - GAP-01
-  created: '2026-12-10'
-  completed_at: '2026-12-10T14:20:00Z'
-  closed_reason: 'Satisfied by the adopting /gse:reqs pass: REQ-001..004 exist and
-    are traced. The only gap (a DES- artefact) was deliberately not backfilled.'
 - id: TASK-004
   title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
     unit and notes'
@@ -38,59 +19,19 @@ tasks:
     derives_from:
     - GAP-04
   created: '2026-12-10'
-- id: TASK-008
-  title: Prove the ARM64 build on the course server (REQ-101 second half)
-  note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
-    box is x86_64 native; clients (iPhone/tablet) run no app code. Only the course
-    build is a platform question.'
-  artefact_type: config
-  status: done
-  sprint: null
-  origin: compound
-  origin_ref: section-2
-  complexity: 2
-  note: 'Cannot be done locally: the host is x86_64. First deploy is the test.'
-  traces:
-    derives_from:
-    - REQ-101
-  created: '2026-12-10'
-  completed_at: '2026-12-10T14:20:00Z'
-  closed_reason: 'Folded into TASK-010: the first deploy IS the ARM64 proof. Two tasks
-    for one act would double-count the same evidence.'
-- id: TASK-009
-  title: Record the Lightweight override as a decision, and the review trigger before
-    the first deploy
-  artefact_type: doc
-  status: done
-  sprint: null
-  origin: advisor
-  origin_ref: https://github.com/fs-dlh/miniproject/issues/2
-  github_issue: 2
-  complexity: 1
-  note: 'DEC: mode lightweight overrides the spec (persistence maps to Full); it gives
-    up REVIEW, the formal test strategy and 5 health dimensions. Review trigger: run
-    /gse:review explicitly before the first deploy, as DESIGN was run in sprint 2.'
-  traces:
-    derives_from:
-    - DEC-005
-  created: '2026-12-10'
-  completed_at: '2026-12-10T14:20:00Z'
-  closed_reason: 'Moot after DEC-006: the Lightweight override it was meant to document
-    no longer exists. Its review-before-deploy trigger is now guaranteed by Full mode.'
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: deferred
-  sprint: 4
+  status: planned
+  sprint: 5
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: 'Artefact half delivered (TST-033 + DEC-008). Deploy deferred 2026-12-10 by
-    user decision (DEC-009): needs a paid Hetzner instance. REQ-103 and REQ-101 c2
-    deferred with it. First task of sprint 5 — if deferred twice, DEC-009 says to
-    provision a host or retire the requirement honestly.'
+  note: First deploy on the course server (ARM64). Carried from sprint 4 by user decision
+    on 2026-12-10 — DEC-009 named this as the sprint that must decide. Artefact half
+    (TST-033 + DEC-008) already delivered.
   traces:
     derives_from:
     - REQ-101
@@ -99,10 +40,7 @@ tasks:
     - REQ-103
   created: '2026-12-10'
   git:
-    branch: gse/sprint-04/chore/first-deploy
-    branch_status: merged
-    worktree: .worktrees/sprint-04-chore-first-deploy
-    worktree_status: removed
-    uncommitted_changes: 0
+    branch: gse/sprint-05/chore/first-deploy
+    branch_status: planned
   deferred_at: '2026-12-10T16:10:00Z'
   review_findings_fixed: 6

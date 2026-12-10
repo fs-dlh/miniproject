@@ -4,8 +4,8 @@ gse:
   updated: "2026-12-10T11:50:00Z"
 
 project: RecipeBox
-current_sprint: 4
-current_phase: LC03
+current_sprint: 5
+current_phase: LC01
 last_activity: review
 last_activity_timestamp: "2026-12-10T15:45:00Z"
 
@@ -32,30 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
-  - activity: review
-    completed_at: "2026-12-10T16:30:00Z"
-    sprint: 4
-    notes: "20 findings: deferral not propagated, out-of-enum Status, TST-034 vacuous + skips in CI."
-  - activity: produce
-    completed_at: "2026-12-10T15:45:00Z"
-    sprint: 4
-    notes: "TASK-006 to review; RVW-017..021 closed; 30 tests (TCP-009), coverage 91%."
-  - activity: tests
-    completed_at: "2026-12-10T15:20:00Z"
-    sprint: 4
-    notes: "Strategy: 4 levels; TST-033 deploy (two-phase, host guards), TST-034 policy. Review passes not triggered."
-  - activity: design
-    completed_at: "2026-12-10T15:05:00Z"
-    sprint: 4
-    notes: "design.md: deploy check (TST-033) two-phase + host guards; TST-034 policy test; DEC-007."
-  - activity: reqs
-    completed_at: "2026-12-10T14:50:00Z"
-    sprint: 4
-    notes: "9 REQs approved; REQ-006 Must (product), Docker recorded as a course vehicle in card + DEC-005."
   - activity: plan
-    completed_at: "2026-12-10T14:20:00Z"
-    sprint: 4
-    notes: "Sprint 4 opened in Full mode (PLN-003): TASK-010 deploy + TASK-006 LOW findings, 3/3. COLLECT and ASSESS skipped with recorded reasons."
+    completed_at: "2026-12-10T18:05:00Z"
+    sprint: 5
+    notes: "Sprint 5 opened (PLN-004): TASK-010 deploy, 2/3. Three closed-as-moot tasks archived; seeded sprint-05 folder adopted."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
 counters:
   fix_attempts_on_current_symptom: 0

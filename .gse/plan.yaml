@@ -1,105 +1,58 @@
-id: PLN-003
-sprint: 4
+# The living sprint plan — single source of truth for planning state (PLN-004).
+id: PLN-004
+sprint: 5
 mode: full
-status: completed
-goal: Close the five LOW review findings and put the deploy check in place; the first
-  deploy itself was postponed (TASK-010 deferred 2026-12-10 — needs a paid host),
-  so REQ-101 c2 and REQ-103 stay deferred to sprint 5.
+status: active
+goal: >
+  Put the app online. Provision the host, run the first ARM64 deploy, and execute TST-033's two phases against
+  the real URL — the only way REQ-103 and REQ-101 criterion 2 stop being deferred.
+
 tasks:
-- id: TASK-006
-  order: 2
-  title: Close the five LOW review findings (RVW-017…021)
-  complexity: 1
-  branch: gse/sprint-04/feat/low-findings
+  - id: TASK-010
+    order: 1
+    title: "First deploy on the course server (ARM64) + run TST-033 phases 1–2"
+    complexity: 2
+    branch: "gse/sprint-05/chore/first-deploy"
+    note: "Artefact half already delivered in sprint 4 (TST-033 + DEC-008). This sprint runs it."
+
 budget:
   total: 3
-  consumed: 1
-  remaining: 2
+  consumed: 0
+  remaining: 3
+
 workflow:
-  expected:
-  - collect
-  - assess
-  - plan
-  - reqs
-  - design
-  - preview
-  - tests
-  - produce
-  - review
-  - deliver
+  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
-  - activity: plan
-    completed_at: '2026-12-10T14:20:00Z'
-    notes: 'Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points.
-      TASK-001, TASK-008 and TASK-009 closed as bookkeeping.'
-  - activity: review
-    completed_at: '2026-12-10T16:30:00Z'
-    notes: 7 reviewers, 20 findings (4 HIGH, 14 MEDIUM, 2 LOW). Deferral not propagated
-      to REQ-101/plan/dashboard; REQ-103 out-of-enum Status; TST-034 fake-able and
-      absent from CI.
-  - activity: produce (partial)
-    completed_at: '2026-12-10T16:10:00Z'
-    notes: TASK-006 delivered to review. TASK-010 deferred by user decision — artefact
-      half landed (TST-033 + DEC-008), deploy needs a paid host.
-  - activity: produce
-    completed_at: '2026-12-10T15:45:00Z'
-    notes: 'TASK-006 to review: app/validation.py shared by form and seed (RVW-017),
-      TST-035/036 added, TST-034 green, 30 tests 91% coverage.'
-  - activity: tests
-    completed_at: '2026-12-10T15:20:00Z'
-    notes: 'test-strategy.md: a fourth level (deploy, TST-033) with a public/private
-      host guard; TST-034 declared and expected to fail until TASK-006 lands. Strategy
-      review not triggered (3-point sprint, non-security domain).'
-  - activity: design
-    completed_at: '2026-12-10T15:05:00Z'
-    notes: 'design.md + DES-006/007 + DEC-007: the deploy check is a two-phase script
-      that refuses non-HTTPS and private hosts; TST-034 is a policy test. Security
-      pass run inline (one shell script, one policy test).'
-  - activity: reqs
-    completed_at: '2026-12-10T14:50:00Z'
-    notes: '9 active REQs: REQ-101 (ARM64 no longer deferred), REQ-006 home instance
-      (Must; Docker is a course vehicle), REQ-103 public reachability, REQ-102 +1
-      criterion. Quality pass found 2 HIGH (criteria credited to verifiers that cannot
-      observe them) — fixed, TST-033/TST-034 declared.'
-  active: fix
-  pending:
-  - deliver
+    - activity: plan
+      completed_at: "2026-12-10T18:05:00Z"
+      notes: "Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points. TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05 adopted."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped:
-  - activity: preview
-    reason: No user-visible task in this sprint — TASK-010 deploys the existing app
-      and TASK-006 fixes internals. The screens were measured in a browser in sprint
-      3 (TCP-005/007); previewing them again would preview shipped, verified UI.
-  - activity: collect
-    reason: PLAN was invoked directly. The inventory was refreshed minutes earlier
-      by /gse:health (8 dimensions, traceability 5.8) and the pool was re-read in
-      the same turn. Recorded as a deviation, not silently.
-  - activity: assess
-    reason: 'Same: the goal coverage was measured by /gse:health, which found traceability
-      5.8 as the only gap. ASSESS will run properly at sprint 5''s opening.'
+    - activity: collect
+      reason: "PLAN invoked directly. /gse:health ran minutes earlier (8 dimensions, traceability 6.0) and the alignment report from sprint 4 was displayed — recorded as a substitute, not a silent skip."
+    - activity: assess
+      reason: "Same session: sprint 4's alignment.md carried the gap analysis; the one open gap (REQ-006 0/3, REQ-103 deferred) is the sprint's subject."
+
 coherence:
-  last_evaluated: '2026-12-10T14:20:00Z'
+  last_evaluated: "2026-12-10T18:05:00Z"
   scope_changes:
-  - timestamp: '2026-12-10T14:20:00Z'
-    trigger: plan
-    description: TASK-008 folded into TASK-010; TASK-001 and TASK-009 closed as moot/satisfied
-    budget_impact: -2 pts
-  - timestamp: '2026-12-10T16:10:00Z'
-    trigger: user
-    description: 'TASK-010 (2 pts) deferred: the deploy needs a paid Hetzner instance.
-      REQ-103 marked deferred. Sprint 4 delivers TASK-006 only (1 pt).'
-    budget_impact: -2 pts
-  alerts: []
+    - timestamp: "2026-12-10T18:05:00Z"
+      trigger: plan
+      description: "Carryover TASK-010 included (was deferred from sprint 4); TASK-001, TASK-008, TASK-009 archived as closed-as-moot"
+      budget_impact: "+2 pts"
+  alerts:
+    - type: velocity_risk
+      raised_at: "2026-12-10T18:05:00Z"
+      note: "Sprint 4 delivered 1 of 3 points. This sprint is 2 of 3 — deliberately below the ceiling, because a first deploy is an unknown, not an estimate."
+
 risks:
-- description: The deploy needs a paid Hetzner instance and an account; nothing is
-    provisioned until the cost Gate in /gse:deploy.
-  mitigation: The Gate is explicit; the sprint can end with the deploy deferred and
-    REQ-101 c2 still open rather than with an unpaid bill.
-- description: Full mode's ceremony (REQS with the ISO-25010 checklist, DESIGN, PREVIEW,
-    TESTS) around a 3-point sprint leaves little room.
-  mitigation: PREVIEW will be skipped with a reason if no screen changes; the budget
-    is a ceiling, not a target.
-- description: A first deploy can half-work — URL up, data lost on redeploy.
-  mitigation: TCP-008 already proves the container keeps data across a redeploy; the
-    deploy repeats that check on the real server before the sprint closes.
-created: '2026-12-10T14:20:00Z'
-updated: '2026-12-10T14:20:00Z'
+  - description: "The deploy needs a Hetzner account, an API token and a paid instance; nothing is provisioned until the cost Gate in /gse:deploy."
+    mitigation: "The Gate is explicit and refusable. If it is refused, DEC-009 says the honest alternative is to retire REQ-103, not to defer it a third time."
+  - description: "The first ARM64 build may fail on the server even though the x86_64 build passes."
+    mitigation: "The Dockerfile is architecture-agnostic and every dependency is pure Python or has an aarch64 wheel (REQ-101 c3). A failure is the observation REQ-101 c2 has been waiting for."
+  - description: "The public demo is writable; TST-033 writes and deletes a real row."
+    mitigation: "The script proves ownership before deleting and refuses non-global hosts; a failed run cleans up its own marker."
+
+created: "2026-12-10T18:05:00Z"
+updated: "2026-12-10T18:05:00Z"

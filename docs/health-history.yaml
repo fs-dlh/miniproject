@@ -9,8 +9,8 @@ sprints:
     note: "The state did not exist during sprint 1; no health was ever computed for it."
   - sprint: 2
     mode: lightweight
-    score: 8.7
+    score: 9.1
     test_pass_rate: 10.0
     review_findings: 8.5
-    git_hygiene: 7.5
-    note: "Computed before delivery, while 5 LOW findings were still open and before the release tag."
+    git_hygiene: 8.7
+    note: "At close, after the feature branches were deleted and v0.1.0 tagged. 5 LOW findings remain open."

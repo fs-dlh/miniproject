@@ -3,7 +3,7 @@
 id: PLN-001
 sprint: 2
 mode: lightweight
-status: active
+status: completed
 goal: >
   Prove the two things the demo depends on: the three sample recipes exist before 0:00,
   and the container keeps its data across a redeploy.
@@ -65,4 +65,4 @@ risks:
     mitigation: "Measured in TASK-003 with `docker stats`; FastAPI + uvicorn + SQLite should sit far below, but the number is recorded, not assumed."
 
 created: "2026-12-10T09:58:15Z"
-updated: "2026-12-10T09:58:15Z"
+updated: "2026-12-10T11:15:00Z"

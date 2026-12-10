@@ -1,13 +1,13 @@
 # Project status. Created when the state was adopted on 2026-12-10.
 gse:
   type: status
-  updated: "2026-12-10T11:02:00Z"
+  updated: "2026-12-10T11:15:00Z"
 
 project: RecipeBox
 current_sprint: 2
-current_phase: LC02
+current_phase: LC03
 last_activity: deliver
-last_activity_timestamp: "2026-12-10T11:02:00Z"
+last_activity_timestamp: "2026-12-10T11:15:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -54,19 +54,19 @@ counters:
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-001: open
-  TASK-002: done
-  TASK-003: done
+  TASK-002: delivered
+  TASK-003: delivered
   TASK-004: open
   TASK-005: open
 
 health:
-  score: 8.7
-  last_computed: "2026-12-10T11:02:00Z"
+  score: 9.1
+  last_computed: "2026-12-10T11:15:00Z"
   mode: lightweight
   dimensions:
     test_pass_rate: 10.0     # 25/25 passing (TCP-003)
-    review_findings: 8.5     # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 5 LOW*0.3)
-    git_hygiene: 7.5         # branches 5.7, stale 3.3, uncommitted 10, conflicts 10, main 7, unreviewed 10
+    review_findings: 8.5     # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 5 LOW*0.3) — delivery findings all fixed
+    git_hygiene: 8.7         # branches 10 (3 left), stale 3.3, uncommitted 10, conflicts 10, main 10 (tagged), unreviewed 10
   not_computed_in_lightweight: [requirements_coverage, design_debt, complexity_budget, traceability, ai_integrity]
   note: "Lightweight computes 3 of 8 dimensions on a 0-10 scale (spec §13.2). This block replaces an earlier 0-100, 8-dimension block the same agent hand-wrote at review time - that one was not spec-conformant."
 

@@ -264,5 +264,34 @@ Consequences:
   - derives_from: [advisor ticket #1, TASK-010]
   - impacts: [TST-028, TST-029, TST-030, TST-031, TST-032]
   - supersedes: []
-- **Status:** proposed — awaits the user's explicit acceptance at DELIVER (RVW-061)
-- **Decided by:** pending user
+- **Status:** accepted — the user accepted the exclusion on 2026-12-10 (RVW-061 closed)
+- **Decided by:** user
+
+---
+
+## DEC-009 — Deliver sprint 4 with REQ-103 and the deploy level deferred
+
+- **Sprint:** 4
+- **Type:** methodology-deviation
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:deliver
+- **Branch:** gse/sprint-04/integration
+- **Decision:** Sprint 4 is delivered with **TASK-010 deferred**, **REQ-103 deferred**, **REQ-101 criterion 2 deferred** and the **deploy test level unexecuted**. TST-033 exists; phases 1–2 have never run.
+- **Context:** DELIVER's guardrails ask for REQ→TST coverage of `must` requirements and for every declared test level to have a campaign. REQ-103 is `must` and its only verifier needs a public URL; the deploy level is declared and cannot run. The user declined to provision a paid Hetzner instance this sprint — a legitimate decision, not a failure to execute.
+- **Options considered:** (a) deliver with the deferral recorded and the level reclassified; (b) hold the sprint open until a host exists; (c) cancel TASK-010 and retire REQ-103.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (hold the sprint open)** — excluded: the sprint's other work is finished and verified; holding it open would block the next sprint on a purchase. **c (retire REQ-103)** — excluded: the requirement is real, the card's demo needs it, and retiring it would erase the obligation rather than defer it.
+- **Rationale:** a deferral that is recorded in the requirement, the plan, the release notes and a decision is recoverable; one that is hidden is not. The mechanism already exists — REQ-101 c2 used it in sprint 3.
+- **Consequence horizon:**
+  - **Now:** sprint 4 delivers 1 of 3 points. The release notes name three deferred items.
+  - **3 months:** if no deploy happens, REQ-103 and REQ-101 c2 have been deferred twice — a signal to either provision a host or retire the requirement honestly.
+  - **1 year:** the deploy check exists and is unreferenced by any running gate; TST-033 must actually be run at the first deploy or it becomes decoration.
+- **Reversibility:** Low cost — provisioning a host and running the two phases closes it.
+- **Review trigger:** the next sprint's DELIVER, if TASK-010 is deferred a second time.
+- **Traces:**
+  - derives_from: [RVW-053, RVW-056]
+  - impacts: [REQ-103, REQ-101, TST-033, TASK-010]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

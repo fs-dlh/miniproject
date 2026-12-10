@@ -43,6 +43,12 @@ six-minute demo; **sprint 3 supersedes that rejection** — the manual screensho
 
 ## Integration Tests
 
+Carried from sprint 2, still running: TST-017…026 (`tests/test_seed.py`, `tests/test_db.py`,
+`tests/test_app.py`) and TST-001…016 (sprint 1, `tests/test_app.py`). TST-020 (e2e) stays in
+`tests/e2e/container_check.sh`.
+
+## Policy Tests
+
 ### TST-027 — the coverage floor is enforced where the suite runs
 - **Level:** policy
 - **Validates:** REQ-102
@@ -55,11 +61,44 @@ six-minute demo; **sprint 3 supersedes that rejection** — the manual screensho
 - **Validates:** REQ-102
 - **File:** `tests/test_policy.py::test_TST_032_playwright_stays_out_of_the_runtime_and_dev_groups`
 
-Carried from sprint 2, still running: TST-017…026 (`tests/test_seed.py`, `tests/test_db.py`,
-`tests/test_app.py`) and TST-001…016 (sprint 1, `tests/test_app.py`). TST-020 (e2e) stays in
-`tests/e2e/container_check.sh`.
+## E2E Tests
+
+### TST-028 — no horizontal scroll, 5 routes × 3 languages × 3 viewports
+- **Level:** e2e
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_TST_028_no_horizontal_scroll`
+- **Checks:** document scrollWidth against the viewport **and** per-element `scrollWidth <= clientWidth + 1`,
+  so content clipped by an ancestor is caught, not just content that overflows the page.
+
+### TST-029 — every visible control is at least 44×44 px, same matrix
+- **Level:** e2e
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_TST_029_tap_targets_are_at_least_44px`
+- **Checks:** the rendered bounding box of every visible `a, button, input, select, textarea`. This test
+  found the 95×29 px brand link on its first run (TCP-005).
+
+### TST-030 — the recipe page is readable on a phone
+- **Level:** e2e
+- **Validates:** REQ-002
+- **File:** `tests/visual/test_layout.py::test_TST_030_the_recipe_page_is_readable_on_a_phone`
+- **Checks:** title, first ingredient and first step are **visible** at 360×640 (`is_visible()`, not a DOM count).
+
+### TST-031 — switching the language keeps the recipe text
+- **Level:** e2e
+- **Validates:** REQ-004
+- **File:** `tests/visual/test_layout.py::test_TST_031_language_switch_keeps_the_recipe_text`
+- **Checks:** loads the French recipe (id resolved from the list), captures `h1` and every ingredient, switches
+  to Turkish, asserts both are unchanged and the labels became `Malzemeler`/`Adımlar`.
+
+**Running the levels that CI does not run**
+
+```
+tests/visual/run.sh                              # 68 visual cases — pre-DELIVER gate
+tests/e2e/container_check.sh                     # container gate (needs docker)
+```
 
 ## Test Data
+
 
 Each pytest test builds its own database in `tmp_path`. No shared fixtures, no external services. The
 e2e script uses a throwaway directory mounted at `/data`.

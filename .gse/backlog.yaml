@@ -49,10 +49,10 @@ tasks:
       uncommitted_changes: 0
     test_evidence:
       status: pass
-      campaign: TCP-004
-      run_at: "2026-12-10T12:05:00Z"
-      passed: 25
-      total: 25
+      campaign: TCP-007
+      run_at: "2026-12-10T12:17:34Z"
+      passed: 27
+      total: 27
       coverage: 90.39
     traces:
       derives_from: [GAP-06]
@@ -87,10 +87,10 @@ tasks:
       uncommitted_changes: 0
     test_evidence:
       status: pass
-      campaign: TCP-005
-      run_at: "2026-12-10T12:20:00Z"
-      passed: 20
-      total: 20
+      campaign: TCP-007
+      run_at: "2026-12-10T12:17:34Z"
+      passed: 68
+      total: 68
     note: "Delivered in sprint 3 as a browser suite (TCP-005, 68 cases across 3 languages and 5 routes); the manual-screenshot era ended on 2026-12-10."
     traces:
       derives_from: [REQ-002]

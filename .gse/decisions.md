@@ -69,6 +69,14 @@ project's primary language (Turkish dotless `ı`, `ğ`) and on French accents, w
 case the card calls out. *Known limitation accepted:* case folding does **not** equate Turkish `ı`
 with `i` — they are different letters, and conflating them would be a translation, not a search.
 
+**Amendment (2026-12-10, RVW-002).** The limitation list above was incomplete. Full case folding maps
+`İ` (U+0130) to `i` + U+0307 COMBINING DOT ABOVE, so a plain `casefold()` stored `i̇çli` and never
+matched `içli` — every title starting with `İ` (İçli köfte, İmam bayıldı, İskender) was unfindable.
+The confidence tag was `Verified` and it was wrong: this is the exact failure mode P16 exists to catch.
+`db.fold()` now applies `NFKD` and drops combining marks on **both** sides, which also makes the search
+accent-insensitive (`é`→`e`, `ğ`→`g`, `ş`→`s`, `ç`→`c`). Turkish `ı` still does not equal `i`.
+`db.reindex()` repairs rows written under the old rule. Tests: TST-023, TST-024.
+
 ---
 
 ## DEC-003 — No `/api/` JSON routes despite the stack guide describing one

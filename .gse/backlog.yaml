@@ -23,7 +23,9 @@ tasks:
   - id: TASK-002
     title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
     artefact_type: config
-    status: fixing
+    status: done
+    completed_at: "2026-12-10T10:48:00Z"
+    review_findings_fixed: 2
     sprint: 2
     origin: assess
     origin_ref: GAP-03
@@ -46,7 +48,9 @@ tasks:
   - id: TASK-003
     title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
     artefact_type: config
-    status: fixing
+    status: done
+    completed_at: "2026-12-10T10:48:00Z"
+    review_findings_fixed: 0
     sprint: 2
     origin: assess
     origin_ref: GAP-02

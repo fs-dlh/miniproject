@@ -41,8 +41,13 @@ Minimal, per Lightweight mode: two layers, both already running.
 |---|---|---|---|
 | TST-017 | `tests/test_seed.py::test_TST_017_…` — an empty database gets the three recipes | integration | REQ-005 c1 |
 | TST-018 | `tests/test_seed.py::test_TST_018_…` — seeding twice adds nothing | integration | REQ-005 c2 |
-| TST-019 | `tests/test_seed.py::test_TST_019_…` — a non-empty table is never seeded | integration | REQ-005 c3, DEC-004 |
+| TST-019 | `tests/test_seed.py::test_TST_019_…` — a non-empty table is never seeded | integration | DEC-004 (not c3 — see RVW-003) |
 | TST-020 | `tests/e2e/container_check.sh` — survives restart and redeploy | e2e | REQ-003 c4–c5 |
+
+| TST-021 | `tests/test_seed.py::test_TST_021_…` — `DATA_DIR`/`DB_FILE` resolve two distinct files | integration | REQ-005 c3 |
+| TST-022 | `tests/test_seed.py::test_TST_022_…` — `seed.main()` seeds `$DATA_DIR`, then no-ops | integration | REQ-005 c1–c2 |
+| TST-023 | `tests/test_app.py::test_TST_023_…` — "içli" finds "İçli köfte" | integration | REQ-002 c1 |
+| TST-024 | `tests/test_db.py::test_TST_024_…` — `init()` repairs a stale `search_text` | integration | REQ-002 (RVW-002) |
 
 Carried from sprint 1: TST-001…016 (`tests/test_app.py`). Evidence for this sprint: TCP-001
 (`test-reports/container-verification-2026-12-10.md`).

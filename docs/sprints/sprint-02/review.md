@@ -44,7 +44,10 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
   while tagging itself *Verified*.
 - **suggestion:** `unicodedata.normalize("NFKD", s.casefold())` then drop `Mn` marks on **both** sides;
   add a test saving "İçli köfte" and searching "içli" and "İÇLİ"; amend DEC-002's limitation list.
-- **status:** open
+- **status:** fixed · **fixed_by_commit:** `974b5ef` (regression test `f00fd31`)
+- **resolution:** `db.fold()` normalises both sides (`NFKD` + strip combining marks) and `db.reindex()`
+  repairs rows written under the old rule on the next `init()`. TST-023 (search), TST-024 (repair) pass.
+  DEC-002's limitation list corrected; the fold is now accent-insensitive too (`é`, `ğ`, `ş`, `ç`).
 
 ### RVW-003 — REQ-005 criterion 3 has no test at all
 - **severity:** HIGH · **perspective:** test-strategist, requirements-analyst (also architect, devil-advocate) · **task:** TASK-002
@@ -56,7 +59,9 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
   artefacts and verified by none.
 - **suggestion:** add TST-021: monkeypatch `DATA_DIR`/`DB_FILE`, call `seed.main()`, assert the resolved
   path and 3 rows; relabel TST-019 as DEC-004 only; stop claiming c3 coverage until then.
-- **status:** open
+- **status:** fixed · **fixed_by_commit:** `19b0bf6`
+- **resolution:** TST-021 asserts `/data/recipebox.db` vs `./data/app.db` vs the `./data` default; TST-022
+  runs `seed.main()` twice through the real entry point. TST-019 is relabelled DEC-004 only.
 
 ## MEDIUM
 

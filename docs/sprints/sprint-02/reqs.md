@@ -11,7 +11,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-001, DEC-002]
-    tested_by: [TST-001, TST-002, TST-003, TST-004, TST-005, TST-006, TST-007, TST-008, TST-009, TST-010, TST-011, TST-012, TST-013, TST-014, TST-015, TST-016, TST-017, TST-018, TST-019]
+    tested_by: [TST-023, TST-024, TST-021, TST-022, TST-001, TST-002, TST-003, TST-004, TST-005, TST-006, TST-007, TST-008, TST-009, TST-010, TST-011, TST-012, TST-013, TST-014, TST-015, TST-016, TST-017, TST-018, TST-019]
 ---
 
 # Requirements — Sprint 2
@@ -55,7 +55,7 @@ Feature slugs are new: the sprint-1 file carried none.
   2. Given a term that appears only in an ingredient, when she searches it, then the recipe is found.
   3. Given no match, when she searches, then the page says "No recipe matches this search."
   4. Given a recipe page at 360×640, 768×1024 and 1280×800, then ingredients and steps are visible with no horizontal scroll, and tap targets are at least 44×44 px.
-- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010, TST-023, TST-024) | supersedes (—) | superseded_by (—)
 
 ### REQ-003 — Use the same box from any device at home
 - **Feature:** shared-store
@@ -106,17 +106,18 @@ Feature slugs are new: the sprint-1 file carried none.
   1. Given an empty course database, when the seed runs, then "Pancakes" (en), "Soupe à l'oignon" (fr) and "Mercimek çorbası" (tr) are listed.
   2. Given the seed has already run, when it runs again, then the recipe count is unchanged (idempotent).
   3. Given the course instance and the home instance, then they read different database files (`/data/recipebox.db` on the course server, `./data/app.db` at home), so a visitor on the course URL cannot reach a home recipe.
-- **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019, TST-021, TST-022) | supersedes (—) | superseded_by (—)
+- **Note:** c3 is TST-021 (path resolution from `DATA_DIR`/`DB_FILE`); TST-019 covers DEC-004 only.
 
 ## Traceability Matrix
 
 | REQ | Feature | Since | Tests | Sprint-2 work |
 |---|---|---|---|---|
 | REQ-001 | recipe-crud | 1 | TST-001…006 | — |
-| REQ-002 | find-and-read | 1 | TST-007…010 | — |
+| REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024 | — |
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
-| REQ-005 | demo-data | 2 | TST-017…019 | TASK-002 ✅ |
+| REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 
 ## Retired Requirements
 

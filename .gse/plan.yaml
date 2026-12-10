@@ -17,8 +17,8 @@ tasks:
     runs it.
 budget:
   total: 3
-  consumed: 0
-  remaining: 3
+  consumed: 2
+  remaining: 1
 workflow:
   expected:
   - collect
@@ -32,6 +32,10 @@ workflow:
   - review
   - deliver
   completed:
+  - activity: produce
+    completed_at: '2026-12-10T14:25:00Z'
+    notes: 'TASK-010: deploy + TST-033 phases 1-2 PASS; REQ-103 verified, REQ-101
+      c1/c2 observed; DEC-012 fixes two deployment-layer defects. Evidence TCP-011.'
   - activity: design
     completed_at: '2026-12-10T18:40:00Z'
     notes: 'DES-009/DES-010 + DEC-011: a deploy is evidenced by before/after image
@@ -46,10 +50,8 @@ workflow:
     notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
       TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
       adopted.'
-  active: tests
+  active: review
   pending:
-  - produce
-  - review
   - deliver
   skipped:
   - activity: collect
@@ -65,14 +67,24 @@ workflow:
       measured in a browser in sprints 3-4 (TCP-005/007: 5 routes x 3 languages x
       3 viewports). Unlike sprint 4, this reason is verifiable by an empty diff, not
       by a description of the sprint.'
+  - activity: tests
+    reason: 'Test strategy carried unchanged from sprint 4 and already declares the
+      deploy level and TST-033; sprint 5 adds no test, it runs an existing one. Executing
+      ''tests'' first would have restated the file. Inform-tier: the planned order
+      was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
 coherence:
-  last_evaluated: '2026-12-10T18:05:00Z'
+  last_evaluated: '2026-12-10T14:25:00Z'
   scope_changes:
   - timestamp: '2026-12-10T18:05:00Z'
     trigger: plan
     description: Carryover TASK-010 included (was deferred from sprint 4); TASK-001,
       TASK-008, TASK-009 archived as closed-as-moot
     budget_impact: +2 pts
+  - timestamp: '2026-12-10T14:25:00Z'
+    trigger: produce
+    description: TASK-010 delivered; two deployment-layer settings added under DEC-012
+      (persistent /data, post-deploy seed+probe). No app, REQ, DES or TST changed.
+    budget_impact: +0 pts (same task)
   alerts:
   - type: velocity_risk
     raised_at: '2026-12-10T18:05:00Z'

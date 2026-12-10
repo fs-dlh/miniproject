@@ -28,15 +28,17 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: planned
+  status: review
   sprint: 5
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: First deploy on the course server (ARM64). Carried from sprint 4 by user decision
-    on 2026-12-10 — DEC-009 named this as the sprint that must decide. Artefact half
-    (TST-033 + DEC-008) already delivered.
+  note: 'Deployed to the shared course instance: https://miniproject-learner01.gse.streamtex.org
+    (commit d178069). TST-033 phases 1-2 PASS with a container swap between them (…T141753
+    → …T141856); REQ-101 c2 observed aarch64, c1 re-measured 52.1 MiB. Two deployment-layer
+    defects found and fixed under DEC-012: no persistent /data (the DB would have
+    died on redeploy) and nothing seeding the instance. Evidence: TCP-011.'
   traces:
     derives_from:
     - REQ-101
@@ -46,6 +48,6 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-05/chore/first-deploy
-    branch_status: planned
+    branch_status: committed
   deferred_at: '2026-12-10T16:10:00Z'
   review_findings_fixed: 6

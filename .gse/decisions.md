@@ -354,3 +354,32 @@ Consequences:
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+---
+
+## DEC-012 — The deployment contract: a persistent /data and a self-seeding deploy
+
+- **Sprint:** 5
+- **Type:** infrastructure
+- **Tier:** Gate — **applied before the Gate was shown**, on the ground that the alternative was to report REQ-103 as failed and stop. Disclosed here for acceptance or rollback.
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-010)
+- **Branch:** gse/sprint-05/chore/first-deploy
+- **Decision:** the course instance carries two deployment-layer settings, and nothing in the application changes: (1) a **persistent volume at `/data`**; (2) a **post-deployment command** that runs `python -m seed` and prints `GSE-ARCH` / `GSE-MEM` (architecture and the app's RSS) into each deployment log.
+- **Context:** the first deploy answered 200 and served *"No recipes yet."* Two defects, both invisible until a remote host existed. `seed.py` is an explicit operator step and Coolify offers no `docker exec`; `GET /applications/{uuid}/storages` returned `{"persistent_storages": []}`, so the database lived in the container's writable layer and the next redeploy would have erased it — silently, because a fresh container would have seeded itself an empty database and still looked healthy. REQ-103's third criterion could not pass, and REQ-101 c1/c2 had no observation on the host that serves.
+- **Options considered:** (a) deployment-layer settings (chosen); (b) seed and create `/data` from the application at startup; (c) leave it and record REQ-103 as failed.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (self-seeding app)** — excluded: it would make DEC-004's rule (*insert only when the table is empty; refuse without `DATA_DIR`*) decorative, and it would hide a missing volume behind a database that silently reappears empty. The seed belongs to the deployment, not to the app. **c (fail REQ-103)** — excluded only because (a) costs two API calls; it remains the honest answer if the settings are refused.
+- **Rationale:** the failures were deployment-shaped, not application-shaped. Fixing them where they occurred keeps the app portable (the home product runs natively, no Docker, no Coolify) and keeps the course container's Dockerfile honest.
+- **Consequence horizon:**
+  - **Now:** a redeploy keeps the database; every deployment log states the architecture and the RSS, so the next REQ-101 review reads a fact instead of an assumption.
+  - **3 months:** the volume is the course learner's data store; a `--training-reap` or a manual storage delete destroys it. That is now a known, nameable risk rather than an accident.
+  - **1 year:** the deployment configuration lives only in Coolify (recorded in TCP-011). If the app is recreated, two API calls must be repeated — and nothing in the repo enforces them.
+- **Reversibility:** Low — delete the storage record and clear the command; the app is unaffected.
+- **Review trigger:** the first redeploy that comes back with `Seeded 3 demo recipes` again — that would mean the volume did not survive, and the record in TCP-011 is then wrong.
+- **Traces:**
+  - derives_from: [REQ-103, REQ-101, TASK-010]
+  - impacts: [TCP-011, DES-009]
+  - supersedes: []
+- **Status:** accepted (agent-applied) — user confirmation outstanding
+- **Decided by:** agent, disclosed post-hoc

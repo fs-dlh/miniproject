@@ -99,3 +99,21 @@ Design-level pass, run **inline** (the delta is a record format and a re-run of 
 - The record is a Markdown table inside the TCP, not a new YAML artefact — one place for a reviewer to read.
 - `rss_mib` is re-taken on the real host rather than reusing the 38.62 MiB from the x86_64 container: the figure
   that matters for REQ-101 c1 is the one measured where it runs.
+
+## Applied on the shared instance (DEC-012)
+
+The first deploy exposed two gaps that the design of DES-009 did not cover, because both are properties of the
+*host*, not of the record:
+
+| Gap | Consequence if left | Applied |
+|---|---|---|
+| no persistent storage at `/data` | the database lived in the container's writable layer; the first redeploy would erase it — and reseed an empty one, so the instance would look healthy while having lost everything | a persistent volume, `mount_path: /data`, `host_path: null` |
+| no post-deployment step | nothing seeded the instance (`seed.py` is an operator command; Coolify has no `docker exec`), so the page served `No recipes yet.` | `post_deployment_command`: `python -m seed` plus a `GSE-ARCH` / `GSE-MEM` probe |
+
+The probe is part of the contract, not a convenience: without it, REQ-101 criterion 2 ("builds on the ARM64
+server") has no observation on the host that serves, and criterion 1's figure is x86_64's. Both facts now appear
+in every deployment log — `GSE-ARCH aarch64 Linux`, `VmRSS 53376 kB`.
+
+**Scope limit, stated because it is easy to overclaim:** this makes *one* redeploy pair attributable (TCP-011).
+It does not evidence survival across a recreation of the storage, and the settings live in Coolify with nothing
+in the repository enforcing them.

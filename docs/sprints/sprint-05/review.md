@@ -64,6 +64,7 @@ are not in doubt.
 
 ### RVW-078 [HIGH] — TASK-010's test evidence misstates the run it records
 - severity: HIGH · perspective: devil-advocate · tags: [AI-INTEGRITY]
+- status: fixed · fixed_by_commit: b03b61b
 - location: `.gse/backlog.yaml` → `TASK-010.test_evidence`, `status.yaml` → `health.dimensions.test_pass_rate`
 - finding: the block records `passed: 31 / total: 31`, which reads as "the whole suite ran and passed", while 68 cases were deselected by `-m 'not visual'` (DEC-008) and the deployed image runs **30 passed, 2 skipped of 32**. The block's own note discloses the 68 — the prose and the machine-readable field disagree, and DELIVER reads the field. `run_at` equals the `/gse:review` checkpoint second, i.e. when the field was written, not when the suite ran.
 - suggestion: record `passed: 31`, `deselected: 68`, `skipped: 1`, the image run `30 / 32`, the command, the sha and the real run time; name TST-033 and TST-020 as the `must`-requirement verifiers instead of implying the pytest count covers them.

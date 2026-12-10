@@ -72,14 +72,21 @@ tasks:
   - id: TASK-007
     title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
     artefact_type: test
-    status: planned
+    status: review
     sprint: 3
     origin: compound
     origin_ref: section-2
     complexity: 2
     git:
       branch: "gse/sprint-03/test/visual-automation"
-      branch_status: planned
+      branch_status: active
+      uncommitted_changes: 0
+    test_evidence:
+      status: pass
+      campaign: TCP-005
+      run_at: "2026-12-10T12:20:00Z"
+      passed: 20
+      total: 20
     note: "Deferred twice. The claims are currently backed by manual screenshots only."
     traces:
       derives_from: [REQ-002]

@@ -22,8 +22,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 1
-  remaining: 2
+  consumed: 3
+  remaining: 0
 
 workflow:
   expected: [plan, reqs, produce, deliver]

@@ -126,5 +126,27 @@ figure in this project was mine, and every one was caught by someone else.
 
 - Observations: 10 · Themes: 5 · Route: **local export only**
 - Export: `docs/sprints/sprint-03/methodology-feedback.md`
-- Tickets: none this sprint (sprint 2's drafts remain in `.gse/compound-tickets-draft.yaml`)
+- Tickets: none drafted this sprint. Sprint 2's three drafts were submitted during `/gse:integrate --axis methodology` on 2026-12-10 — see below.
 - Workflow ledger: 0 raw observations (coach disabled)
+
+## Submitted Issues (Axe 2, via /gse:integrate)
+
+Sprint 2's three tickets were submitted to `github.com/nicolasguelfi/gensem` on 2026-12-10, labelled
+`ai4se-ed2`. The handoff file `.gse/compound-tickets-draft.yaml` was consumed and deleted.
+
+| Draft | Issue | Theme | Source observations |
+|---|---|---|---|
+| TKT-001 | [#26](https://github.com/nicolasguelfi/gensem/issues/26) | state files accept values outside their schema | sprint 2, T1 (four enum/schema drifts) |
+| TKT-002 | [#27](https://github.com/nicolasguelfi/gensem/issues/27) | generate `test_evidence` and `fixed_by_commit` from the artefact | sprint 2, T2 — recurring in sprint 3, T2 (`1926e`, `HEAD`, "21 findings") |
+| TKT-003 | [#28](https://github.com/nicolasguelfi/gensem/issues/28) | strategy template + parser-visible TST audit | sprint 2, T3 — recurring in sprint 3, T3 (declarations lost in a block deletion) |
+
+TKT-003 cross-references [#16](https://github.com/nicolasguelfi/gensem/issues/16), an existing umbrella
+ticket that covers the strategy template's missing *rationale* (F8) but not the writer/reader contract.
+
+**Recurrence note for the next compound:** every theme submitted here fired again in sprint 3. If #26–#28 are
+not picked up upstream, the project keeps paying for them — the honest local mitigation is the state audit
+described in #27, which could be added to `project-audit.py` inside this repository.
+
+**Config gap still open:** `.gse/config.yaml → github.upstream_repo` points at the project's own repository.
+The resolution order in `/gse:integrate` reads that key first, so a future automated submission would post
+methodology tickets into RecipeBox. The plugin manifest's `repository` was used instead.

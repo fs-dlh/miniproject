@@ -22,8 +22,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 0
-  remaining: 3
+  consumed: 1
+  remaining: 2
 
 workflow:
   expected: [plan, reqs, produce, deliver]
@@ -36,7 +36,9 @@ workflow:
       notes: "REQ-101 restated for three machines (DEC-005); REQ-102 added (coverage floor 60%) so TASK-005 has a requirement to trace to."
   active: produce
   pending: [deliver]
-  skipped: []
+  skipped:
+    - activity: preview
+      reason: "Sprint 3 adds no UI: a coverage gate and a visual-check harness. The screens are unchanged since the 2026-12-10 manual review at three viewports."
 
 coherence:
   last_evaluated: "2026-12-10T11:58:00Z"

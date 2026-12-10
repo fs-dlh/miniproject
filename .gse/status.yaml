@@ -40,6 +40,10 @@ activity_history:
     completed_at: "2026-12-10T11:58:00Z"
     sprint: 3
     notes: "7 active REQs: REQ-101 changed (three-machine deployment), REQ-102 added (coverage ≥ 60%)."
+  - activity: produce
+    completed_at: "2026-12-10T12:05:00Z"
+    sprint: 3
+    notes: "TASK-005 to review: pytest-cov + --cov-fail-under=60; measured 90.39% (TCP-004)."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
 sessions_without_progress: 0
 task_status_snapshot:

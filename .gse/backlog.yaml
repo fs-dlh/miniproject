@@ -36,14 +36,22 @@ tasks:
   - id: TASK-005
     title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
     artefact_type: test
-    status: planned
+    status: review
     sprint: 3
     origin: assess
     origin_ref: GAP-06
     complexity: 1
     git:
       branch: "gse/sprint-03/test/coverage-evidence"
-      branch_status: planned
+      branch_status: active
+      uncommitted_changes: 0
+    test_evidence:
+      status: pass
+      campaign: TCP-004
+      run_at: "2026-12-10T12:05:00Z"
+      passed: 25
+      total: 25
+      coverage: 90.39
     traces:
       derives_from: [GAP-06]
       implements: [REQ-102]

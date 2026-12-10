@@ -36,6 +36,9 @@ body {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 700;
   font-size: 1.15rem;
   color: var(--accent);
@@ -173,6 +176,7 @@ button.danger {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;

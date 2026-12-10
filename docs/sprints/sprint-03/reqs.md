@@ -53,7 +53,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
   2. Given a term that appears only in an ingredient, when she searches it, then the recipe is found.
   3. Given no match, when she searches, then the page says "No recipe matches this search."
   4. Given a recipe page at 360×640, 768×1024 and 1280×800, then ingredients and steps are visible with no horizontal scroll, and tap targets are at least 44×44 px.
-- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010, TST-023, TST-024) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-007, TST-008, TST-009, TST-010, TST-023, TST-024, TST-028, TST-029, TST-030) | supersedes (—) | superseded_by (—)
 
 ### REQ-003 — Use the same box from any device at home
 - **Feature:** shared-store
@@ -88,7 +88,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
   1. Given the UI switched to Turkish, then the labels for Recipes/Add/Search read "Tarifler"/"Ekle"/"Ara" (French: "Recettes"/"Ajouter"/"Rechercher").
   2. Given a French recipe, when the UI is Turkish, then the recipe text stays French.
   3. Given an unknown language code, then the app answers 404.
-- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-013, TST-014, TST-015, TST-016) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Requirements) | tested_by (TST-013, TST-014, TST-015, TST-016, TST-031) | supersedes (—) | superseded_by (—)
 
 ### REQ-005 — The course instance opens with sample recipes
 - **Feature:** demo-data
@@ -113,14 +113,17 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Feature:** deployment-limits
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 3 — restated for three machines (DEC-005): the image is built on the platform that runs it, the home instance is native x86_64, and the client runs no application code
+- **Changed:** sprint 3 — restated for three machines (DEC-005); criterion 2 split out and marked deferred after RVW-033 found it borrowed credibility from a test that cannot observe it
 - **Type:** non-functional
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
-- **Target:** RSS ≤ 512 MB; the course image builds **on the ARM64 course server** (no cross-build, no multi-arch manifest); the home instance runs natively on **x86_64** Linux, no Docker; every dependency is pure Python (no compiled extension)
-- **Measurement:** `docker stats --no-stream` against the running container (baseline 38.62 MiB, x86_64, TCP-001); the ARM64 build is observed at the first course deploy; `uv.lock` inspected for compiled extensions
+- **Target:**
+  1. RSS ≤ 512 MB while serving, asserted in the container check.
+  2. The course image builds **on the ARM64 course server** (no cross-build, no multi-arch manifest); the home instance runs natively on **x86_64** Linux, no Docker.
+  3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` now do — provided each publishes an aarch64 wheel.
+- **Measurement:** criterion 1 is asserted numerically by `tests/e2e/container_check.sh` (fails above 512 MiB) and recorded in TCP-001/TCP-006; criterion 2 **cannot be observed locally** — the host is x86_64 — and is deferred to the first course deploy, tracked as TASK-008 in the pool; criterion 3 is checked by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1 only) | deferred: TASK-008 (criterion 2) | supersedes (—) | superseded_by (—)
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
 ### REQ-102 — The test suite reports its coverage
@@ -131,23 +134,23 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Type:** non-functional
 - **Category:** maintainability
 - **Metric:** line coverage of `app/` and `seed.py`, measured by `pytest-cov`
-- **Target:** ≥ 60 % (`config.yaml → testing.coverage.minimum`), and the figure is recorded in the sprint's test evidence
-- **Measurement:** the threshold lives in `pyproject.toml` as `--cov-fail-under=60`, so every `uv run pytest` enforces it; the sprint records the reported percentage in a TCP report
+- **Target:** ≥ **87 %** (`pyproject.toml → [tool.gse] coverage_floor`), and the figure is recorded in the sprint's test evidence
+- **Measurement:** the floor is enforced by `Dockerfile ARG TEST_CMD` (`--cov-fail-under=87`) — the deployment runs it; `TST-027` asserts the two agree and that the floor is **not** in the global `addopts`, so a single-file run fails on its tests, not on coverage. Measured 90.39 % in TCP-007
 - **Priority:** Must
-- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — the coverage gate enforced by pytest's own options) | supersedes (—) | superseded_by (—)
-- **Note:** a percentage alone can flatter — the evidence must name what is *not* covered (the visual claims, the container path) beside the number.
+- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — asserts floor and enforcement point agree; measured 90.39 % in TCP-007) | supersedes (—) | superseded_by (—)
+- **Note:** a percentage alone can flatter — the evidence names what is *not* covered beside the number (the container path, `app/__main__.py`). The visual claims were covered from TCP-005 onward.
 
 ## Traceability Matrix
 
 | REQ | Feature | Since | Tests | Sprint-2 work |
 |---|---|---|---|---|
 | REQ-001 | recipe-crud | 1 | TST-001…006 | — |
-| REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024 | — |
+| REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024, TST-028…030 | TASK-007 ✅ (TCP-005) |
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 | TASK-003 ✅ (TCP-001) · changed in sprint 3 |
-| REQ-102 | test-evidence | 3 | TST-027 | TASK-005 (sprint 3) |
+| REQ-102 | test-evidence | 3 | TST-027 | TASK-005 ✅ (TCP-004) |
 
 ## Retired Requirements
 

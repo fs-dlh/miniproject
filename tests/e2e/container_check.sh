@@ -119,6 +119,9 @@ echo "PASS: without /data a new container starts empty (the redeploy check depen
 
 echo "== memory while serving =="
 docker stats --no-stream --format 'memory: {{.MemUsage}} ({{.MemPerc}})' "$NAME"
+mem_mib="$(docker stats --no-stream --format '{{.MemUsage}}' "$NAME" | awk '{print $1}' | sed 's/MiB$//')"
+awk "BEGIN{exit !($mem_mib <= 512)}" || fail "RSS ${mem_mib} MiB exceeds the 512 MiB ceiling (REQ-101)"
+echo "PASS: RSS ${mem_mib} MiB is within the 512 MiB ceiling (REQ-101 criterion 1)"
 
 echo "== data on the volume =="
 ls -l "$VOLUME"

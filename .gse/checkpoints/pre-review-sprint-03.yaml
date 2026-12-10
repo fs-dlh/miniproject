@@ -1,0 +1,21 @@
+gse:
+  type: checkpoint
+  kind: pre-review
+  created: '2026-12-10T12:25:00Z'
+status:
+  sprint: 3
+  phase: LC01
+backlog:
+- id: TASK-001
+  status: open
+- id: TASK-004
+  status: open
+- id: TASK-005
+  status: review
+- id: TASK-006
+  status: open
+- id: TASK-007
+  status: review
+- id: TASK-008
+  status: open
+head: 2d070f3

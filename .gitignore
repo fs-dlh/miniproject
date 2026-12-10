@@ -7,3 +7,5 @@ data/
 .env.*
 !.env.example
 *.log
+.coverage
+coverage.xml

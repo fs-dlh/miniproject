@@ -14,6 +14,10 @@ dependencies = [
 dev = [
     "pytest>=9.2",
     "httpx2>=2.18",
+    "pytest-cov>=7.1.0",
+]
+visual = [
+    "playwright>=1.65.3",
 ]
 
 [tool.uv]
@@ -22,3 +26,11 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# REQ-102 / TST-027 — the floor is enforced by the runner, so every `uv run pytest` checks it.
+addopts = "-m 'not visual' --cov=app --cov=seed --cov-report=term-missing"
+markers = ["visual: browser checks for the layout claims of REQ-002 (needs the visual dependency group)"]
+
+[tool.gse]
+# Single owner of the coverage floor, and it ships with the image: the Docker build excludes .gse/,
+# so TST-027 cannot read .gse/config.yaml from inside the container (delivery-integrity pass, sprint 3).
+coverage_floor = 87

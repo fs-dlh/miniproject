@@ -40,14 +40,15 @@ tasks:
   - id: TASK-003
     title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
     artefact_type: config
-    status: planned
+    status: review
     sprint: 2
     origin: assess
     origin_ref: GAP-02
     complexity: 2
     git:
       branch: "gse/sprint-02/chore/container-verify"
-      branch_status: planned
+      branch_status: active
+      uncommitted_changes: 0
     traces:
       derives_from: [GAP-02, GAP-05]
       implements: [REQ-003]

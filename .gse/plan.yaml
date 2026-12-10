@@ -1,7 +1,7 @@
 id: PLN-004
 sprint: 5
 mode: full
-status: active
+status: completed
 goal: 'Put the app online. Provision the host, run the first ARM64 deploy, and execute
   TST-033''s two phases against the real URL — the only way REQ-103 and REQ-101 criterion
   2 stop being deferred.
@@ -125,4 +125,4 @@ risks:
   mitigation: The script proves ownership before deleting and refuses non-global hosts;
     a failed run cleans up its own marker.
 created: '2026-12-10T13:54:14Z'
-updated: '2026-12-10T15:03:05Z'
+updated: '2026-12-10T15:35:47Z'

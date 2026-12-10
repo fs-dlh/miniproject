@@ -28,7 +28,7 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: done
+  status: delivered
   sprint: 5
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
@@ -50,7 +50,8 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-05/chore/first-deploy
-    branch_status: committed
+    branch_status: deleted
+    worktree_status: removed
   deferred_at: '2026-12-10T13:19:59Z'
   review_findings_fixed: 24
   test_evidence:
@@ -76,4 +77,27 @@ tasks:
       30 passed, 2 skipped. The two verifiers of this task's requirements are shell
       suites (TST-033, TST-020), not pytest cases.
   completed_at: '2026-12-10T15:28:32Z'
+  delivered_at: '2026-12-10T15:35:47Z'
+- id: TASK-011
+  title: Run the e2e container level — deferred from sprint 5 (Docker credentials
+    blocked locally)
+  artefact_type: test
+  status: open
+  sprint: null
+  origin: deliver-deferral
+  origin_ref: DEC-018
+  complexity: 1
+  note: 'Sprint 5 delivered without a local container campaign: `docker pull` fails
+    with "error getting credentials … gpg: public key decryption failed: Timeout",
+    so no image can be fetched in this environment. The claims TST-020 checks were
+    observed on the real host by TST-033 and the GSE-MEM probe (TCP-013), but the
+    *level* did not run. Run `tests/e2e/container_check.sh` where Docker can authenticate,
+    and record its TCP.'
+  traces:
+    derives_from:
+    - PLN-004
+    implements:
+    - REQ-003
+    - REQ-101
+  created: '2026-12-10'
 updated: '2026-12-10T15:03:05Z'

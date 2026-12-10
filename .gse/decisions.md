@@ -582,3 +582,31 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent, applied during a MEDIUM fix; layout extension disclosed
+
+---
+
+## DEC-018 — Deliver sprint 5 with the e2e container level deferred
+
+- **Sprint:** 5
+- **Type:** test-coverage deviation
+- **Tier:** Gate — it delivers a sprint with a declared test level unexecuted. The user chose it explicitly.
+- **Date:** 2026-12-10
+- **Activity:** /gse:deliver
+- **Decision:** `deploy` and `integration` levels were covered (TCP-011/012/013), the `e2e visual` level was run and passed (TCP-014), and the **`e2e container` level is deferred** to `TASK-011` in the pool. The sprint is delivered without it.
+- **Context:** `/gse:deliver`'s level-coverage guardrail requires a campaign per declared level. `tests/e2e/container_check.sh` could not run: `docker pull python:3.12-slim` fails with `error getting credentials … gpg: public key decryption failed: Timeout` — the local Docker credential helper cannot decrypt its GPG key in a non-interactive shell, so no base image can be fetched. This is an environment limitation, not a project defect: the same Dockerfile built and passed its tests on the course server three times during this sprint (`30 passed, 2 skipped` and `34 passed, 3 skipped`).
+- **Options considered:** (a) the user unlocks Docker and the check is re-run; (b) deliver with the level deferred and a backlog item; (c) record the deploy-level evidence as a substitute for the level.
+- **Chosen:** (b), on the user's explicit instruction.
+- **Excluded alternative:** **c (count TCP-013 as the container level)** — excluded: it would blur two different environments in the level ledger. The *claims* TST-020 checks were observed on the real host, and TCP-014 already covers the visual level; saying a level ran when it did not is the defect class this sprint's review was about. **a (unlock and re-run)** was the preferred option and remains available — it is what `TASK-011` asks for.
+- **Rationale:** a deferral that is named, traced and schedulable is honest; a level marked covered without a campaign is not.
+- **Consequence horizon:**
+  - **Now:** sprint 5's level ledger has one gap, visible in the release notes.
+  - **3 months:** if `TASK-011` is never picked up, every sprint after this one inherits an unexecuted level — the gap compounds.
+  - **1 year:** the container level's value decays as the deploy campaigns cover its claims on a real host; retiring it deliberately may then be the right call, with its own DEC.
+- **Reversibility:** High — run the script where Docker authenticates.
+- **Review trigger:** sprint 6 planning, if `TASK-011` is not selected.
+- **Traces:**
+  - derives_from: [TASK-011, TST-020]
+  - impacts: [docs/sprints/sprint-05/test-strategy.md, release notes]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

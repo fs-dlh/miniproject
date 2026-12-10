@@ -64,7 +64,7 @@ task_status_snapshot:
   TASK-006: review
   TASK-008: done
   TASK-009: done
-  TASK-010: planned
+  TASK-010: deferred
 
 health:
   score: 9.2

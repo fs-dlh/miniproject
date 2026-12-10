@@ -116,15 +116,15 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: in-progress
+  status: deferred
   sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: Artefact half delivered (TST-033 + DEC-008, guards proven). The deploy itself
-    needs a paid Hetzner instance — awaiting the cost Gate in /gse:deploy. Not at
-    review until a URL answers.
+  note: 'Artefact half delivered (TST-033 + DEC-008; four host guards proven). Deploy
+    deferred by the user on 2026-12-10: needs a paid Hetzner account and instance.
+    REQ-103 is marked deferred, not delivered. First task of sprint 5.'
   traces:
     derives_from:
     - REQ-101
@@ -134,7 +134,8 @@ tasks:
   created: '2026-12-10'
   git:
     branch: gse/sprint-04/chore/first-deploy
-    branch_status: active
+    branch_status: merged
     worktree: .worktrees/sprint-04-chore-first-deploy
-    worktree_status: active
+    worktree_status: removed
     uncommitted_changes: 0
+  deferred_at: '2026-12-10T16:10:00Z'

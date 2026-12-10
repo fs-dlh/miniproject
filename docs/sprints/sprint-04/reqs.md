@@ -173,7 +173,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
 - **Measurement:** **TST-033** — `tests/e2e/deploy_check.sh --base "$PUBLIC_URL"` (to be written with TASK-010): asserts 200 over HTTPS, the three sample titles, then a recipe added through the browser is still there after a redeploy. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
-- **Deferral clause:** if the cost Gate cancels the deploy, this requirement is marked `deferred` in the same way REQ-101 criterion 2 was in sprint 3 — it does not silently become "delivered".
+- **Status:** **deferred** (2026-12-10) — the user declined to provision a paid Hetzner instance this sprint. TST-033 exists and its guards are proven; phases 1–2 await a deployed URL. Not delivered, not silently dropped.
 - **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — to be written with TASK-010) | implements TASK-010 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope.
 

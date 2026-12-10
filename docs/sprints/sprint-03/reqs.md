@@ -134,7 +134,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Target:** ≥ 60 % (`config.yaml → testing.coverage.minimum`), and the figure is recorded in the sprint's test evidence
 - **Measurement:** the threshold lives in `pyproject.toml` as `--cov-fail-under=60`, so every `uv run pytest` enforces it; the sprint records the reported percentage in a TCP report
 - **Priority:** Must
-- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — the coverage gate enforced by pytest's own options) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — the coverage gate enforced by pytest's own options; measured at 90.39 % in TCP-004) | supersedes (—) | superseded_by (—)
 - **Note:** a percentage alone can flatter — the evidence must name what is *not* covered (the visual claims, the container path) beside the number.
 
 ## Traceability Matrix
@@ -147,7 +147,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 | TASK-003 ✅ (TCP-001) · changed in sprint 3 |
-| REQ-102 | test-evidence | 3 | TST-027 | TASK-005 (sprint 3) |
+| REQ-102 | test-evidence | 3 | TST-027 | TASK-005 ✅ (TCP-004) |
 
 ## Retired Requirements
 

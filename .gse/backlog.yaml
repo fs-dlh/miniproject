@@ -1,10 +1,10 @@
-# .gse/backlog.yaml — the pool. Sprint 3 delivered v0.1.1; delivered tasks are in backlog-archive.yaml.
+# .gse/backlog.yaml — the pool. Delivered tasks live in backlog-archive.yaml.
 gse:
   type: backlog
   sprint: null
   status: draft
   created: "2026-12-10"
-  updated: "2026-12-10T13:45:00Z"
+  updated: "2026-12-10T14:00:00Z"
 
 tasks:
 - id: TASK-001
@@ -67,5 +67,41 @@ tasks:
   note: 'Cannot be done locally: the host is x86_64. First deploy is the test.'
   traces:
     derives_from:
+    - REQ-101
+  created: '2026-12-10'
+- id: TASK-009
+  title: Record the Lightweight override as a decision, and the review trigger before
+    the first deploy
+  artefact_type: doc
+  status: open
+  sprint: null
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/2
+  github_issue: 2
+  complexity: 1
+  note: 'DEC: mode lightweight overrides the spec (persistence maps to Full); it gives
+    up REVIEW, the formal test strategy and 5 health dimensions. Review trigger: run
+    /gse:review explicitly before the first deploy, as DESIGN was run in sprint 2.'
+  traces:
+    derives_from:
+    - DEC-005
+  created: '2026-12-10'
+- id: TASK-010
+  title: First deploy on the course server (ARM64), and record the CI exclusion of
+    browser tests
+  artefact_type: config
+  status: open
+  sprint: null
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/1
+  github_issue: 1
+  complexity: 2
+  note: 'Closes REQ-101 criterion 2 (the only unproven criterion). Needs a Hetzner
+    account and a paid instance — cost Gate at /gse:deploy. Also records DEC: browser
+    tests are excluded from TEST_CMD by marker (-m ''not visual'').'
+  traces:
+    derives_from:
+    - REQ-101
+    implements:
     - REQ-101
   created: '2026-12-10'

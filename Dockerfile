@@ -15,7 +15,7 @@
 # DATA_DIR=/data is fixed: the course server keeps only /data across deployments.
 
 ARG PORT=8000
-ARG TEST_CMD="uv run --frozen pytest -q"
+ARG TEST_CMD="uv run --frozen pytest -q --cov-fail-under=87"
 ARG APP_MODULE=app
 ARG HEALTH_PATH=/
 

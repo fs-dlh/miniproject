@@ -9,3 +9,6 @@ __pycache__
 .opencode
 docs
 *.log
+.coverage
+coverage.xml
+node_modules

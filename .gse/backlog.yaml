@@ -36,7 +36,9 @@ tasks:
   - id: TASK-005
     title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
     artefact_type: test
-    status: fixing
+    status: done
+    completed_at: "2026-12-10T13:05:00Z"
+    review_findings_fixed: 15
     sprint: 3
     origin: assess
     origin_ref: GAP-06
@@ -72,7 +74,9 @@ tasks:
   - id: TASK-007
     title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
     artefact_type: test
-    status: fixing
+    status: done
+    completed_at: "2026-12-10T13:05:00Z"
+    review_findings_fixed: 15
     sprint: 3
     origin: compound
     origin_ref: section-2
@@ -87,7 +91,7 @@ tasks:
       run_at: "2026-12-10T12:20:00Z"
       passed: 20
       total: 20
-    note: "Deferred twice. The claims are currently backed by manual screenshots only."
+    note: "Delivered in sprint 3 as a browser suite (TCP-005, 68 cases across 3 languages and 5 routes); the manual-screenshot era ended on 2026-12-10."
     traces:
       derives_from: [REQ-002]
       implements: [REQ-002]

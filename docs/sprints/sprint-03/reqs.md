@@ -138,7 +138,7 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Measurement:** the threshold lives in `pyproject.toml` as `--cov-fail-under=60`, so every `uv run pytest` enforces it; the sprint records the reported percentage in a TCP report
 - **Priority:** Must
 - **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — the coverage gate enforced by pytest's own options; measured at 90.39 % in TCP-004) | supersedes (—) | superseded_by (—)
-- **Note:** a percentage alone can flatter — the evidence must name what is *not* covered (the visual claims, the container path) beside the number.
+- **Note:** a percentage alone can flatter — the evidence names what is *not* covered beside the number (the container path, `app/__main__.py`). The visual claims were covered from TCP-005 onward.
 
 ## Traceability Matrix
 

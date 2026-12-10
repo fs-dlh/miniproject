@@ -41,7 +41,10 @@ git:
 testing:
   strategy: auto            # acceptance test first for code tasks that trace a REQ
   framework: pytest
-  dependency_audit: true    # /gse:go Step 2.5 reads testing.dependency_audit
+  dependency_audit: true
+  coverage:
+    minimum: 87             # measured 90.39 on 2026-12-10; ratchet to measured-3 each sprint (REQ-102)
+    enforced_by: "Dockerfile ARG TEST_CMD --cov-fail-under=87"
 
 decisions:
   always_gate: [security, data-model, external-dependency]

@@ -40,11 +40,11 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-10T11:58:00Z"
       notes: "REQ-101 restated for three machines (DEC-005); REQ-102 added (coverage floor 60%) so TASK-005 has a requirement to trace to."
-  active: fix
-  pending: [deliver]
+  active: deliver
+  pending: []
   skipped:
     - activity: preview
-      reason: "Sprint 3 adds no UI: a coverage gate and a visual-check harness. The screens are unchanged since the 2026-12-10 manual review at three viewports."
+      reason: "No new screen this sprint. One CSS rule changed existing geometry (.brand 95x29 -> 95x44, found by the new harness), which a preview would not have caught — corrected after RVW-048."
 
 coherence:
   last_evaluated: "2026-12-10T11:58:00Z"

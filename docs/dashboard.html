@@ -57,7 +57,7 @@
     <span class="muted">GSE-One Dashboard &mdash; web &mdash; full mode</span>
   </div>
   <div class="header-right">
-    <div>Updated: 2026-12-10 14:34:01</div>
+    <div>Updated: 2026-12-10 14:34:46</div>
     <button class="refresh-btn" onclick="location.reload()">Refresh</button>
     <div class="muted" style="margin-top:4px">Auto-refresh every 30s</div>
   </div>
@@ -69,7 +69,7 @@
   <div class="card">
     <div class="card-title">Project State</div>
     <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">4</span></div>
-    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC01</span></div>
+    <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC03</span></div>
     <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">review</span></div>
     <div class="metric"><span class="metric-label">User</span><span class="metric-value">Faruk (intermediate)</span></div>
     <div class="metric"><span class="metric-label">Decisions</span><span class="metric-value">collaborative</span></div>
@@ -107,14 +107,14 @@
       <li class="done">Requirements (9 REQs, 9 approved)</li>
       <li class="done">Design</li>
       <li class="done">Test Strategy</li>
-      <li class="pending">Production (8/10 tasks)</li>
+      <li class="done">Production (8/10 tasks)</li>
       <li class="done">Review (<span class="badge" style="background:#9b59b6">AI-INTEGRITY: 9</span> )</li>
       <li class="pending">Capitalization (COMPOUND)</li>
     </ul>
   </div>
 
   <div class="card">
-    <div class="card-title">Sprint Workflow <span class="muted">(full mode · active)</span></div>
+    <div class="card-title">Sprint Workflow <span class="muted">(full mode · completed)</span></div>
     <ul class="checklist">
       <li class="active">fix <span class="muted">(active)</span></li>
     </ul>
@@ -142,9 +142,9 @@
   <!-- Git -->
   <div class="card">
     <div class="card-title">Version Control</div>
-    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">2</span></div>
-    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">eef3c6d gse(sprint-04/fix): fix RVW-057..070 — MED</span></div>
-    <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">v0.1.1, gse-backup/sprint-03-integration-deleted, gse-backup/sprint-03-test-visual-automation-deleted</span></div>
+    <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">1</span></div>
+    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">384176f gse(deliver): sprint S04 delivery</span></div>
+    <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">gse-backup/sprint-04-integration-deleted, v0.1.2, gse-backup/sprint-04-pre-main-merge</span></div>
     <div class="metric"><span class="metric-label">Sprint History</span><span class="metric-value">4 active, 0 archived</span></div>
   </div>
 
@@ -154,10 +154,10 @@
     new Chart(document.getElementById('healthRadar'), {
       type: 'radar',
       data: {
-        labels: ["Test Pass Rate", "Git Hygiene", "Design Debt", "Complexity Budget", "Requirements Coverage", "Traceability", "Ai Integrity"],
+        labels: ["Test Pass Rate", "Review Findings", "Git Hygiene", "Design Debt", "Complexity Budget", "Requirements Coverage", "Traceability", "Ai Integrity"],
         datasets: [{
           label: 'Health Score',
-          data: [10.0, 10.0, 6.0, 6.7, 7.8, 4.2, 6.0],
+          data: [10.0, 9.4, 10.0, 6.0, 6.7, 7.8, 6.7, 8.8],
           fill: true,
           backgroundColor: 'rgba(52, 152, 219, 0.2)',
           borderColor: 'rgba(52, 152, 219, 1)',

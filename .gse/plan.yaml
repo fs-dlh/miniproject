@@ -1,7 +1,7 @@
 id: PLN-003
 sprint: 4
 mode: full
-status: active
+status: completed
 goal: Close the five LOW review findings and put the deploy check in place; the first
   deploy itself was postponed (TASK-010 deferred 2026-12-10 — needs a paid host),
   so REQ-101 c2 and REQ-103 stay deferred to sprint 5.

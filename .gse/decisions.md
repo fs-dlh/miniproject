@@ -243,7 +243,7 @@ Consequences:
 
 - **Sprint:** 4
 - **Type:** architectural
-- **Tier:** Inform
+- **Tier:** Gate (retiered from Inform after RVW-061 — it governs what every future sprint's gate verifies)
 - **Date:** 2026-12-10
 - **Activity:** /gse:produce (TASK-010)
 - **Branch:** gse/sprint-04/chore/first-deploy
@@ -264,5 +264,5 @@ Consequences:
   - derives_from: [advisor ticket #1, TASK-010]
   - impacts: [TST-028, TST-029, TST-030, TST-031, TST-032]
   - supersedes: []
-- **Status:** accepted
-- **Decided by:** agent (Inform — the exclusion already existed; this records it)
+- **Status:** proposed — awaits the user's explicit acceptance at DELIVER (RVW-061)
+- **Decided by:** pending user

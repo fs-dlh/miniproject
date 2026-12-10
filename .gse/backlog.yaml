@@ -41,7 +41,7 @@ tasks:
 - id: TASK-006
   title: Close the five LOW review findings (RVW-017..021)
   artefact_type: code
-  status: fixing
+  status: done
   sprint: 4
   origin: compound
   origin_ref: RVW-017
@@ -73,6 +73,8 @@ tasks:
     passed: 30
     total: 30
     coverage: 91.0
+  completed_at: '2026-12-10T17:00:00Z'
+  review_findings_fixed: 12
 - id: TASK-008
   title: Prove the ARM64 build on the course server (REQ-101 second half)
   note_arch: 'DEC-005: the course image is built on the ARM64 server itself; the home
@@ -139,3 +141,4 @@ tasks:
     worktree_status: removed
     uncommitted_changes: 0
   deferred_at: '2026-12-10T16:10:00Z'
+  review_findings_fixed: 6

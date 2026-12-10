@@ -4,7 +4,7 @@ Kept out of `app/main.py` on purpose: importing that module builds the app (and 
 CLI such as `python -m seed` must not import it. RVW-017.
 """
 
-from app import db
+from app.text import lines
 
 RECIPE_LANGUAGE_CODES = ("tr", "en", "fr", "other")
 MAX_TITLE = 200
@@ -24,10 +24,10 @@ def clean_recipe(title: str, ingredients: str, steps: str, language: str) -> dic
         raise InvalidRecipe("title_required")
     if len(title) > MAX_TITLE:
         raise InvalidRecipe("title_too_long")
-    ingredient_lines = db.lines(ingredients)
+    ingredient_lines = lines(ingredients)
     if not ingredient_lines:
         raise InvalidRecipe("ingredients_required")
-    step_lines = db.lines(steps)
+    step_lines = lines(steps)
     if not step_lines:
         raise InvalidRecipe("steps_required")
     if language not in RECIPE_LANGUAGE_CODES:

@@ -46,8 +46,20 @@ Carried unchanged from sprint 3 — TST-001…019 and TST-021…026 in `tests/te
 `tests/test_db.py` (full entries in `docs/sprints/sprint-03/test-strategy.md`). Not re-declared here: they are
 not this sprint's work.
 
-**TST-034 is added this sprint**, in the policy section below, because REQ-102 c1 asserts a property of the
-test tree that nothing checked.
+**TST-035 and TST-036 are added this sprint** (TASK-006), and **TST-034/TST-037** in the policy section below.
+TST-035 and TST-036 are declared here because RVW-058 found them written and unspecced:
+
+### TST-035 — a half-emptied demo is not restored
+- **Level:** integration · **Validates:** REQ-005 c2
+- **File:** `tests/test_seed.py::test_TST_035_a_half_emptied_demo_is_not_restored`
+- **Given** a seeded database with one of the three demo recipes deleted, **when** the seed runs again,
+  **then** it adds nothing, the count stays 2, and the deleted title does not return.
+
+### TST-036 — an invalid demo fixture fails loudly
+- **Level:** integration · **Validates:** REQ-005 (the seed's write path)
+- **File:** `tests/test_seed.py::test_TST_036_an_invalid_demo_fixture_fails_loudly`
+- **Given** a fixture with a blank title, **when** the seed runs, **then** it raises with the message key and the
+  table stays empty — proving no partial write (RVW-017).
 
 ## Policy Tests
 

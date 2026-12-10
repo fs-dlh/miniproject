@@ -105,7 +105,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
   1. Given an empty course database, when the seed runs, then "Pancakes" (en), "Soupe à l'oignon" (fr) and "Mercimek çorbası" (tr) are listed.
   2. Given the seed has already run, when it runs again, then the recipe count is unchanged (idempotent).
   3. Given the course instance and the home instance, then they read different database files (`/data/recipebox.db` on the course server, `./data/app.db` at home), so a visitor on the course URL cannot reach a home recipe.
-- **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019, TST-021, TST-022) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019, TST-021, TST-022, TST-035, TST-036) | supersedes (—) | superseded_by (—)
 - **Note:** c3 is TST-021 (path resolution from `DATA_DIR`/`DB_FILE`); TST-019 covers DEC-004 only.
 
 ### REQ-006 — Run at home, on the LAN, without Docker
@@ -117,6 +117,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 - **Actor:** the cook at home
 - **Capability:** open one URL from a phone or tablet on the home network and read her own recipes
 - **Rationale:** the card's whole purpose; today the app has only ever run on the course server or a laptop
+- **Delivery:** **0 of 3 criteria verified** — the verifier arrives with TASK-004 (pool). No test exercises a native install.
 - **Priority:** Must — the card's purpose. Scheduled as TASK-004 (pool, `deferred_until: 2026-12-10T18:00`); until then DELIVER requires a verifier or an explicit acceptance DEC, which is the gate working rather than a reason to call the need smaller.
 - **Scope note:** this is the **product**. Docker is not part of it: the home instance is `uv sync` + uvicorn on the old x86_64 machine, and the container exists only for the course deployment and for testing the deployment mechanics.
 - **Acceptance Criteria:**
@@ -172,7 +173,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 - **Category:** reliability / deployability
 - **Metric:** reachability and data survival of the course deployment
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
-- **Measurement:** **TST-033** — `tests/e2e/deploy_check.sh --base "$PUBLIC_URL"` (to be written with TASK-010): asserts 200 over HTTPS, the three sample titles, then a recipe added through the browser is still there after a redeploy. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
+- **Measurement:** **TST-033** — `PUBLIC_URL=https://… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
 - **Delivery:** **deferred 2026-12-10** — the user declined to provision a paid Hetzner instance this sprint. TST-033 exists and its guards are written; phases 1–2 await a deployed URL. Not delivered, not silently dropped (RVW-054).
 - **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — to be written with TASK-010) | implements TASK-010 | supersedes (—) | superseded_by (—)
@@ -188,7 +189,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1 only) | c2 **no verifier — deferred** (TASK-010 → sprint 5) |
-| REQ-006 | home-instance | 4 | — (to be written with TASK-004) | TASK-004 (pool) |
+| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool, deferred to 18:00) |
 | REQ-103 | public-instance | 4 | TST-033 (written, **not run**) | **deferred** with TASK-010 → sprint 5 |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1, to be written) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 

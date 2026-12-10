@@ -40,5 +40,7 @@ runs at collection, before `-m 'not visual'` filters. In the main checkout — w
 installed — the same command reports "68 deselected". Same suite, two different words, depending on whether
 Playwright happens to be installed.
 
-**Not fixed here** — it is outside TASK-006's five findings and it is cosmetic (the visual tests never run either
-way). Recorded so the next person does not read "1 skipped" as a lost test.
+**Reclassified after review (RVW-069): not cosmetic.** Module-level `pytest.importorskip` collapses all 68
+visual cases into a single "1 skipped", and that is the configuration the image build uses. If the `visual`
+group ever disappears from a developer checkout, 68 checks for REQ-002 c4 vanish and the count still reads
+"1 skipped". Deferred with TASK-006's scope, recorded here so it is not prose.

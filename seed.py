@@ -66,7 +66,13 @@ def checked_recipes() -> list[dict]:
 
 
 def seed(path: Path) -> int:
-    """Insert the demo recipes when the table is empty; return how many rows were added."""
+    """Insert the demo recipes when the table is empty; return how many rows were added.
+
+    The emptiness check comes first (RVW-070): on a populated database a bad fixture must be a no-op, not an
+    abort. `only_if_empty` stays as the race guard inside the insert transaction.
+    """
+    if db.count_recipes(path):
+        return 0
     return db.add_recipes(path, checked_recipes(), only_if_empty=True)
 
 

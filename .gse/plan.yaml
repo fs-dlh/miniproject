@@ -23,8 +23,8 @@ tasks:
 
 budget:
   total: 3
-  consumed: 0
-  remaining: 3
+  consumed: 1
+  remaining: 2
 
 workflow:
   expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
@@ -32,6 +32,9 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T14:20:00Z"
       notes: "Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points. TASK-001, TASK-008 and TASK-009 closed as bookkeeping."
+    - activity: produce
+      completed_at: "2026-12-10T15:45:00Z"
+      notes: "TASK-006 to review: app/validation.py shared by form and seed (RVW-017), TST-035/036 added, TST-034 green, 30 tests 91% coverage."
     - activity: tests
       completed_at: "2026-12-10T15:20:00Z"
       notes: "test-strategy.md: a fourth level (deploy, TST-033) with a public/private host guard; TST-034 declared and expected to fail until TASK-006 lands. Strategy review not triggered (3-point sprint, non-security domain)."

@@ -77,24 +77,28 @@ are not in doubt.
 
 ### RVW-079 [MEDIUM] — `arch` and `rss_mib` come from a deployment the table never names
 - severity: MEDIUM · perspectives: architect, code-reviewer, requirements-analyst
+- status: fixed · fixed_by_commit: 38bd249
 - location: `deploy-2026-12-10.md:38-39,42,92`
 - finding: the table presents them inside the pair `…T141753 → …T141856` (deployment `dhzci9mn…`), but `deploy_facts.json` shows `arch: []` and `mem: []` for that deployment: both facts come from `rjhkyi6m…` (`…T141856 → …T142016`, 14:20:18–14:20:56, manifest `1ea3a2f4…`), a fourth deploy made *after* the verify. "Both deploys" covers three, and "prints … into every deployment log" is false for the two the record cites. The recorded finish `14:19:38Z` is 3 s after the log's `14:19:34.906Z`.
 - suggestion: add the `rjhkyi6m…` row as the source of `arch`/`rss_mib`, say "from deployment rjhkyi6m… onward", use the log's `ended_at`.
 
 ### RVW-080 [MEDIUM] — `reqs.md` still says the deploy is pending, after the evidence landed
 - severity: MEDIUM · perspectives: requirements-analyst, test-strategist
+- status: fixed · fixed_by_commit: 38bd249
 - location: `docs/sprints/sprint-05/reqs.md:182-183,197,215`
 - finding: REQ-103's `Delivery` says "scheduled for sprint 5 … phases 1–2 run against the real URL", the matrix says "phases 1–2 run this sprint", and line 215 says "a written verifier **awaiting the deploy**" — which is the state *before* TCP-011. The matrix is what DELIVER reads. This is RVW-053's class (state in prose, not in the field) recurring for the third sprint.
 - suggestion: `Delivery: verified 2026-12-10 (TCP-011)`, `tested_by (TST-033 — TCP-011)`, matrix "✅ TCP-011", and the same for REQ-101 c2a.
 
 ### RVW-081 [MEDIUM] — DEC-010's stated cause is not established, and its tier contradicts itself
 - severity: MEDIUM · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: 38bd249
 - location: `.gse/decisions.md` DEC-010, `reqs.md:126`, `.gse/backlog.yaml` → TASK-004 note
 - finding: "the 18:00 deferral lapsed" is not supported: the reqs activity ran at 13:58:39Z, before 18:00 in any zone in play. The real reason is the budget (2 + 2 points against 3), which the same DEC lists as an option. The entry is also tagged "Tier: Gate (filed Inform-tier by the agent)" — two tiers at once.
 - suggestion: state the budget reason, delete "lapsed", pick one tier, and propagate to `reqs.md` and the TASK note.
 
 ### RVW-082 [MEDIUM] — REQ-101 criterion 1 ("while serving") is not what was measured
 - severity: MEDIUM · perspectives: requirements-analyst, devil-advocate
+- status: fixed · fixed_by_commit: 38bd249
 - location: `reqs.md:145,148`, `deploy-2026-12-10.md:58`
 - finding: c1's declared verifier is TST-020 and its target is "RSS ≤ 512 MB **while serving**". What the deploy measured is one `VmRSS` read at startup, after the seed, before any request — the TCP says so in its own limitations and then writes "PASS". Headroom is enormous, the risk is nil; the wording is wrong.
 - suggestion: "startup RSS 52.1 MiB, 10 % of the bound; not measured under load — accepted as a bound", and mark the deviation from the declared measurement.
@@ -137,6 +141,7 @@ are not in doubt.
 
 ### RVW-089 [MEDIUM] — The plan's mitigation for the highest-impact risk is false
 - severity: MEDIUM · perspective: security-auditor · tags: [AI-INTEGRITY]
+- status: fixed · fixed_by_commit: 38bd249
 - location: `.gse/plan.yaml:98`
 - finding: it states the deployment "is name-scoped so it cannot touch another learner's app". The token is instance-wide and every write call addresses `/api/v1/applications/{uuid}` with the uuid supplied as an argument: one wrong uuid patches, redeploys or destroys a peer's app. A convention was recorded as a control, which is P15's failure mode (an unverified claim presented as verified).
 - suggestion: restate the risk truthfully and add a precondition: `GET /applications/{uuid}` and abort unless `fqdn`/`deploy_user` match before any write.
@@ -149,6 +154,7 @@ are not in doubt.
 
 ### RVW-091 [MEDIUM] — Container *names* are recorded as container *ids*
 - severity: MEDIUM · perspective: architect
+- status: fixed · fixed_by_commit: 38bd249
 - location: `design.md:37`, `deploy-2026-12-10.md:32-33`
 - finding: `…-20261210T141856` is Coolify's generated container name, not an id; the API exposes neither id nor digest, and TCP-011 concedes this. A name proves a container object was created, not that the old one stopped serving.
 - suggestion: rename the fields to `container_name_before/after`, state the weaker property they carry, and pair them with the ordering fields of RVW-074.
@@ -161,24 +167,28 @@ are not in doubt.
 
 ### RVW-093 [MEDIUM] — `reqs.md` contradicts itself in four places
 - severity: MEDIUM · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: 38bd249
 - location: `reqs.md:125-126,188,196,198`
 - finding: REQ-006 carries two `Delivery` fields that disagree ("the verifier arrives with TASK-004" vs "no verifier scheduled in sprint 5"); the matrix still says "TST-034 (c1, **to be written**)" while line 168 says it was written in sprint 4 and `tests/test_policy.py:89` defines it; the matrix header reads "Sprint-2 work"; the REQ-006 row says "deferred to 18:00" — a deadline that never applied.
 - suggestion: one `Delivery` per REQ, mark TST-034 written with its campaign, retitle the matrix, and make the row say "pool, DEC-010 accepts the gap".
 
 ### RVW-094 [MEDIUM] — The record's opening claim is false for its load-bearing rows
 - severity: MEDIUM · perspective: code-reviewer
+- status: fixed · fixed_by_commit: 38bd249
 - location: `deploy-2026-12-10.md:11,36-37`
 - finding: "everything below was produced by the deployment itself; nothing is transcribed from memory" is true of the deployment rows and false of `marker_id` / `marker` / `phase1_status` / `phase2_status`: those are console output, transcribed by the agent, and no artefact holds them — `deploy_check.sh` writes PASS lines to stdout only.
 - suggestion: tee both phases into `test-reports/deploy-2026-12-10-{add,verify}.txt` and cite them; or reword the opening line.
 
 ### RVW-095 [MEDIUM] — "REQ-103 verified" has an expiry date nobody wrote down
 - severity: MEDIUM · perspective: devil-advocate · tags: [AI-INTEGRITY]
+- status: fixed · fixed_by_commit: 38bd249
 - location: `deploy-2026-12-10.md:50-59`, `reqs.md:182`, `.gse/plan.yaml:36`
 - finding: the host is a time-boxed course instance reached with a course-scoped token; `--training-reap` deletes learner apps. Nothing in the verdict, the requirement or the plan says the PASS expires with the host, so a sprint-6 reader will treat a deleted deployment as a satisfied requirement.
 - suggestion: add "valid until the course instance is reaped; re-verify or retire at course end" to the verdict, REQ-103's `Delivery`, and DEC-012's horizon.
 
 ### RVW-096 [MEDIUM] — Six acceptances, a zeroed counter, and a stale task snapshot
 - severity: MEDIUM · perspective: devil-advocate · tags: [AI-INTEGRITY]
+- status: fixed · fixed_by_commit: 38bd249
 - location: `.gse/status.yaml` → `counters`, `task_status_snapshot`; `.gse/decisions.md` DEC-012
 - finding: DEC-012 is tagged "applied before the Gate was shown" — a persistent volume and a command running on every future deploy of a shared server, installed and then offered for confirmation. `consecutive_acceptances` is still `0` after DEC-010, DEC-011, DEC-012, the inform-tier list and the scope choice; the mechanism that exists to notice rubber-stamping never ran. The task snapshot still lists `TASK-001/006/008/009` and `TASK-010: deferred` — sprint-4 values, never updated.
 - suggestion: record DEC-012 as a process deviation rather than a user decision, increment the counter through `counters.py`, repair the snapshot, and re-present the REQ-006-vs-demo trade once before DELIVER.

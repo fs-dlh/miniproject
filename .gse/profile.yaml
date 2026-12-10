@@ -1,0 +1,49 @@
+# GSE-One user profile — canonical shape (spec §HUG Step 5).
+# Values marked `inferred: true` were derived from observed behaviour and not asked;
+# everything else was chosen by the user in the interview of 2026-12-10.
+version: 1
+created: "2026-12-10"
+updated: "2026-12-10"
+
+user:
+  name: "Faruk"
+  git_email: "faruk.sari@ai.dlh.lu"
+
+dimensions:
+  it_expertise: intermediate
+  scientific_expertise: familiar
+  abstraction_capability: balanced
+  language:
+    chat: en
+    artifacts: en
+    overrides: {}
+  preferred_verbosity: terse
+  domain_background: "AI4SE course learner with a software engineering background"
+  decision_involvement: collaborative
+  project_domain: web
+  team_context: solo
+  learning_goals: []
+  contextual_tips: false
+  emoji: true
+
+inferred:
+  preferred_verbosity: true      # mapped from the inferred "concise" to the enum value terse
+  language.chat: true            # English was inferred from the sessions, never chosen explicitly
+  it_expertise: false
+  project_domain: false
+  team_context: false
+  language.artifacts: false
+
+# Audit trail of the adoption: what the agent saw, before any of this was asked or confirmed.
+evidence:
+  it_expertise: "Chose py over ts on stated trade-offs, asked for the counter-argument, diagnosed a CSS flex-wrap bug from a screenshot; new to FastAPI and to the GSE-One lifecycle."
+  decision_involvement: "Asks for a recommendation, then decides himself; wants the deviation risks named."
+  preferred_verbosity: "Two-line prompts with exact commands; rejects ceremony and filler."
+  contextual_tips: "Never asked for explanations; asks for 'the one thing to do next'."
+  team_context: "One git identity (fs-dlh), one contributor in the log."
+  project_domain: "Server-rendered web app (config.yaml project.domain)."
+
+provenance:
+  kind: interview
+  date: "2026-12-10"
+  note: "State adopted 2026-12-10; the first profile was inferred, then every unresolved dimension was asked here."

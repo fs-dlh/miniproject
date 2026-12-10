@@ -1,0 +1,88 @@
+"""The labels of the interface, in the three languages she uses.
+
+Each recipe keeps the language it is written in; only these labels change (no translation of recipes).
+"""
+
+UI_LANGUAGES = {"en": "English", "fr": "Français", "tr": "Türkçe"}
+
+# The language a recipe is written in, named in the current interface language.
+RECIPE_LANGUAGES = {
+    "en": {"tr": "Turkish", "en": "English", "fr": "French", "other": "Other"},
+    "fr": {"tr": "Turc", "en": "Anglais", "fr": "Français", "other": "Autre"},
+    "tr": {"tr": "Türkçe", "en": "İngilizce", "fr": "Fransızca", "other": "Diğer"},
+}
+
+LABELS = {
+    "en": {
+        "app": "RecipeBox",
+        "recipes": "Recipes",
+        "add": "Add",
+        "search": "Search",
+        "search_placeholder": "Search a title or an ingredient",
+        "no_recipes": "No recipes yet.",
+        "no_results": "No recipe matches this search.",
+        "title": "Title",
+        "ingredients": "Ingredients",
+        "steps": "Steps",
+        "language": "Language",
+        "one_per_line": "one per line",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirm_delete": "Delete this recipe?",
+        "title_required": "Title is required.",
+        "title_too_long": "Title is too long (200 characters at most).",
+        "ingredients_required": "At least one ingredient is required.",
+        "steps_required": "At least one step is required.",
+        "not_found": "Recipe not found.",
+    },
+    "fr": {
+        "app": "RecipeBox",
+        "recipes": "Recettes",
+        "add": "Ajouter",
+        "search": "Rechercher",
+        "search_placeholder": "Rechercher un titre ou un ingrédient",
+        "no_recipes": "Aucune recette pour l'instant.",
+        "no_results": "Aucune recette ne correspond à cette recherche.",
+        "title": "Titre",
+        "ingredients": "Ingrédients",
+        "steps": "Étapes",
+        "language": "Langue",
+        "one_per_line": "un par ligne",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "confirm_delete": "Supprimer cette recette ?",
+        "title_required": "Le titre est obligatoire.",
+        "title_too_long": "Le titre est trop long (200 caractères au maximum).",
+        "ingredients_required": "Au moins un ingrédient est obligatoire.",
+        "steps_required": "Au moins une étape est obligatoire.",
+        "not_found": "Recette introuvable.",
+    },
+    "tr": {
+        "app": "RecipeBox",
+        "recipes": "Tarifler",
+        "add": "Ekle",
+        "search": "Ara",
+        "search_placeholder": "Başlık veya malzeme ara",
+        "no_recipes": "Henüz tarif yok.",
+        "no_results": "Bu aramaya uygun tarif yok.",
+        "title": "Başlık",
+        "ingredients": "Malzemeler",
+        "steps": "Adımlar",
+        "language": "Dil",
+        "one_per_line": "her satıra bir tane",
+        "save": "Kaydet",
+        "cancel": "Vazgeç",
+        "edit": "Düzenle",
+        "delete": "Sil",
+        "confirm_delete": "Bu tarif silinsin mi?",
+        "title_required": "Başlık zorunlu.",
+        "title_too_long": "Başlık çok uzun (en fazla 200 karakter).",
+        "ingredients_required": "En az bir malzeme zorunlu.",
+        "steps_required": "En az bir adım zorunlu.",
+        "not_found": "Tarif bulunamadı.",
+    },
+}

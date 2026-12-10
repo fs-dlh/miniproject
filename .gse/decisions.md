@@ -1,0 +1,91 @@
+# Decision journal
+
+Two decisions were actually made during the build of RecipeBox and are recorded here, transcribed
+from the sessions of 2026-12-10. `DEC-003` is added by the agent as a deviation that would otherwise
+be invisible; delete it if you disagree with the call.
+
+---
+
+## DEC-001 — Server-rendered Python (FastAPI) over React + Express
+
+**Date:** 2026-12-10 · **Sprint:** 1 · **Status:** adopted
+**Confidence:** High (both stacks read in full; the deployment contracts compared line by line)
+
+**Context.** Two course stacks were available: `webapp-py` (FastAPI + Jinja2 + `sqlite3`, uvicorn,
+pytest) and `webapp-ts` (React + Vite + Express + `node:sqlite`, Vitest). The card had already been
+written as *server-rendered pages, no JS framework*, phone-first CSS, one SQLite file, no account.
+
+**Options considered.**
+1. `webapp-py` as shipped (FastAPI), and correct the card's "Flask" line.
+2. `webapp-py` adapted back to Flask + gunicorn (what the card said at the time).
+3. `webapp-ts` (React), rewriting the card's "no JS framework" line.
+
+**Decision.** Option 1.
+
+**Why.** Every functional requirement is a form POST plus a SQL query; React adds a build step, a
+client bundle and a JSON layer that duplicate routes the server already renders. The Python
+starter's defaults already match the card exactly (`PORT=8000`, `DB_FILE` under `DATA_DIR`,
+`HEALTH_PATH=/`), and its scaffold (`create_app(db_path)`, `SCHEMA`, pytest fixture on `tmp_path`)
+is what the tests now use unchanged.
+
+**Consequences.**
+- *Now:* one process, one file, no build step; ~590 Python lines for four requirements.
+- *3 months:* the home instance stays `uv sync` + one process on a 1 GB Linux box; no Node runtime to keep patched.
+- *1 year:* if a client-side feature arrives (offline, cook mode with timers), the server-rendered design must be revisited — that is the cost accepted here.
+
+**Excluded alternative and why:** `webapp-ts` — excluded because it pays a build step, a Node 22.13+
+floor for `node:sqlite`, and a client bundle to deliver a UI the card had explicitly ruled out.
+*Anti-framing check:* the TS stack would be the right answer if the user were markedly more fluent in
+TypeScript than in Python; that was not the case here.
+
+---
+
+## DEC-002 — Case-folded `search_text` column + `instr()` instead of SQL `LIKE`
+
+**Date:** 2026-12-10 · **Sprint:** 1 · **Status:** adopted
+**Confidence:** Verified (SQLite's ASCII-only folding is documented behaviour; verified by the tests
+`test_search_is_case_insensitive_over_the_title` and `test_search_matches_ingredients_and_works_across_languages`)
+
+**Context.** REQ-002 demands case-insensitive search over title *and* ingredient text, across
+Turkish, English and French. The obvious implementation is
+`WHERE lower(title) LIKE '%term%' OR lower(ingredients) LIKE '%term%'`.
+
+**Decision.** Store a `search_text` column, computed once at write time as
+`" ".join([title, *ingredient_lines]).casefold()`, and query with `instr(search_text, ?) > 0`
+on the case-folded term. It is recomputed on every update.
+
+**Why.** SQLite's `lower()` and `LIKE` fold **ASCII only**: "SOĞAN" would not match "soğan", and
+"ÉTAPE" would not match "étape". Rewriting the query per language is not possible with a single
+`LIKE`. Folding once at write time also keeps the query trivial and index-friendly.
+`instr()` avoids the `%`/`_` wildcard escaping that `LIKE` would require.
+
+**Consequences.**
+- *Now:* 1 extra column, 1 helper function; search is a plain substring test.
+- *3 months:* editing a recipe rewrites `search_text` — one place to get wrong, covered by a test.
+- *1 year:* if the schema is ever written from outside the app, `search_text` can go stale; the app is the only writer, by design.
+
+**Excluded alternative and why:** `LIKE` + `lower()` — excluded because it silently fails on the
+project's primary language (Turkish dotless `ı`, `ğ`) and on French accents, which is exactly the
+case the card calls out. *Known limitation accepted:* case folding does **not** equate Turkish `ı`
+with `i` — they are different letters, and conflating them would be a translation, not a search.
+
+---
+
+## DEC-003 — No `/api/` JSON routes despite the stack guide describing one
+
+**Date:** 2026-12-10 · **Sprint:** 1 · **Status:** open for confirmation
+**Confidence:** High
+
+**Context.** `STACK.md` describes `app/main.py` as holding "pages and the JSON API under `/api/`",
+because the starter ships `GET /api/health` and `GET|POST /api/items`.
+
+**Decision.** The RecipeBox routes are server-rendered only; the starter's `/api/items` routes were
+removed with the `items` example and nothing replaced them.
+
+**Why.** No client-side JavaScript exists to call an API. Keeping routes with no caller is dead
+surface that has to be validated, tested and audited forever.
+
+**Excluded alternative and why:** keeping `GET /api/recipes` — excluded as unused code. If a future
+feature needs JSON (e.g. a phone app), the route is a five-line addition then.
+
+**Note:** this is a deliberate deviation from the guide's file description, not an oversight.

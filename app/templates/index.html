@@ -1,13 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Items</h1>
-<form method="post" action="/items">
-  <label for="title">New item</label>
-  <input id="title" name="title" />
-  <button type="submit">Add</button>
+<h1>{{ t.recipes }}</h1>
+
+<form class="search" method="get" action="/">
+  <label class="visually-hidden" for="q">{{ t.search }}</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="{{ t.search_placeholder }}" />
+  <button type="submit">{{ t.search }}</button>
 </form>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<ul>
-  {% for item in items %}<li>{{ item.title }}</li>{% endfor %}
+
+<p><a class="button" href="/new">{{ t.add }}</a></p>
+
+{% if recipes %}
+<ul class="list">
+  {% for recipe in recipes %}
+  <li>
+    <a href="/recipes/{{ recipe.id }}">{{ recipe.title }}</a>
+    <span class="meta">{{ recipe.language_name }}</span>
+  </li>
+  {% endfor %}
 </ul>
+{% else %}
+<p class="empty">{% if q %}{{ t.no_results }}{% else %}{{ t.no_recipes }}{% endif %}</p>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,54 @@
+# Project settings. Created when the state was adopted on 2026-12-10 (no prior config existed).
+gse:
+  type: config
+  created: "2026-12-10"
+  updated: "2026-12-10"
+
+project:
+  name: RecipeBox
+  description: "One-link recipe keeper for one user at home: any phone or tablet on the LAN, no account, finds a recipe by ingredient."
+  domain: web
+  source_of_truth: docs/project.md
+
+# Goals are the four REQUIREMENTS of the card, not new ones. /gse:assess measures against these.
+goals:
+  - id: G1
+    statement: "Save a recipe in any language; edit and delete it."
+    requirements: [REQ-001]
+  - id: G2
+    statement: "Find a recipe by title or ingredient and read it on a phone or tablet."
+    requirements: [REQ-002]
+  - id: G3
+    statement: "The same box from any device at home: one database, no login, survives a restart and a redeploy."
+    requirements: [REQ-003]
+  - id: G4
+    statement: "The interface in English, French and Turkish; each recipe keeps the language it was written in."
+    requirements: [REQ-004]
+
+# Lightweight is a judgement call, not a measurement: one component, one developer, 4 requirements,
+# 3-point sprints. The only Full-mode signal is persistence, and that is one stdlib SQLite file.
+# Overrule with `mode: full` if you want DESIGN/PREVIEW/REVIEW gates on every sprint.
+mode: lightweight
+
+git:
+  strategy: branch          # no worktree: single component, one developer
+  protect_main: true
+
+testing:
+  strategy: auto            # acceptance test first for code tasks that trace a REQ
+  framework: pytest
+  dependency_audit: true    # /gse:go Step 2.5 reads testing.dependency_audit
+
+decisions:
+  always_gate: [security, data-model, external-dependency]
+  tier_bias: balanced
+
+guardrails:
+  sensitivity: standard
+
+coach:
+  enabled: false            # re-enable after /gse:hug --update confirms the profile
+
+
+github:
+  upstream_repo: "https://github.com/fs-dlh/miniproject"

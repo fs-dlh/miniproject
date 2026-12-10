@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ recipe.title }}</h1>
+<p class="meta">{{ recipe.language_name }}</p>
+
+<h2>{{ t.ingredients }}</h2>
+<ul>
+  {% for line in recipe.ingredient_lines %}<li>{{ line }}</li>{% endfor %}
+</ul>
+
+<h2>{{ t.steps }}</h2>
+<ol>
+  {% for line in recipe.step_lines %}<li>{{ line }}</li>{% endfor %}
+</ol>
+
+<div class="actions">
+  <a class="button" href="/recipes/{{ recipe.id }}/edit">{{ t.edit }}</a>
+  <a class="button danger" href="/recipes/{{ recipe.id }}/delete">{{ t.delete }}</a>
+</div>
+{% endblock %}

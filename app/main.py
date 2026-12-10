@@ -1,6 +1,7 @@
-"""The web app: HTML pages (Jinja2 templates) and a JSON API under /api/.
+"""The web app: HTML pages (Jinja2 templates) for recipes, one SQLite file behind them.
 
 Add a route: one more function here, with its test in tests/test_app.py (see STACK.md).
+Pages are server-rendered — no JavaScript — so they work on any phone or tablet at home.
 """
 
 from pathlib import Path
@@ -9,22 +10,45 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
 
 from app import db, settings
+from app.i18n import LABELS, RECIPE_LANGUAGES, UI_LANGUAGES
 
 HERE = Path(__file__).parent
+COOKIE = "lang"
+COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+RECIPE_LANGUAGE_CODES = ("tr", "en", "fr", "other")
+MAX_TITLE = 200
 
 
-class ItemIn(BaseModel):
-    title: str
+class InvalidRecipe(Exception):
+    """A form field the server refuses; `key` names the message in LABELS."""
+
+    def __init__(self, key: str):
+        self.key = key
 
 
-def clean_title(title: str) -> str:
-    title = title.strip()
-    if not 1 <= len(title) <= 200:
-        raise HTTPException(status_code=400, detail="title must have 1 to 200 characters")
-    return title
+def clean_recipe(title: str, ingredients: str, steps: str, language: str) -> dict:
+    """Validate what the form sent and normalise it: one entry per line, no blank lines."""
+    title = " ".join(title.split())
+    if not title:
+        raise InvalidRecipe("title_required")
+    if len(title) > MAX_TITLE:
+        raise InvalidRecipe("title_too_long")
+    ingredient_lines = db.lines(ingredients)
+    if not ingredient_lines:
+        raise InvalidRecipe("ingredients_required")
+    step_lines = db.lines(steps)
+    if not step_lines:
+        raise InvalidRecipe("steps_required")
+    if language not in RECIPE_LANGUAGE_CODES:
+        language = "other"
+    return {
+        "title": title,
+        "ingredients": "\n".join(ingredient_lines),
+        "steps": "\n".join(step_lines),
+        "language": language,
+    }
 
 
 def create_app(db_path: Path | None = None) -> FastAPI:
@@ -34,33 +58,138 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
 
-    # ---- pages ----
-    @app.get("/", response_class=HTMLResponse)
-    def home(request: Request, error: str = ""):
+    def ui_language(request: Request) -> str:
+        code = request.cookies.get(COOKIE, "en")
+        return code if code in LABELS else "en"
+
+    def render(request: Request, name: str, **context):
+        lang = ui_language(request)
         return templates.TemplateResponse(
-            request, "index.html", {"items": db.list_items(path), "error": error}
+            request,
+            name,
+            {
+                "lang": lang,
+                "t": LABELS[lang],
+                "ui_languages": UI_LANGUAGES,
+                "recipe_languages": RECIPE_LANGUAGES[lang],
+                **context,
+            },
         )
 
-    @app.post("/items")
-    def add_from_form(title: str = Form("")):
+    def view(recipe: dict) -> dict:
+        """A stored row, ready for a template."""
+        lang = RECIPE_LANGUAGES["en"]  # names are replaced per request below
+        return {
+            **recipe,
+            "ingredient_lines": db.lines(recipe["ingredients"]),
+            "step_lines": db.lines(recipe["steps"]),
+            "language_name": lang.get(recipe["language"], lang["other"]),
+        }
+
+    def view_for(request: Request, recipe: dict) -> dict:
+        lang = ui_language(request)
+        return {
+            **view(recipe),
+            "language_name": RECIPE_LANGUAGES[lang].get(
+                recipe["language"], RECIPE_LANGUAGES[lang]["other"]
+            ),
+        }
+
+    def not_found(request: Request):
+        res = render(request, "not_found.html")
+        res.status_code = 404
+        return res
+
+    # ---- pages ----
+    @app.get("/", response_class=HTMLResponse)
+    def home(request: Request, q: str = ""):
+        recipes = [view_for(request, r) for r in db.list_recipes(path, q)]
+        return render(request, "index.html", recipes=recipes, q=q)
+
+    @app.get("/new", response_class=HTMLResponse)
+    def new_recipe(request: Request):
+        empty = {"id": None, "title": "", "ingredients": "", "steps": "", "language": "tr"}
+        return render(request, "form.html", recipe=empty, error="")
+
+    @app.post("/recipes")
+    def create_recipe(
+        request: Request,
+        title: str = Form(""),
+        ingredients: str = Form(""),
+        steps: str = Form(""),
+        language: str = Form("tr"),
+    ):
         try:
-            db.add_item(path, clean_title(title))
-        except HTTPException as e:
-            return RedirectResponse(f"/?error={e.detail}", status_code=303)
+            clean = clean_recipe(title, ingredients, steps, language)
+        except InvalidRecipe as invalid:
+            typed = {"id": None, "title": title, "ingredients": ingredients, "steps": steps,
+                     "language": language}
+            res = render(request, "form.html", recipe=typed, error=LABELS[ui_language(request)][invalid.key])
+            res.status_code = 400
+            return res
+        recipe = db.add_recipe(path, **clean)
+        return RedirectResponse(f"/recipes/{recipe['id']}", status_code=303)
+
+    @app.get("/recipes/{recipe_id}", response_class=HTMLResponse)
+    def show_recipe(request: Request, recipe_id: int):
+        recipe = db.get_recipe(path, recipe_id)
+        if recipe is None:
+            return not_found(request)
+        return render(request, "recipe.html", recipe=view_for(request, recipe))
+
+    @app.get("/recipes/{recipe_id}/edit", response_class=HTMLResponse)
+    def edit_recipe(request: Request, recipe_id: int):
+        recipe = db.get_recipe(path, recipe_id)
+        if recipe is None:
+            return not_found(request)
+        return render(request, "form.html", recipe=recipe, error="")
+
+    @app.post("/recipes/{recipe_id}")
+    def update_recipe(
+        request: Request,
+        recipe_id: int,
+        title: str = Form(""),
+        ingredients: str = Form(""),
+        steps: str = Form(""),
+        language: str = Form("tr"),
+    ):
+        if db.get_recipe(path, recipe_id) is None:
+            return not_found(request)
+        try:
+            clean = clean_recipe(title, ingredients, steps, language)
+        except InvalidRecipe as invalid:
+            typed = {"id": recipe_id, "title": title, "ingredients": ingredients, "steps": steps,
+                     "language": language}
+            res = render(request, "form.html", recipe=typed, error=LABELS[ui_language(request)][invalid.key])
+            res.status_code = 400
+            return res
+        db.update_recipe(path, recipe_id, **clean)
+        return RedirectResponse(f"/recipes/{recipe_id}", status_code=303)
+
+    @app.get("/recipes/{recipe_id}/delete", response_class=HTMLResponse)
+    def confirm_delete(request: Request, recipe_id: int):
+        recipe = db.get_recipe(path, recipe_id)
+        if recipe is None:
+            return not_found(request)
+        return render(request, "confirm_delete.html", recipe=view_for(request, recipe))
+
+    @app.post("/recipes/{recipe_id}/delete")
+    def delete_recipe(request: Request, recipe_id: int):
+        if not db.delete_recipe(path, recipe_id):
+            return not_found(request)
         return RedirectResponse("/", status_code=303)
 
-    # ---- JSON API ----
-    @app.get("/api/health")
-    def health():
-        return {"status": "ok"}
-
-    @app.get("/api/items")
-    def api_list():
-        return db.list_items(path)
-
-    @app.post("/api/items", status_code=201)
-    def api_add(item: ItemIn):
-        return db.add_item(path, clean_title(item.title))
+    # ---- the interface language (a cookie, no JavaScript, no account) ----
+    @app.get("/lang/{code}")
+    def set_language(code: str, request: Request):
+        if code not in LABELS:
+            raise HTTPException(status_code=404, detail="unknown language")
+        back = request.headers.get("referer") or "/"
+        if not back.startswith(str(request.base_url)):
+            back = "/"
+        res = RedirectResponse(back, status_code=303)
+        res.set_cookie(COOKIE, code, max_age=COOKIE_MAX_AGE, samesite="lax", httponly=True)
+        return res
 
     return app
 

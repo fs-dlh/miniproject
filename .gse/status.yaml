@@ -1,0 +1,56 @@
+# Project status. Created when the state was adopted on 2026-12-10.
+gse:
+  type: status
+  updated: "2026-12-10T09:45:24Z"
+
+project: RecipeBox
+current_sprint: 1
+current_phase: LC02
+last_activity: hug
+last_activity_timestamp: "2026-12-10T10:05:00Z"
+
+# Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
+# written before any GSE state existed; this sprint records them as they are. There is deliberately
+# no plan.yaml for sprint 1 — it was never planned, and writing one now would invent the history
+# this adoption exists to avoid. Sprint 2 is the first sprint planned before the work.
+sprints:
+  "1":
+    kind: adopted-baseline
+    opened: "2026-12-10"
+    plan: null
+    artefacts: "docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/test-strategy.md"
+    note: "Code and tests were written on 2026-12-10 before this state existed; 16 tests green, 12 files uncommitted at adoption time."
+
+activity_history:
+  - activity: collect
+    completed_at: "2026-12-10T09:20:00Z"
+    sprint: 1
+    notes: "Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted, one merged branch."
+  - activity: assess
+    completed_at: "2026-12-10T09:45:24Z"
+    sprint: 1
+    notes: "Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered (GAP-01..06); 5 pool tasks created."
+  - activity: hug
+    completed_at: "2026-12-10T10:05:00Z"
+    sprint: 1
+    notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
+
+counters:
+  fix_attempts_on_current_symptom: 0
+  consecutive_acceptances: 0
+
+# /gse:go Step 4 — session counter (top level, per the spec's read path).
+# First session after adoption: no snapshot existed, so the counter starts at 0.
+sessions_without_progress: 0
+task_status_snapshot:
+  TASK-001: open
+  TASK-002: open
+  TASK-003: open
+  TASK-004: open
+  TASK-005: open
+
+health:
+  last_evaluated: null
+  note: "not evaluated yet — run /gse:health"
+
+activity_start_sha: null

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if recipe.id %}{{ t.edit }}{% else %}{{ t.add }}{% endif %}</h1>
+
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<form class="stack" method="post" action="{% if recipe.id %}/recipes/{{ recipe.id }}{% else %}/recipes{% endif %}">
+  <label for="title">{{ t.title }}</label>
+  <input id="title" name="title" value="{{ recipe.title }}" />
+
+  <label for="ingredients">{{ t.ingredients }} <small>{{ t.one_per_line }}</small></label>
+  <textarea id="ingredients" name="ingredients" rows="5">{{ recipe.ingredients }}</textarea>
+
+  <label for="steps">{{ t.steps }} <small>{{ t.one_per_line }}</small></label>
+  <textarea id="steps" name="steps" rows="6">{{ recipe.steps }}</textarea>
+
+  <label for="language">{{ t.language }}</label>
+  <select id="language" name="language">
+    {% for code, name in recipe_languages.items() %}
+    <option value="{{ code }}" {% if recipe.language == code %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+
+  <div class="actions">
+    <button type="submit">{{ t.save }}</button>
+    <a class="button quiet" href="{% if recipe.id %}/recipes/{{ recipe.id }}{% else %}/{% endif %}">{{ t.cancel }}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t.delete }}</h1>
+<p>{{ t.confirm_delete }} — {{ recipe.title }}</p>
+
+<div class="actions">
+  <form method="post" action="/recipes/{{ recipe.id }}/delete">
+    <button class="danger" type="submit">{{ t.delete }}</button>
+  </form>
+  <a class="button quiet" href="/recipes/{{ recipe.id }}">{{ t.cancel }}</a>
+</div>
+{% endblock %}

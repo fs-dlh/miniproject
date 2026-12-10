@@ -1,0 +1,69 @@
+# .gse/backlog.yaml — task pool. Created by /gse:assess on 2026-12-10.
+# No sprint exists yet: every task here is in the pool (status: open, sprint: null).
+gse:
+  type: backlog
+  sprint: null
+  status: draft
+  created: "2026-12-10"
+  updated: "2026-12-10"
+
+tasks:
+  - id: TASK-001
+    title: "Write the four requirements (REQ-001..004) from docs/project.md and trace the 16 existing tests to them"
+    artefact_type: doc
+    status: open
+    sprint: null
+    origin: assess
+    origin_ref: GAP-01
+    complexity: 2
+    traces:
+      derives_from: [GAP-01]
+    created: "2026-12-10"
+
+  - id: TASK-002
+    title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
+    artefact_type: config
+    status: open
+    sprint: null
+    origin: assess
+    origin_ref: GAP-03
+    complexity: 1
+    traces:
+      derives_from: [GAP-03]
+    created: "2026-12-10"
+
+  - id: TASK-003
+    title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
+    artefact_type: config
+    status: open
+    sprint: null
+    origin: assess
+    origin_ref: GAP-02
+    complexity: 2
+    traces:
+      derives_from: [GAP-02, GAP-05]
+    created: "2026-12-10"
+
+  - id: TASK-004
+    title: "Home instance: install notes and a systemd unit for the old 1 GB Linux machine"
+    artefact_type: doc
+    status: open
+    sprint: null
+    origin: assess
+    origin_ref: GAP-04
+    complexity: 2
+    traces:
+      derives_from: [GAP-04]
+    created: "2026-12-10"
+
+  - id: TASK-005
+    title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
+    artefact_type: test
+    status: open
+    sprint: null
+    origin: assess
+    origin_ref: GAP-06
+    complexity: 1
+    traces:
+      derives_from: [GAP-06]
+    created: "2026-12-10"

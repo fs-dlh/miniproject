@@ -7,12 +7,20 @@ import sqlite3
 from pathlib import Path
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS items (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    title      TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+CREATE TABLE IF NOT EXISTS recipes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    title       TEXT NOT NULL,
+    ingredients TEXT NOT NULL,
+    steps       TEXT NOT NULL,
+    language    TEXT NOT NULL,
+    search_text TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 """
+
+# One row per recipe: ingredients and steps are one item per line, as typed on the form.
+COLUMNS = "id, title, ingredients, steps, language, created_at, updated_at"
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -28,15 +36,58 @@ def init(path: Path) -> None:
         conn.executescript(SCHEMA)
 
 
-def list_items(path: Path) -> list[dict]:
+def lines(text: str) -> list[str]:
+    """The non-empty lines of a textarea, in order."""
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def search_text(title: str, ingredients: str) -> str:
+    """Title + ingredients, case-folded once at write time so search ignores case."""
+    return " ".join([title, *lines(ingredients)]).casefold()
+
+
+def list_recipes(path: Path, query: str = "") -> list[dict]:
+    """Newest first; with a query, only the recipes whose title or ingredients contain it."""
+    term = query.strip().casefold()
     with connect(path) as conn:
-        rows = conn.execute("SELECT id, title, created_at FROM items ORDER BY id").fetchall()
+        if term:
+            rows = conn.execute(
+                f"SELECT {COLUMNS} FROM recipes WHERE instr(search_text, ?) > 0 ORDER BY id DESC",
+                (term,),
+            ).fetchall()
+        else:
+            rows = conn.execute(f"SELECT {COLUMNS} FROM recipes ORDER BY id DESC").fetchall()
     return [dict(r) for r in rows]
 
 
-def add_item(path: Path, title: str) -> dict:
+def get_recipe(path: Path, recipe_id: int) -> dict | None:
+    with connect(path) as conn:
+        row = conn.execute(f"SELECT {COLUMNS} FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def add_recipe(path: Path, title: str, ingredients: str, steps: str, language: str) -> dict:
     with connect(path) as conn:
         row = conn.execute(
-            "INSERT INTO items (title) VALUES (?) RETURNING id, title, created_at", (title,)
+            "INSERT INTO recipes (title, ingredients, steps, language, search_text)"
+            " VALUES (?, ?, ?, ?, ?) RETURNING " + COLUMNS,
+            (title, ingredients, steps, language, search_text(title, ingredients)),
         ).fetchone()
     return dict(row)
+
+
+def update_recipe(
+    path: Path, recipe_id: int, title: str, ingredients: str, steps: str, language: str
+) -> dict | None:
+    with connect(path) as conn:
+        row = conn.execute(
+            "UPDATE recipes SET title = ?, ingredients = ?, steps = ?, language = ?,"
+            " search_text = ?, updated_at = datetime('now') WHERE id = ? RETURNING " + COLUMNS,
+            (title, ingredients, steps, language, search_text(title, ingredients), recipe_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def delete_recipe(path: Path, recipe_id: int) -> bool:
+    with connect(path) as conn:
+        return conn.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,)).rowcount > 0

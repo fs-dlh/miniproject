@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>recipebox</title>
+    <title>{{ t.app }}</title>
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
+    <header class="top">
+      <a class="brand" href="/">{{ t.app }}</a>
+      <nav class="languages" aria-label="{{ t.language }}">
+        {% for code, name in ui_languages.items() %}
+        <a href="/lang/{{ code }}" hreflang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}>{{ name }}</a>
+        {% endfor %}
+      </nav>
+    </header>
     <main>{% block content %}{% endblock %}</main>
   </body>
 </html>

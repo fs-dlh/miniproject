@@ -31,6 +31,9 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T11:50:00Z"
       notes: "Sprint 3 opened: TASK-005 + TASK-007 (3 pts). Home install (TASK-004) parked until 18:00 — the user is at the course, not at the home machine."
+    - activity: fix
+      completed_at: "2026-12-10T12:45:00Z"
+      notes: "HIGH pass: RVW-032 (TST-031 rewritten), RVW-033 (RSS asserted, ARM64 deferred), RVW-034 (topology + run.sh). 16 MEDIUM open."
     - activity: review
       completed_at: "2026-12-10T12:40:00Z"
       notes: "7 reviewers, 21 findings (3 HIGH, 16 MEDIUM, 2 LOW). TST-031 cannot fail; REQ-101 unverified; visual suite runs in no gate."

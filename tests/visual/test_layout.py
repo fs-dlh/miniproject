@@ -1,11 +1,11 @@
-"""The visual claims of REQ-002, measured in a real browser (TST-028).
+"""The visual claims of REQ-002, measured in a real browser (TST-028, TST-029, TST-030, TST-031).
 
-    uv run --group visual pytest -m visual
+    tests/visual/run.sh                       # the entry point (needs the group + browsers once)
+    uv run --group visual playwright install chromium
 
 These tests are excluded from the default run (`-m "not visual"` in `pyproject.toml`) and from the
-image build, so Playwright never enters the container. They need browsers once:
-
-    uv run --group visual playwright install chromium
+image build, so Playwright never enters the container. `--no-cov` is required: a subset run cannot
+meet the 60 % floor that guards the full suite (RVW-039).
 """
 
 import os
@@ -148,13 +148,28 @@ def test_recipe_page_shows_ingredients_and_numbered_steps(page, server):
 
 
 def test_language_switch_changes_labels_without_reloading_the_recipe_text(page, server):
-    """REQ-004 — switching the UI to Turkish keeps the recipe text as written."""
+    """TST-031 — REQ-004 c1-c2: the labels switch, the French recipe text does not."""
     page.set_viewport_size({"width": 360, "height": 640})
-    page.goto(server + "/recipes/1", wait_until="load")
-    english_labels = page.locator("h2").first.inner_text()
+
+    # resolve the French recipe's id from the list — never assume /recipes/2 (RVW-032)
+    page.goto(server + "/", wait_until="load")
+    href = page.locator("a", has_text="Soupe à l'oignon").first.get_attribute("href")
+    assert href and href.startswith("/recipes/"), f"the French recipe has no link: {href!r}"
+
+    page.goto(server + href, wait_until="load")
+    title_before = page.locator("h1").inner_text().strip()
+    ingredients_before = page.locator("ul li").all_inner_texts()
+    headings_before = [page.locator("h2").nth(i).inner_text() for i in range(page.locator("h2").count())]
 
     page.goto(server + "/lang/tr", wait_until="load")  # sets the cookie and redirects back
-    page.goto(server + "/recipes/1", wait_until="load")
+    page.goto(server + href, wait_until="load")
 
-    assert page.locator("h2").first.inner_text() != english_labels
-    assert "Mercimek" in page.locator("h1").inner_text() or page.locator("h1").inner_text().strip()
+    assert title_before == "Soupe à l'oignon"
+    assert page.locator("h1").inner_text().strip() == title_before
+    assert page.locator("ul li").all_inner_texts() == ingredients_before
+
+    headings_after = [page.locator("h2").nth(i).inner_text() for i in range(page.locator("h2").count())]
+    assert headings_after != headings_before, "the labels did not switch to Turkish"
+    assert "Malzemeler" in headings_after and "Adımlar" in headings_after
+
+    page.context.clear_cookies()  # do not leak lang=tr into the following tests (RVW-044c)

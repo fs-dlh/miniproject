@@ -38,6 +38,9 @@ Must requirement cannot fail, and three artefacts describe the sprint in terms t
   "measured instead of asserted", `reqs.md` traces TST-031 to REQ-004, and the task records evidence `pass`.
 - **suggestion:** load `/recipes/2`, capture `h1` and the `<ul li>` texts before and after `/lang/tr`,
   assert equality, delete the `or`.
+- **status:** fixed · **fixed_by_commit:** `HEAD` — the test now resolves the French recipe from the list,
+  compares `h1` and every `<ul li>` before/after, asserts `Malzemeler`/`Adımlar`, and clears the cookie.
+  Evidence: TCP-006.
 
 ### RVW-033 — REQ-101's two clauses are unverified behind a passing trace
 - **severity:** HIGH · **perspective:** requirements-analyst · **task:** TASK-005
@@ -50,6 +53,9 @@ Must requirement cannot fail, and three artefacts describe the sprint in terms t
   (a TST id exists), so it will pass on evidence that does not exist.
 - **suggestion:** assert RSS numerically in the e2e script (fail above 512 MiB); split the ARM64 clause out
   and mark it deferred to the first deploy, so it stops borrowing credibility from TST-020.
+- **status:** fixed — `container_check.sh` now fails above 512 MiB ("PASS: RSS 38.62 MiB"); REQ-101 split
+  into three numbered criteria, TST-020 traced to criterion 1 only, criterion 2 marked deferred to TASK-008.
+  Evidence: TCP-006.
 
 ### RVW-034 — the sprint adds a third harness and the strategy says it did not
 - **severity:** HIGH · **perspective:** architect · **task:** TASK-007
@@ -63,6 +69,9 @@ Must requirement cannot fail, and three artefacts describe the sprint in terms t
 - **suggestion:** rewrite the Test Strategy section as an explicit three-harness topology (level, harness,
   what gates what, which tests CI covers — 25 of 45), mark the sprint-2 rejection as superseded, and give
   the visual suite a pre-DELIVER gate that leaves a TCP.
+- **status:** fixed — the strategy now opens with a three-harness table (which lives in the image build,
+  which does not), states "25 of 45 tests" in CI, supersedes the sprint-2 rejection explicitly, and names
+  `tests/visual/run.sh` as the pre-DELIVER gate. Evidence: TCP-006.
 
 ## MEDIUM
 
@@ -147,6 +156,6 @@ Regression scan: 25 passed / 90.39 %, identical to TCP-004; no cross-sprint regr
 
 ## Verdict
 
-Both tasks go to `fixing`. RVW-032 is a fail-open test on a `Must` requirement and blocks merge; RVW-033
-exposes two unverified clauses of another `Must`; RVW-034 says the sprint's only new evidence runs in no
-gate. 19 HIGH/MEDIUM findings are open.
+Both tasks go to `fixing`. RVW-032 (a test that cannot fail), RVW-033 (two unverified clauses of a `Must`)
+and RVW-034 (new evidence in no gate) were fixed in the HIGH pass and re-verified in TCP-006.
+**16 MEDIUM and 2 LOW findings remain open**, so the tasks stay in `fixing`.

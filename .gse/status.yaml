@@ -69,4 +69,4 @@ health:
   note: "Lightweight computes 3 of 8 dimensions on a 0-10 scale (spec §13.2). This block replaces an earlier 0-100, 8-dimension block the same agent hand-wrote at review time - that one was not spec-conformant."
 
 activity_start_sha: ""
-review_findings_open: 19   # sprint 3: 3 HIGH + 16 MEDIUM open
+review_findings_open: 16   # sprint 3: 0 HIGH + 16 MEDIUM open (3 HIGH fixed)

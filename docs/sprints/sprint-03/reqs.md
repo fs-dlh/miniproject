@@ -113,14 +113,17 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Feature:** deployment-limits
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 3 — restated for three machines (DEC-005): the image is built on the platform that runs it, the home instance is native x86_64, and the client runs no application code
+- **Changed:** sprint 3 — restated for three machines (DEC-005); criterion 2 split out and marked deferred after RVW-033 found it borrowed credibility from a test that cannot observe it
 - **Type:** non-functional
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
-- **Target:** RSS ≤ 512 MB; the course image builds **on the ARM64 course server** (no cross-build, no multi-arch manifest); the home instance runs natively on **x86_64** Linux, no Docker; every dependency is pure Python (no compiled extension)
-- **Measurement:** `docker stats --no-stream` against the running container (baseline 38.62 MiB, x86_64, TCP-001); the ARM64 build is observed at the first course deploy; `uv.lock` inspected for compiled extensions
+- **Target:**
+  1. RSS ≤ 512 MB while serving, asserted in the container check.
+  2. The course image builds **on the ARM64 course server** (no cross-build, no multi-arch manifest); the home instance runs natively on **x86_64** Linux, no Docker.
+  3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` now do — provided each publishes an aarch64 wheel.
+- **Measurement:** criterion 1 is asserted numerically by `tests/e2e/container_check.sh` (fails above 512 MiB) and recorded in TCP-001/TCP-006; criterion 2 **cannot be observed locally** — the host is x86_64 — and is deferred to the first course deploy, tracked as TASK-008 in the pool; criterion 3 is checked by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1 only) | deferred: TASK-008 (criterion 2) | supersedes (—) | superseded_by (—)
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
 ### REQ-102 — The test suite reports its coverage

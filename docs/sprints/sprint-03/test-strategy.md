@@ -8,25 +8,38 @@ gse:
   updated: "2026-12-10T12:05:00Z"
   traces:
     derives_from: [PLN-002]
-    validates: [REQ-102, REQ-002]
+    validates: [REQ-102, REQ-002, REQ-004, REQ-101]
 ---
 
 # Test strategy — Sprint 3
 
 ## Test Strategy
 
-Unchanged from sprint 2 (two levels: integration + a container e2e script). This sprint adds the
-**measurement** and the **enforcement** that were missing, not a new layer.
+**Three harnesses, one gate each — topology stated rather than implied (RVW-034).**
 
-- **Rationale:** the suite already drives every route through HTTP; what it lacked was a number and a
-  gate. `pytest-cov` in the dev group gives the number, `--cov-fail-under=60` in `pyproject.toml` makes
-  every run enforce it, and the same options run inside the image build — so a coverage regression stops
-  a deployment, not just a laptop.
-- **Alternative considered:** measuring in a script invoked only at DELIVER. Rejected: a number nobody
-  runs on every change drifts silently, and the guardrail would still pass by absence.
-- **Revisit when:** the untested areas stop being infrastructure (`app/__main__.py`, container wiring) —
-  i.e. if uncovered code becomes business logic.
-- **CI:** the image build runs `uv run --frozen pytest -q`, which now carries the coverage gate.
+| Level | Harness | Entry point | In the image build? | What it guards |
+|---|---|---|---|---|
+| integration | pytest, `TestClient` | `uv run pytest` | **yes** — `TEST_CMD` in the Dockerfile | 25 tests, coverage floor 60 % |
+| e2e container | bash + docker | `tests/e2e/container_check.sh` | no (needs a daemon) | data survives restart and redeploy, seed in the shipped shape, RSS ≤ 512 MiB (TST-020) |
+| e2e visual | pytest + Playwright | `tests/visual/run.sh` | no (browser + 126 MB cache) | 44 px targets, no horizontal scroll, readability (TST-028…031) |
+
+The image build therefore executes **25 of 45 tests**. `tests/visual/run.sh` is the **pre-DELIVER gate**
+for the visual level: it is run by hand before delivery and its output goes into a TCP, so the sprint
+leaves evidence rather than a claim. The sprint-2 strategy rejected Playwright as disproportionate for a
+six-minute demo; **sprint 3 supersedes that rejection** — the manual screenshots it relied on had missed a
+95×29 px control for two sprints.
+
+- **Rationale:** the suite already drives every route through HTTP; what it lacked was a number, a gate,
+  and a browser where layout is the claim. `pytest-cov` gives the number, `--cov-fail-under=60` in
+  `pyproject.toml` gates the default run and the image build, and Playwright lives in its own dependency
+  group so the container stays at 205 MiB.
+- **Alternative considered:** measuring coverage in a DELIVER-only script, and checking layout with CSS
+  string matches. Both rejected: a number nobody runs drifts, and a string match is exactly what let the
+  95×29 px brand link survive — it asserted `min-height: 44px` in the stylesheet instead of a rendered box.
+- **Revisit when:** a user-facing page is 0 % covered in the report, or the visual matrix is widened to the
+  remaining three routes (`/recipes/{id}/edit`, `/recipes/{id}/delete`, 404) and to `fr`/`tr`.
+- **CI:** `uv run --frozen pytest -q` in the image build — 25 tests + coverage floor. The other two
+  harnesses are manual, by design, and both are named in the release notes.
 
 ## Integration Tests
 

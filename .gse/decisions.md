@@ -553,3 +553,32 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent, applied during a MEDIUM fix; exercised live and recorded
+
+---
+
+## DEC-017 — The project layout gains `deploy/` for versioned deployment configuration
+
+- **Sprint:** 5
+- **Type:** project structure
+- **Tier:** Gate — it extends the mandatory layout, which the methodology says never to do silently ("If a file doesn't fit a category, ask").
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix (RVW-090)
+- **Branch:** gse/sprint-05/fix/medium-batch-c
+- **Decision:** a top-level `deploy/` directory holds the deployment's versioned configuration: `coolify.json` (app identity, build, storage, post-deployment command) and `check_live_config.py` (an operator check that compares it with the running application and exits non-zero on drift).
+- **Context:** the layout in the methodology defines `.gse/`, `docs/` and the code tree, and nothing for operational configuration. Because of that gap, the persistent volume and the post-deployment command existed only in the Coolify UI: a rebuild from the repository alone would produce an instance that silently loses its database (RVW-090). The finding suggested committing the configuration; the layout offered no place to put it.
+- **Options considered:** (a) a new top-level `deploy/`; (b) inside `.gse/`; (c) inside `docs/`; (d) leave it unversioned and keep documenting it in a TCP.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (`.gse/`)** — excluded: `.gse/` is *state* (mutable, machine-written, checkpointed); this file is *declarative configuration a human edits and reviews*, and mixing the two is what let the setting become invisible in the first place. **c (`docs/`)** — excluded: `docs/` holds sprint and learning artefacts; an executable config does not belong in it. **d (unversioned)** — excluded: that is the defect.
+- **Rationale:** configuration that a rebuild depends on must be in the repository, reviewable in a diff, and checkable against reality. The checker is what makes the file binding rather than aspirational.
+- **Consequence horizon:**
+  - **Now:** `uv run python deploy/check_live_config.py` exits 0 against the live app; any drift prints the field, the live value and the committed one.
+  - **3 months:** a recreated application starts from the file, not from memory.
+  - **1 year:** the layout difference is documented and defensible, so the next methodology audit finds a decision instead of an unexplained directory.
+- **Reversibility:** High — delete two files.
+- **Review trigger:** a second environment (home instance) needing its own config file, or the layout being extended upstream.
+- **Traces:**
+  - derives_from: [RVW-090, DEC-012]
+  - impacts: [deploy/coolify.json, deploy/check_live_config.py]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent, applied during a MEDIUM fix; layout extension disclosed

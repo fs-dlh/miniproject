@@ -53,6 +53,18 @@ a rung that runs against a host that is not the developer's machine.
   wrote the record. The test carries its own negative control: it re-runs on a copy whose `phase2_at` predates
   the redeploy and fails if that copy is accepted, so a green run cannot mean "the parser found nothing".
 
+### TST-040 — a cross-site page cannot change this instance
+
+- **Level:** integration (HTTP boundary), `tests/test_origin.py`.
+- **Proves:** a state-changing request carrying an `Origin`/`Referer` from another host is refused with 403 and
+  changes nothing (create and delete both asserted), while a same-origin request and an **origin-less** one
+  still work. The origin-less case is not incidental: `deploy_check.sh` and `curl` send no `Origin`, and the
+  deploy check is REQ-103's only verifier.
+- **Why (RVW-087):** the demo is public and unauthenticated by decision, so without this any page a visitor
+  loads can POST `/recipes/<id>/delete`. Since `/data` persists and `seed.py` refills only a completely empty
+  table, deleting one of the three samples is permanent — and every later deploy check then fails on the
+  missing title, a permanent false negative against REQ-103.
+
 ### TST-039 — the public write path has a bound
 
 - **Level:** integration (policy at the HTTP boundary), `tests/test_limits.py`.

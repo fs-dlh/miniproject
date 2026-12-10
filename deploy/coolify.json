@@ -1,0 +1,24 @@
+{
+  "_comment": "The live deployment, versioned (RVW-090). No secret belongs here: the API token stays in the operator's environment and is read through deploy.py env-get.",
+  "app": {
+    "name": "miniproject-v01",
+    "uuid": "hilb7zzwsldfwijd2vs5zh1b",
+    "project": "miniproject",
+    "deploy_user": "v01",
+    "url": "https://miniproject-v01.gse.streamtex.org"
+  },
+  "build": {
+    "pack": "dockerfile",
+    "dockerfile": "/Dockerfile",
+    "port": 8000
+  },
+  "_storage_note": "A new container must mount the same /data, or a redeploy erases the database and reseeds an empty one (DEC-012).",
+  "storage": [
+    {
+      "type": "persistent",
+      "mount_path": "/data"
+    }
+  ],
+  "_command_note": "Seed is a deployment step (DEC-004 amendment). The probe prints the facts REQ-101 c1/c2 rest on; ';' keeps it running when the seed fails, and the seed's exit code stays the command's result (RVW-092).",
+  "post_deployment_command": "python -m seed; rc=$?; python -c \"import platform;print('GSE-ARCH',platform.machine(),platform.system())\"; awk '/VmRSS|VmHWM/{print \"GSE-MEM\",$0}' /proc/1/status; exit $rc"
+}

@@ -5,6 +5,7 @@ Pages are server-rendered — no JavaScript — so they work on any phone or tab
 """
 
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
@@ -24,6 +25,23 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     path = db_path or settings.db_path()
     db.init(path)
     app = FastAPI()
+
+    @app.middleware("http")
+    async def refuse_cross_site_writes(request: Request, call_next):
+        """RVW-087: a state-changing request must come from this origin.
+
+        The demo is public and unauthenticated by decision; without this, any page a visitor loads can
+        POST `/recipes/<id>/delete` and wipe it. Since `/data` persists and `seed.py` refills only a
+        completely empty table, a partial deletion is permanent. A request with neither Origin nor
+        Referer is allowed on purpose: curl and the deploy check send none, and a browser sends Origin
+        on cross-site POSTs.
+        """
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            source = request.headers.get("origin") or request.headers.get("referer")
+            host = request.headers.get("host")
+            if source and host and urlsplit(source).netloc != host:
+                return PlainTextResponse("Cross-site request refused.", status_code=403)
+        return await call_next(request)
 
     @app.middleware("http")
     async def refuse_oversized_bodies(request: Request, call_next):

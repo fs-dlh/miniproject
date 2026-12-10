@@ -31,11 +31,12 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T09:58:15Z"
       notes: "Sprint 2 opened: TASK-002 + TASK-003 (3 pts) pulled from the pool."
+    - activity: reqs
+      completed_at: "2026-12-10T10:09:05Z"
+      notes: "Carried REQ-001..004 moved to the canonical template; REQ-003 criteria 4-5 made checkable; REQ-005 added (demo seed data). The earlier skip was overturned by the user."
   active: produce
   pending: [deliver]
-  skipped:
-    - activity: reqs
-      reason: "No new requirement: TASK-003 closes an existing acceptance criterion of REQ-003 (redeploy survival), recorded as UNVERIFIED in reqs.md. No REQ is added or changed."
+  skipped: []
 
 coherence:
   last_evaluated: "2026-12-10T09:58:15Z"

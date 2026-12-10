@@ -33,6 +33,7 @@ tasks:
       branch_status: planned
     traces:
       derives_from: [GAP-03]
+      implements: [REQ-005]
     created: "2026-12-10"
 
   - id: TASK-003
@@ -48,6 +49,7 @@ tasks:
       branch_status: planned
     traces:
       derives_from: [GAP-02, GAP-05]
+      implements: [REQ-003]
     created: "2026-12-10"
 
   - id: TASK-004

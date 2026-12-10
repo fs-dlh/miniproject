@@ -35,7 +35,11 @@ activity_history:
   - activity: plan
     completed_at: "2026-12-10T09:58:15Z"
     sprint: 2
-    notes: "Sprint 2 opened (PLN-001): TASK-002 + TASK-003, 3 pts. REQS skipped — no new requirement."
+    notes: "Sprint 2 opened (PLN-001): TASK-002 + TASK-003, 3 pts."
+  - activity: reqs
+    completed_at: "2026-12-10T10:09:05Z"
+    sprint: 2
+    notes: "5 active REQs in the canonical template (4 carried + REQ-005); REQ-003 criteria 4-5 reopened for TASK-003."
 
 counters:
   fix_attempts_on_current_symptom: 0

@@ -32,6 +32,10 @@ workflow:
   - review
   - deliver
   completed:
+  - activity: design
+    completed_at: '2026-12-10T18:40:00Z'
+    notes: 'DES-009/DES-010 + DEC-011: a deploy is evidenced by before/after image
+      and container ids in the TCP; a PASS alone is not evidence. Security pass inline.'
   - activity: reqs
     completed_at: '2026-12-10T18:25:00Z'
     notes: 9 REQs approved. REQ-101 c2 and REQ-103 flipped from deferred to scheduled
@@ -42,9 +46,8 @@ workflow:
     notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
       TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
       adopted.'
-  active: design
+  active: preview
   pending:
-  - preview
   - tests
   - produce
   - review

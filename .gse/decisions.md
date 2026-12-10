@@ -324,3 +324,32 @@ Consequences:
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user (scope choice) — recorded by the agent
+
+---
+
+## DEC-011 — A deploy is evidenced by before/after identifiers
+
+- **Sprint:** 5
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-05/integration
+- **Decision:** a deploy PASS counts as evidence for REQ-103 only when the sprint's TCP records `image_before ≠ image_after`, distinct container ids, a redeploy timestamp between the phases, and the marker id/title. A phase-2 PASS without those fields is rejected, not downgraded.
+- **Context:** REQ-103 c3 says a recipe survives a **redeploy**. TST-033's `verify` passes identically if no redeploy happened at all, and sprint 3's negative control proved a `docker restart` keeps data in the container's writable layer. Without before/after identifiers, "survived a redeploy" is asserted, never established — the exact defect RVW-033/053 kept finding in other artefacts.
+- **Options considered:** (a) before/after identifiers in the TCP · (b) have `deploy_check.sh` capture the ids itself · (c) trust the operator's word.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (script captures the ids)** — excluded: the script would need docker access to the *remote* host or Coolify's API, which reintroduces the token DEC-007 rejected, and it would stop being portable to a host whose deploy tool it does not know. **c (the operator's word)** — excluded: that is what every integrity finding in this project has been about.
+- **Rationale:** the record lives where a reviewer reads it (DES-010), the script stays phase-pure and portable, and a passing check with an empty record fails the requirement rather than the script — the pressure lands in the right place.
+- **Consequence horizon:**
+  - **Now:** the operator fills six extra fields during the deploy; a deploy that cannot produce image ids cannot claim REQ-103.
+  - **3 months:** redeploys are comparable — the record is a history of what image ran when.
+  - **1 year:** the same record answers "was this ever actually redeployed" without archaeology in a chat log.
+- **Reversibility:** Low cost — it is a record format.
+- **Review trigger:** the first deploy where the image id is unavailable and the requirement is claimed anyway.
+- **Traces:**
+  - derives_from: [REQ-103, RVW-033]
+  - impacts: [TASK-010, DES-009, DES-010]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

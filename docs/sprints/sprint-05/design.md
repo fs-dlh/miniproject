@@ -3,35 +3,99 @@ gse:
   type: design
   sprint: 5
   branch: gse/sprint-05/integration
-  status: seeded
+  status: approved
   carried_from: 4
   created: "2026-12-10"
-  updated: "2026-12-10T17:30:00Z"
+  updated: "2026-12-10T18:40:00Z"
   traces:
-    derives_from: [PLN-003]
+    derives_from: [PLN-004, TASK-010]
+    implements: [REQ-101, REQ-103]
+    decided_by: [DEC-007, DEC-009, DEC-011]
+  provenance:
+    note: "No component is added. The sprint's structural question is what a deploy must record for 'survived a redeploy' to be attributable — an evidence contract, not a module."
 ---
 
-# Design — Sprint 5 (seeded)
+# Design — Sprint 5
 
-## Carried overview
+## What this sprint decides
 
-The authoritative system overview is spread across the sprint that last changed each part:
+The app does not change. The **deploy** changes: for the first time there is a second environment that is not the
+developer's machine, and two requirements (REQ-103, REQ-101 c2) can only be verified there.
 
-| Part | Authority |
+The design question is therefore narrow and strict: **what must the delivery record contain, such that a phase-2
+PASS is attributable to survival rather than to the absence of a redeploy?**
+
+## The deploy evidence record
+
+A deploy is evidenced by one block in the sprint's TCP, with these fields:
+
+| Field | Why it is required |
 |---|---|
-| Architecture, component diagram, routes, data model, shared state, technology choices | `docs/sprints/sprint-02/design.md` (carried again by sprint 3) |
-| Test topology (four levels: integration, container, visual, deploy) | `docs/sprints/sprint-03/design.md`, updated by sprint 4 |
-| `app/validation.py` layer and the deploy check contract | `docs/sprints/sprint-04/design.md` (DES-006, DES-007, DES-008) |
+| `url` | the origin actually probed — not the intended one |
+| `image_before` | image id or digest of the running container **before** the redeploy |
+| `image_after` | image id or digest **after** — must differ, or no redeploy happened |
+| `container_before` / `container_after` | container ids; the second is a new container, not a restart |
+| `redeploy_at` | ISO timestamp of the redeploy, between phase 1 and phase 2 |
+| `marker_id`, `marker` | the exact row created in phase 1 and looked for in phase 2 |
+| `phase1_status`, `phase2_status` | `add` / `verify` exit codes |
+| `rss_mib` | the measured figure against REQ-101 criterion 1, re-taken on the real host |
 
-Sprint 5 should merge these into one carried overview when it runs DESIGN — the split is recorded here rather
-than pretended away.
+**The attribution rule (DES-009):** a `verify` PASS with no `image_before ≠ image_after` is **not evidence** that
+data survived a redeploy. It is evidence that data survived *nothing*. The record is rejected rather than
+downgraded.
 
-## Decisions in force
+**Why container ids as well as image ids.** A restart keeps the container's writable layer; only a new container
+tests the mount. Sprint 3's negative control proved this: with no volume, a `docker restart` still kept the data.
+Without container ids, "redeploy" could silently mean "restart", which is the failure the check exists to rule out.
 
-DES-001 layered single process · DES-002 derived `search_text` · DES-003 manual seed, non-empty table refused ·
-DES-004 browser suite out of the image · DES-005 one coverage floor, enforced by the deployment · DES-006
-two-phase deploy check with host guards · DES-007 the TST policy test reads the shipped manifest · DES-008
-validation is its own module.
+## Interface contracts
 
-Related: DEC-007 (deploy check is two-phase), DEC-008 (browser suite manually gated), DEC-009 (sprint 4
-delivered with REQ-103 deferred).
+**TST-033** (unchanged from DEC-007, restated here because it is what the record is built from):
+
+```
+PUBLIC_URL=https://…      tests/e2e/deploy_check.sh add     → prints MARKER_ID=… and MARKER=…
+                                                             exit 0 only after HTTPS 200 + the sample titles
+PUBLIC_URL=https://… MARKER_ID=… MARKER=…  …/verify          → exit 0 only if that exact marker is still there
+PUBLIC_URL=https://… MARKER_ID=… MARKER=…  …/clean           → removes an abandoned marker (identity-checked)
+```
+
+The script is phase-pure: it reads nothing from the previous phase except what the operator passes. The **record**
+is the operator's job, which is why the fields above are a contract and not a script feature — the script cannot
+know the image ids, and Coolify can.
+
+## Shared state
+
+| Name | Scope | Mechanism | Rationale |
+|---|---|---|---|
+| the marker row | the public instance, phase 1 → 2 | a row in `/data/recipebox.db` titled `GSE probe <ts>` | the only object that can prove persistence; deleted by phase 2 after an identity check |
+| the deploy record | the sprint TCP | a Markdown table in `test-reports/deploy-*.md` | the fields above, filled by the operator during `/gse:deploy` |
+
+No application state is added.
+
+## Design decisions
+
+**DES-009 — A deploy is evidenced by before/after identifiers, not by a PASS alone.**
+Consequences: a deploy that cannot produce image ids (manual `docker cp`, a host without a registry) cannot claim
+REQ-103 until it can — the requirement waits rather than being credited. Traces: REQ-103, DEC-011.
+
+**DES-010 — The deploy record lives in the sprint's TCP, not in `deploy_check.sh`.**
+The script stays phase-pure and portable; the evidence contract lives where a reviewer reads it. Consequence: the
+operator can produce a passing phase 2 and still fail the requirement by not filling the record — which is the
+intended pressure. Traces: REQ-103, DEC-007.
+
+## Security notes
+
+Design-level pass, run **inline** (the delta is a record format and a re-run of an existing script):
+
+| Concern | Note |
+|---|---|
+| The check writes to a public, unauthenticated instance | accepted: sample data only; identity-checked delete; a failed run cleans its own marker |
+| Credentials introduced | none in the app. `/gse:deploy` needs a Hetzner token and possibly a Coolify token — those stay in the operator's environment, never in the repo, and the record above stores **no secret**, only image and container ids |
+| Wrong-target risk | unchanged from sprint 4: HTTPS-only and globally-routable-only, whitelisted |
+| Evidence leakage | image digests and container ids are not secrets; the public URL is public by definition |
+
+## Inform-tier decisions
+
+- The record is a Markdown table inside the TCP, not a new YAML artefact — one place for a reviewer to read.
+- `rss_mib` is re-taken on the real host rather than reusing the 38.62 MiB from the x86_64 container: the figure
+  that matters for REQ-101 c1 is the one measured where it runs.

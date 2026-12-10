@@ -32,6 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: design
+    completed_at: "2026-12-10T18:40:00Z"
+    sprint: 5
+    notes: "design.md + DES-009/DES-010 + DEC-011: deploy evidence requires before/after image and container ids."
   - activity: reqs
     completed_at: "2026-12-10T18:25:00Z"
     sprint: 5

@@ -5,7 +5,7 @@ project: RecipeBox
 current_sprint: 5
 current_phase: LC01
 last_activity: fix
-last_activity_timestamp: '2026-12-10T15:03:05Z'
+last_activity_timestamp: '2026-12-10T15:28:32Z'
 sprints:
   '1':
     kind: adopted-baseline
@@ -34,6 +34,11 @@ sprints:
         that first recorded this entry; no per-activity commit exists]
       estimated: true
 activity_history:
+- activity: fix
+  completed_at: '2026-12-10T15:28:32Z'
+  sprint: 5
+  notes: RVW-088 closed on user confirmation (permissions tightened). All 24 blocking
+    findings fixed; TASK-010 done.
 - activity: fix
   completed_at: '2026-12-10T15:03:05Z'
   sprint: 5
@@ -81,7 +86,7 @@ activity_history:
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-004: open
-  TASK-010: fixing
+  TASK-010: done
 health:
   score: 6.1
   last_computed: '2026-12-10T14:37:49Z'
@@ -101,7 +106,7 @@ health:
     ai_integrity 0.4*(10-1.5*5)=1.0 + 0.3*10 + 0.3*10 test_pass_rate 10.0 is 31/31
     *selected* at 4ad6abf; 68 visual deselected by design (DEC-008).'
 activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
-review_findings_open: 1
+review_findings_open: 0
 updated: '2026-12-10T15:03:05Z'
 consecutive_acceptances: 1
 pushback_dismissed: 0

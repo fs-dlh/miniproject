@@ -140,6 +140,8 @@ are not in doubt.
 
 ### RVW-088 [MEDIUM] — The instance-wide token sits in two world-readable files in the deliverable tree
 - severity: MEDIUM · perspective: security-auditor
+- status: fixed · fixed_by_commit: n/a — filesystem permission, not a commit
+- evidence: the user ran `chmod 600` on both files on 2026-12-10. **Not machine-verified**: the agent's shell cannot touch those paths (the harness refuses the command), so this rests on the user's confirmation and is recorded as such rather than dressed up as a check.
 - location: `.env:15`, `.env.training:15`
 - finding: both files are mode `664` in the project root, which is a course deliverable that gets zipped and copied; `.env.training` is explicitly "for distribution to learners". Git ignores them (verified: no env file is tracked), so the exposure is the directory, not history.
 - suggestion: `chmod 600`, move `.env.training` out of the tree after use, add a tree-wide token check to the pre-commit hook, and revoke at course end.

@@ -28,7 +28,7 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: fixing
+  status: done
   sprint: 5
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
@@ -38,7 +38,9 @@ tasks:
     (commit 7159a6d). TST-033 phases 1-2 PASS with a container swap between them,
     phase timestamps captured; REQ-101 c2a aarch64 observed, c1 52.1 MiB at startup.
     DEC-012 fixes two deployment-layer defects; DEC-013 records the learner-id correction
-    and the removal of the superseded deployment. Evidence: TCP-012.'
+    and the removal of the superseded deployment. Evidence: TCP-012. Review closed
+    2026-12-10: 24 of 24 blocking findings fixed (RVW-073..092); 4 LOW (RVW-097..100)
+    remain tracked and non-blocking.'
   traces:
     derives_from:
     - REQ-101
@@ -50,7 +52,7 @@ tasks:
     branch: gse/sprint-05/chore/first-deploy
     branch_status: committed
   deferred_at: '2026-12-10T13:19:59Z'
-  review_findings_fixed: 23
+  review_findings_fixed: 24
   test_evidence:
     status: pass
     campaign: TCP-012
@@ -73,4 +75,5 @@ tasks:
       In the image build the visual group is absent, so it collects 32 and reports
       30 passed, 2 skipped. The two verifiers of this task's requirements are shell
       suites (TST-033, TST-020), not pytest cases.
+  completed_at: '2026-12-10T15:28:32Z'
 updated: '2026-12-10T15:03:05Z'

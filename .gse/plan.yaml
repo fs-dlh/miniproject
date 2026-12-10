@@ -54,9 +54,12 @@ workflow:
     completed_at: '2026-12-10T14:38:30Z'
     notes: 28 findings (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW); 5 AI-INTEGRITY. The
       deploy works; the record of it does not. TASK-010 -> fixing.
-  active: fix
-  pending:
-  - deliver
+  - activity: fix
+    completed_at: '2026-12-10T15:28:32Z'
+    notes: 24 blocking findings fixed across five passes; TASK-010 -> done. 4 LOW
+      remain.
+  active: deliver
+  pending: []
   skipped:
   - activity: collect
     reason: PLAN invoked directly. /gse:health ran minutes earlier (8 dimensions,
@@ -77,7 +80,7 @@ workflow:
       ''tests'' first would have restated the file. Inform-tier: the planned order
       was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
 coherence:
-  last_evaluated: '2026-12-10T15:03:05Z'
+  last_evaluated: '2026-12-10T15:28:32Z'
   scope_changes:
   - timestamp: '2026-12-10T13:54:14Z'
     trigger: plan

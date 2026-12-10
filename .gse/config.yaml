@@ -43,7 +43,7 @@ testing:
   framework: pytest
   dependency_audit: true
   coverage:
-    minimum: 87             # measured 90.39 on 2026-12-10; ratchet to measured-3 each sprint (REQ-102)
+    minimum: 87             # mirror of pyproject.toml [tool.gse] coverage_floor (measured 90.39; ratchet to measured-3)
     enforced_by: "Dockerfile ARG TEST_CMD --cov-fail-under=87"
 
 decisions:

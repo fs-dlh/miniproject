@@ -16,22 +16,26 @@ def _pyproject() -> dict:
 
 
 def test_TST_027_the_coverage_floor_is_enforced_where_the_suite_runs():
-    """TST-027 — REQ-102: one owner for the floor, and the deployment runs it (RVW-039, RVW-040, RVW-045)."""
-    config = (ROOT / ".gse" / "config.yaml").read_text()
-    dockerfile = (ROOT / "Dockerfile").read_text()
+    """TST-027 — REQ-102: one owner for the floor, and the deployment runs it (RVW-039/040/045).
 
-    match = re.search(r"^\s+minimum:\s*(\d+)", config, re.M)
-    assert match, "testing.coverage.minimum is missing from .gse/config.yaml"
-    floor = match.group(1)
+    The floor lives in `pyproject.toml → [tool.gse] coverage_floor`, not in `.gse/config.yaml`: the
+    Docker build excludes `.gse/`, so a test that read it would fail inside the image (sprint-3
+    delivery-integrity pass). The `Dockerfile` half runs only where the file is present — it is in the
+    build context, but a test must not assume it.
+    """
+    config = _pyproject()
+    floor = str(config["tool"]["gse"]["coverage_floor"])
 
-    test_cmd = re.search(r'^ARG TEST_CMD="(.+)"', dockerfile, re.M)
-    assert test_cmd, "the Dockerfile declares no TEST_CMD"
-    assert f"--cov-fail-under={floor}" in test_cmd.group(1), (
-        f"the image build runs {test_cmd.group(1)!r} without the {floor}% floor"
-    )
+    dockerfile = ROOT / "Dockerfile"
+    if dockerfile.exists():
+        test_cmd = re.search(r'^ARG TEST_CMD="(.+)"', dockerfile.read_text(), re.M)
+        assert test_cmd, "the Dockerfile declares no TEST_CMD"
+        assert f"--cov-fail-under={floor}" in test_cmd.group(1), (
+            f"the image build runs {test_cmd.group(1)!r} without the {floor}% floor"
+        )
 
     # the floor must not sit in the global addopts: a subset run cannot meet a whole-suite threshold
-    addopts = _pyproject()["tool"]["pytest"]["ini_options"].get("addopts", "")
+    addopts = config["tool"]["pytest"]["ini_options"].get("addopts", "")
     assert "--cov-fail-under" not in addopts, (
         "the floor is back in addopts; a single-file run would fail on coverage instead of on its tests"
     )

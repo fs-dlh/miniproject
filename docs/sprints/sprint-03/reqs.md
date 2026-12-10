@@ -134,10 +134,10 @@ Carried from sprint 2 (`docs/sprints/sprint-02/reqs.md`), IDs unchanged. Two cha
 - **Type:** non-functional
 - **Category:** maintainability
 - **Metric:** line coverage of `app/` and `seed.py`, measured by `pytest-cov`
-- **Target:** ≥ 60 % (`config.yaml → testing.coverage.minimum`), and the figure is recorded in the sprint's test evidence
-- **Measurement:** the threshold lives in `pyproject.toml` as `--cov-fail-under=60`, so every `uv run pytest` enforces it; the sprint records the reported percentage in a TCP report
+- **Target:** ≥ **87 %** (`pyproject.toml → [tool.gse] coverage_floor`), and the figure is recorded in the sprint's test evidence
+- **Measurement:** the floor is enforced by `Dockerfile ARG TEST_CMD` (`--cov-fail-under=87`) — the deployment runs it; `TST-027` asserts the two agree and that the floor is **not** in the global `addopts`, so a single-file run fails on its tests, not on coverage. Measured 90.39 % in TCP-007
 - **Priority:** Must
-- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — the coverage gate enforced by pytest's own options; measured at 90.39 % in TCP-004) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — asserts floor and enforcement point agree; measured 90.39 % in TCP-007) | supersedes (—) | superseded_by (—)
 - **Note:** a percentage alone can flatter — the evidence names what is *not* covered beside the number (the container path, `app/__main__.py`). The visual claims were covered from TCP-005 onward.
 
 ## Traceability Matrix

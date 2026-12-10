@@ -38,8 +38,9 @@ six-minute demo; **sprint 3 supersedes that rejection** — the manual screensho
   95×29 px brand link survive — it asserted `min-height: 44px` in the stylesheet instead of a rendered box.
 - **Revisit when:** a user-facing page is 0 % covered in the report, or the visual matrix is widened to the
   remaining three routes (`/recipes/{id}/edit`, `/recipes/{id}/delete`, 404) and to `fr`/`tr`.
-- **CI:** `uv run --frozen pytest -q` in the image build — 25 tests + coverage floor. The other two
-  harnesses are manual, by design, and both are named in the release notes.
+- **CI:** the image build runs `TEST_CMD` verbatim — `uv run --frozen pytest -q --cov-fail-under=87` —
+  i.e. **27 tests** (integration + policy) with the floor. The other two harnesses are manual, by design,
+  and both are named in the release notes.
 
 ## Integration Tests
 
@@ -63,7 +64,7 @@ Carried from sprint 2, still running: TST-017…026 (`tests/test_seed.py`, `test
 
 ## E2E Tests
 
-### TST-028 — no horizontal scroll, 5 routes × 3 languages × 3 viewports
+### TST-028 — no horizontal scroll, 3 routes × 3 languages + 2 English-only routes
 - **Level:** e2e
 - **Validates:** REQ-002
 - **File:** `tests/visual/test_layout.py::test_TST_028_no_horizontal_scroll`

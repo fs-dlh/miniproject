@@ -38,7 +38,7 @@ Must requirement cannot fail, and three artefacts describe the sprint in terms t
   "measured instead of asserted", `reqs.md` traces TST-031 to REQ-004, and the task records evidence `pass`.
 - **suggestion:** load `/recipes/2`, capture `h1` and the `<ul li>` texts before and after `/lang/tr`,
   assert equality, delete the `or`.
-- **status:** fixed · **fixed_by_commit:** `HEAD` — the test now resolves the French recipe from the list,
+- **status:** fixed · **fixed_by_commit:** `469772a` — the test now resolves the French recipe from the list,
   compares `h1` and every `<ul li>` before/after, asserts `Malzemeler`/`Adımlar`, and clears the cookie.
   Evidence: TCP-006.
 
@@ -83,7 +83,7 @@ Must requirement cannot fail, and three artefacts describe the sprint in terms t
 ### RVW-036 — only English is ever laid out
 - **perspective:** ux-advocate, requirements-analyst (also test-strategist) · **task:** TASK-007 · **location:** `tests/visual/test_layout.py:100-160`
 - French has the longest labels ("Rechercher", "Enregistrer", "Supprimer") and `.search button` uses `white-space: nowrap` against a shrinking input. The suite renders English only; TST-031 switches language but measures no box. **Fix:** parametrise the layout checks over `lang=en|fr|tr` (3 pages × 3 viewports × 3 languages).
-- **status:** fixed · **resolution:** every layout check now runs in en, fr and tr; French (longest labels) is the stress case.
+- **status:** fixed · **resolution:** the three main routes now run in en, fr and tr (French, the longest labels, is the stress case); the delete page and the 404 stay English-only — they are layout risks, not translation risks.
 
 ### RVW-037 — TST-030 counts DOM nodes, not visible ones
 - **perspective:** test-strategist · **task:** TASK-007 · **location:** `tests/visual/test_layout.py:143-147`

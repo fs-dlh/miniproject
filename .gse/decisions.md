@@ -446,3 +446,32 @@ copy whose `phase2_at` predates the redeploy and fails if that copy is accepted 
 the image, which excludes `docs/`.
 
 Traces: RVW-075, TST-038, DES-009, DEC-011.
+
+---
+
+## DEC-014 — The public write path is bounded
+
+- **Sprint:** 5
+- **Type:** security / product behaviour
+- **Tier:** Gate — it changes what the app refuses to do. Applied while fixing RVW-077.
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix (RVW-077)
+- **Branch:** gse/sprint-05/fix/rvw-077
+- **Decision:** three bounds, each overridable by environment variable: `MAX_FIELD` 8192 characters per text field, `MAX_BODY_BYTES` 32768 for a whole request (413 before parsing), `MAX_RECIPES` 5000 rows (507 with a form message).
+- **Context:** `POST /recipes` is anonymous and only the title was capped. Since DEC-012 the database lives on a persistent volume shared with every learner on the course host, so an unbounded write loop could fill a disk that is not only this project's; at 512 MiB the container itself is also a target (RVW-077).
+- **Options considered:** (a) field + body + row caps (chosen); (b) a per-IP rate limiter alone; (c) authentication on the demo.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (rate limiting alone)** — excluded: it bounds the rate, not the total, so a patient client still fills the disk; and it adds per-client state to a stateless app. **c (authentication)** — excluded: the card accepts a public, writable demo, and adding accounts is a product change far beyond the finding.
+- **Rationale:** the risk is *total growth*, so the fix bounds the total: 5000 rows × 8 KiB ≈ 40 MB, and one request ≤ 32 KiB. A limiter can be added later without changing these numbers.
+- **Consequence horizon:**
+  - **Now:** a recipe with a 9 KB ingredient list is refused with a message; the 5001st recipe is refused.
+  - **3 months:** if the box legitimately needs more, `MAX_RECIPES` is one env var — no code change.
+  - **1 year:** the demo cannot be used as a free file host, which is the property that protects the shared instance.
+- **Reversibility:** High — environment variables, no schema change.
+- **Review trigger:** a user with a genuine 5000-recipe box, or a course host where the volume fills again.
+- **Traces:**
+  - derives_from: [RVW-077, DEC-012]
+  - impacts: [TST-039, app/validation.py, app/main.py, app/settings.py]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent, applied during a HIGH fix; disclosed here

@@ -7,7 +7,7 @@ Pages are server-rendered — no JavaScript — so they work on any phone or tab
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -24,6 +24,20 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     path = db_path or settings.db_path()
     db.init(path)
     app = FastAPI()
+
+    @app.middleware("http")
+    async def refuse_oversized_bodies(request: Request, call_next):
+        """RVW-077: reject on the declared size, before any form parsing buffers the body.
+
+        The public instance accepts anonymous writes and its /data is shared with a whole course;
+        a request may not carry an unbounded payload into this process.
+        """
+        declared = request.headers.get("content-length")
+        if declared and declared.isdigit() and int(declared) > settings.max_body_bytes():
+            return PlainTextResponse("Request body too large.", status_code=413)
+        return await call_next(request)
+
+
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -95,6 +109,14 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                      "language": language}
             res = render(request, "form.html", recipe=typed, error=LABELS[ui_language(request)][invalid.key])
             res.status_code = 400
+            return res
+        # RVW-077: the store has a ceiling, so growth is bounded rather than merely slowed.
+        if db.count_recipes(path) >= settings.max_recipes():
+            typed = {"id": None, "title": title, "ingredients": ingredients, "steps": steps,
+                     "language": language}
+            res = render(request, "form.html", recipe=typed,
+                         error=LABELS[ui_language(request)]["too_many_recipes"])
+            res.status_code = 507
             return res
         recipe = db.add_recipe(path, **clean)
         return RedirectResponse(f"/recipes/{recipe['id']}", status_code=303)

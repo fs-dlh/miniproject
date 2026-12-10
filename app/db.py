@@ -91,6 +91,12 @@ def get_recipe(path: Path, recipe_id: int) -> dict | None:
     return dict(row) if row else None
 
 
+def count_recipes(path: Path) -> int:
+    """How many rows exist — the number the write path bounds (RVW-077)."""
+    with connect(path) as conn:
+        return conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
+
+
 def add_recipe(path: Path, title: str, ingredients: str, steps: str, language: str) -> dict:
     with connect(path) as conn:
         row = conn.execute(

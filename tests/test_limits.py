@@ -27,8 +27,13 @@ def client(tmp_path, monkeypatch):
 
 
 def test_TST_039_an_oversized_field_is_refused(client):
-    """A multi-megabyte ingredient list must not reach the database."""
-    huge = "x" * 1_000_000
+    """A field above the field cap must not reach the database.
+
+    20 kB is above `MAX_FIELD` (8192) and below `MAX_BODY_BYTES` (32768), so this exercises the
+    validation path specifically — the body gate is the next test's job. The first draft used 1 MB
+    and the body gate answered first, which proved the bound but not *which* bound.
+    """
+    huge = "x" * 20_000
     res = client.post("/recipes", data={**SMALL, "ingredients": huge}, follow_redirects=False)
     assert res.status_code == 400, f"oversized ingredients answered {res.status_code}, not 400"
     listing = client.get("/").text

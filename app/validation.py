@@ -8,6 +8,9 @@ from app.text import lines
 
 RECIPE_LANGUAGE_CODES = ("tr", "en", "fr", "other")
 MAX_TITLE = 200
+# RVW-077: the public instance is writable by anyone and its /data is persistent and shared.
+# Every text field is bounded so one request cannot carry an unbounded amount of data.
+MAX_FIELD = 8192
 
 
 class InvalidRecipe(Exception):
@@ -24,9 +27,13 @@ def clean_recipe(title: str, ingredients: str, steps: str, language: str) -> dic
         raise InvalidRecipe("title_required")
     if len(title) > MAX_TITLE:
         raise InvalidRecipe("title_too_long")
+    if len(ingredients) > MAX_FIELD:
+        raise InvalidRecipe("ingredients_too_long")
     ingredient_lines = lines(ingredients)
     if not ingredient_lines:
         raise InvalidRecipe("ingredients_required")
+    if len(steps) > MAX_FIELD:
+        raise InvalidRecipe("steps_too_long")
     step_lines = lines(steps)
     if not step_lines:
         raise InvalidRecipe("steps_required")

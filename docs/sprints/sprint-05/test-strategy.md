@@ -53,6 +53,19 @@ a rung that runs against a host that is not the developer's machine.
   wrote the record. The test carries its own negative control: it re-runs on a copy whose `phase2_at` predates
   the redeploy and fails if that copy is accepted, so a green run cannot mean "the parser found nothing".
 
+### TST-039 — the public write path has a bound
+
+- **Level:** integration (policy at the HTTP boundary), `tests/test_limits.py`.
+- **Proves:** an anonymous client cannot exhaust the host behind the public instance. Three bounds are
+  asserted separately: a field above `MAX_FIELD` (8 KiB) is refused with 400 and not stored; a body above
+  `MAX_BODY_BYTES` (32 KiB) is refused with 413 **before** the form is parsed; the store refuses growth past
+  `MAX_RECIPES` (default 5000) with 507. Each limit is env-overridable.
+- **Why (RVW-077):** `POST /recipes` is unauthenticated, and since DEC-012 `/data` is persistent and shared with
+  every learner on a course host — one loop of large posts could fill a disk that is not only this project's.
+  Before the volume existed, a redeploy discarded the container layer; now it does not.
+- **Deliberately not done:** per-IP rate limiting. Growth is bounded by `MAX_RECIPES × MAX_FIELD` (~40 MB) and a
+  single request by `MAX_BODY_BYTES`, so a limiter would add state and failure modes for no additional bound.
+
 ## Test Data
 
 Each pytest test builds its own database in `tmp_path`. The container and visual suites use throwaway

@@ -105,24 +105,28 @@ are not in doubt.
 
 ### RVW-083 [MEDIUM] — Every non-200 is reported as data loss
 - severity: MEDIUM · perspectives: test-strategist, code-reviewer
+- status: fixed · fixed_by_commit: 2e6a3e7
 - location: `tests/e2e/deploy_check.sh:91-97`
 - finding: `is_our_marker` returns 1 for any status but 200, so a 502/503 while the replacement container boots — exactly the window phase 2 runs in — prints "the marker is gone … the instance lost data (REQ-103 c3)". Under `if is_our_marker`, `set -e` is inert and a transport error yields an empty code.
 - suggestion: three-way branch: transport error → "survival undecided"; 404 → data loss; other code → "cannot judge". Data loss only on 404.
 
 ### RVW-084 [MEDIUM] — The cleanup trap cannot fire where debris is created, and deletes without proof
 - severity: MEDIUM · perspectives: test-strategist, code-reviewer
+- status: fixed · fixed_by_commit: 2e6a3e7
 - location: `tests/e2e/deploy_check.sh:31-33,127-133`
 - finding: `MARKER_CREATED=1` is set *after* the `Location` parse, so the failures that actually leave a row (unparsable or absent `Location`, transport error after the server committed) never reach the trap, and `clean` needs an id that was never printed. Where the trap does fire it deletes `/recipes/$MARKER_ID` **without** the `is_our_marker` check the header claims (RVW-064) — after a `/data` loss, ids restart at 1 and that id may be a real row.
 - suggestion: set the flag as soon as a 3xx arrives, make the trap run the identity check, and print the raw `Location` on failure.
 
 ### RVW-085 [MEDIUM] — A passing check deletes its own evidence, so the campaign cannot be re-run
 - severity: MEDIUM · perspective: test-strategist
+- status: fixed · fixed_by_commit: 2e6a3e7
 - location: `tests/e2e/deploy_check.sh:146-147`, `deploy-2026-12-10.md:118-125`
 - finding: `verify` deletes the marker on success, so the documented reproduction fails on a second run with "the instance lost data" — a false verdict produced by a check that passed. `clean` exists for exactly that deletion.
 - suggestion: make `verify` assert only and print the id/title; require `clean` as a recorded third step.
 
 ### RVW-086 [MEDIUM] — TST-033 is not bound to the operator's host
 - severity: MEDIUM · perspective: security-auditor
+- status: fixed · fixed_by_commit: 2e6a3e7
 - location: `tests/e2e/deploy_check.sh:19,44-62`
 - finding: the only guard is "globally routable" (correct against SSRF, useless as ownership). `EXPECTED_TITLES` defaults to the three demo rows every learner's identical deployment seeds, so a mistyped `PUBLIC_URL` passes phase 1 and writes a marker into a peer's database; `clean` with a guessed id deletes a peer's row.
 - suggestion: bind the script to an expected host (explicit `--host` or a recorded value), use an unguessable nonce in the marker, and restrict `clean` to ids this machine recorded.

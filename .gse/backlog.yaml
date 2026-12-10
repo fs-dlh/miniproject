@@ -18,7 +18,12 @@ tasks:
   traces:
     derives_from:
     - GAP-04
+    implements:
+    - REQ-006
   created: '2026-12-10'
+  note: Home instance — the card's purpose. The 18:00 deferral lapsed 2026-12-10;
+    DEC-010 accepts REQ-006 unverified for sprint 5. Next sprint either schedules
+    it or retires the requirement.
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests

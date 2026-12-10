@@ -32,6 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: reqs
+    completed_at: "2026-12-10T18:25:00Z"
+    sprint: 5
+    notes: "Two REQs re-scheduled; DEC-010 accepts REQ-006 unverified; quality pass found 1 HIGH (prose contradicted fields) + 4 MEDIUM, all fixed."
   - activity: plan
     completed_at: "2026-12-10T18:05:00Z"
     sprint: 5

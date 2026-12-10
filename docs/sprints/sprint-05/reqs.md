@@ -3,20 +3,26 @@ gse:
   type: requirement
   sprint: 5
   branch: gse/sprint-05/integration
-  status: seeded
+  status: approved
   carried_from: 4
   created: "2026-12-10"
-  updated: "2026-12-10T17:30:00Z"
+  updated: "2026-12-10T18:15:00Z"
+  elicitation_summary: "No new feature. Sprint 5's requirement work is a state change on two deferred items: REQ-103 and REQ-101 criterion 2 become 'verified this sprint' or, if the deploy is refused again, retired (DEC-009). The user chose the deploy over the home instance on 2026-12-10."
   traces:
-    derives_from: [PLN-003]
+    derives_from: [PLN-004]
+    decided_by: [DEC-005, DEC-007, DEC-009]
 ---
 
 # Requirements — Sprint 5 (seeded from sprint 4)
 
-Carried unchanged. Two active REQs are **deferred, not met**: REQ-103 (public instance — the deploy was
-postponed) and REQ-101 criterion 2 (ARM64 build — same cause). REQ-006 is the product's purpose and has
-**0 of 3** criteria verified. Sprint 5's first job is to decide whether to provision a host (DEC-009's
-review trigger) or retire REQ-103 honestly.
+Two of nine REQs changed this sprint, both from `deferred` to **scheduled for observation**: REQ-103 (public
+instance) and REQ-101 criterion 2 (ARM64 build). The host decision is **taken** — 2026-12-10, the deploy is
+TASK-010 and occupies 2 of the sprint's 3 points. DEC-009's test now falls at DELIVER: each is **verified**, or
+**retired with a DEC** if the cost Gate refuses a second time.
+
+**REQ-006 remains the open one:** the product's purpose has 0 of 3 criteria verified and no verifier scheduled
+this sprint (DEC-010 accepts that gap). TASK-004 carries the work and needs `implements: [REQ-006]` when it enters
+a sprint.
 
 ## Functional Requirements
 
@@ -117,7 +123,7 @@ review trigger) or retire REQ-103 honestly.
 - **Capability:** open one URL from a phone or tablet on the home network and read her own recipes
 - **Rationale:** the card's whole purpose; today the app has only ever run on the course server or a laptop
 - **Delivery:** **0 of 3 criteria verified** — the verifier arrives with TASK-004 (pool). No test exercises a native install.
-- **Priority:** Must — the card's purpose. Scheduled as TASK-004 (pool, `deferred_until: 2026-12-10T18:00`); until then DELIVER requires a verifier or an explicit acceptance DEC, which is the gate working rather than a reason to call the need smaller.
+- **Delivery:** **no verifier scheduled in sprint 5** — the 18:00 deferral lapsed without the install happening; TASK-004 stays in the pool. **DEC-010** accepts the gap for this sprint. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006]`.
 - **Scope note:** this is the **product**. Docker is not part of it: the home instance is `uv sync` + uvicorn on the old x86_64 machine, and the container exists only for the course deployment and for testing the deployment mechanics.
 - **Acceptance Criteria:**
   1. Given the old 1 GB Linux machine with the app installed natively (`uv sync` + one uvicorn worker, no Docker), when a phone on the same LAN opens the URL, then it answers 200 and lists the recipes.
@@ -131,7 +137,7 @@ review trigger) or retire REQ-103 honestly.
 - **Feature:** deployment-limits
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 4 — criterion 2 stayed deferred: the first deploy was postponed (TASK-010 → sprint 5)
+- **Changed:** sprint 5 — criterion 2 is scheduled for observation this sprint: the deploy is TASK-010 and runs on the ARM64 host
 - **Type:** non-functional
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
@@ -139,28 +145,27 @@ review trigger) or retire REQ-103 honestly.
   1. RSS ≤ 512 MB while serving, asserted in the container check.
   2. The **course container** builds on the ARM64 course server (no cross-build, no multi-arch manifest). The home product runs natively on **x86_64** Linux with no Docker: the container is a course/test vehicle, never a runtime dependency of the delivered app.
   3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` do — provided each publishes an aarch64 wheel.
-- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008); criterion 2 **not observable yet** — it needs the deploy that was postponed; criterion 3 by inspecting `uv.lock` per group.
+- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008); criterion 2 observed by the deploy itself in this sprint — the build happens on the ARM64 host and a serving URL is the evidence; criterion 3 by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1 only) | criterion 2: **no verifier — deferred with TASK-010 (sprint 5)** | supersedes (—) | superseded_by (—)
-- **Delivery:** criteria 1 and 3 delivered; **criterion 2 deferred 2026-12-10** (RVW-053)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1) | criterion 2: TASK-010 deploy (sprint 5) | supersedes (—) | superseded_by (—)
+- **Delivery:** criteria 1 and 3 delivered; **criterion 2 scheduled** for sprint 5 (was deferred 2026-12-10, RVW-053)
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
 ### REQ-102 — The test suite reports its coverage
 - **Feature:** test-evidence
 - **Status:** approved
 - **Since:** sprint 3
-- **Changed:** —
+- **Changed:** sprint 4 — criterion 1 added (RVW-019) and reworked in RVW-055
 - **Type:** non-functional
 - **Category:** maintainability
-- **Changed:** sprint 4 — criterion added: every declared TST is machine-referencable (RVW-019)
 - **Metric:** line coverage of `app/` and `seed.py`, measured by `pytest-cov`; and the share of declared TSTs the test tree names literally
 - **Target:** ≥ **87 %** (`pyproject.toml → [tool.gse] coverage_floor`), and the figure is recorded in the sprint's test evidence
 - **Acceptance Criteria:**
-  1. Every `.gse`-declared TST id appears as the literal string in the test tree, so `grep -r TST- tests/` finds each one.
+  1. Every declared TST id is backed by a **test definition** in `tests/` (a `def test_TST_NNN_…` name, a comment immediately above a `def test_…`, or a `.sh` suite header) — a mention in a comment alone does not count (RVW-055). The declared set is the shipped manifest `pyproject.toml → [tool.gse] declared_tsts`.
   2. The coverage floor and its enforcement point agree, and the floor is not in the global `addopts`.
 - **Measurement:** the floor is enforced by `Dockerfile ARG TEST_CMD` (`--cov-fail-under=87`) — the deployment runs it; `TST-027` asserts the two agree and that the floor is **not** in the global `addopts`, so a single-file run fails on its tests, not on coverage. Measured 90.39 % in TCP-007
 - **Priority:** Must
-- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — criterion 2; TST-034 — criterion 1, to be written with TASK-006) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (PLN-002, GAP-06) | tested_by (TST-027 — criterion 2; TST-034 — criterion 1 (written, sprint 4)) | supersedes (—) | superseded_by (—)
 - **Note:** a percentage alone can flatter — the evidence names what is *not* covered beside the number (the container path, `app/__main__.py`). The visual claims were covered from TCP-005 onward.
 
 ### REQ-103 — The public instance is reachable and keeps its data
@@ -172,10 +177,10 @@ review trigger) or retire REQ-103 honestly.
 - **Category:** reliability / deployability
 - **Metric:** reachability and data survival of the course deployment
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
-- **Measurement:** **TST-033** — `PUBLIC_URL=https://… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
+- **Measurement:** **TST-033** — `PUBLIC_URL=https://… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
-- **Delivery:** **deferred 2026-12-10** — the user declined to provision a paid Hetzner instance this sprint. TST-033 exists and its guards are written; phases 1–2 await a deployed URL. Not delivered, not silently dropped (RVW-054).
-- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — to be written with TASK-010) | implements TASK-010 | supersedes (—) | superseded_by (—)
+- **Delivery:** **scheduled for sprint 5** — the user chose the deploy over the home instance on 2026-12-10. TST-033 phases 1–2 run against the real URL; if the cost Gate is refused a second time, DEC-009 says to retire this requirement rather than defer it again.
+- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — written; phases 1–2 run this sprint) | implements TASK-010 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope.
 
 ## Traceability Matrix
@@ -187,9 +192,9 @@ review trigger) or retire REQ-103 honestly.
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
-| REQ-101 | deployment-limits | 2 | TST-020 (c1 only) | c2 **no verifier — deferred** (TASK-010 → sprint 5) |
+| REQ-101 | deployment-limits | 2 | TST-020 (c1); c2 = the deploy | TASK-010 (sprint 5) |
 | REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool, deferred to 18:00) |
-| REQ-103 | public-instance | 4 | TST-033 (written, **not run**) | **deferred** with TASK-010 → sprint 5 |
+| REQ-103 | public-instance | 4 | TST-033 (written; phases 1–2 run this sprint) | TASK-010 (sprint 5) |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1, to be written) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage
@@ -199,17 +204,16 @@ Run for sprint 4 (Full mode; the Lightweight skips of sprints 2–3 are supersed
 | Dimension | Covered by | Gap / action |
 |---|---|---|
 | Performance | REQ-101 c1 (RSS ≤ 512 MB, asserted) | no latency target — accepted: one user, LAN |
-| Reliability | — | **REQ-103 deferred**, REQ-006 c1–c3 unverified (TASK-004, pool) |
+| Reliability | **REQ-103** (reachable, survives redeploy — this sprint) | REQ-006 c1–c3 still unverified (TASK-004, pool) |
 | Security | accepted risk, recorded in sprint-2 design § Security Notes: no auth, public demo holds sample data only | not an NFR because the card scopes it out |
 | Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 true on disk; TST-034 asserts it (fixed in RVW-055) |
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |
 | Accessibility | REQ-002 c4 (target size), WCAG 3.1.2 (`lang` on foreign text, sprint 2) | no keyboard/screen-reader audit — accepted for scope |
 | Compatibility | REQ-101 (ARM64 course / x86_64 home), REQ-002 (360×640, 768×1024, 1280×800) | iOS WebKit untested (Chromium only) |
-| Deployment & operations | REQ-003 c4–c5 | **REQ-101 c2 and REQ-103 are both deferred** — they share the postponed deploy |
+| Deployment & operations | REQ-003 c4–c5, **REQ-101 c2, REQ-103** | both are verified this sprint by TASK-010, or retired per DEC-009 |
 
-**Two gaps this matrix surfaces, both untested:** availability of the home box (REQ-006 c2) and
-reachability of the public URL (REQ-103). Both are stated and neither has a verifier yet — that is the
-honest state, recorded rather than waived.
+**Two gaps remain, and only one is a gap:** REQ-103 has a **written verifier awaiting the deploy** (TST-033);
+REQ-006 has **none** (0/3, DEC-010 accepts it for this sprint).
 
 ## Retired Requirements
 

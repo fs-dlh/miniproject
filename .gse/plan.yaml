@@ -1,58 +1,87 @@
-# The living sprint plan — single source of truth for planning state (PLN-004).
 id: PLN-004
 sprint: 5
 mode: full
 status: active
-goal: >
-  Put the app online. Provision the host, run the first ARM64 deploy, and execute TST-033's two phases against
-  the real URL — the only way REQ-103 and REQ-101 criterion 2 stop being deferred.
+goal: 'Put the app online. Provision the host, run the first ARM64 deploy, and execute
+  TST-033''s two phases against the real URL — the only way REQ-103 and REQ-101 criterion
+  2 stop being deferred.
 
+  '
 tasks:
-  - id: TASK-010
-    order: 1
-    title: "First deploy on the course server (ARM64) + run TST-033 phases 1–2"
-    complexity: 2
-    branch: "gse/sprint-05/chore/first-deploy"
-    note: "Artefact half already delivered in sprint 4 (TST-033 + DEC-008). This sprint runs it."
-
+- id: TASK-010
+  order: 1
+  title: First deploy on the course server (ARM64) + run TST-033 phases 1–2
+  complexity: 2
+  branch: gse/sprint-05/chore/first-deploy
+  note: Artefact half already delivered in sprint 4 (TST-033 + DEC-008). This sprint
+    runs it.
 budget:
   total: 3
   consumed: 0
   remaining: 3
-
 workflow:
-  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
+  expected:
+  - collect
+  - assess
+  - plan
+  - reqs
+  - design
+  - preview
+  - tests
+  - produce
+  - review
+  - deliver
   completed:
-    - activity: plan
-      completed_at: "2026-12-10T18:05:00Z"
-      notes: "Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points. TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05 adopted."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+  - activity: reqs
+    completed_at: '2026-12-10T18:25:00Z'
+    notes: 9 REQs approved. REQ-101 c2 and REQ-103 flipped from deferred to scheduled
+      for this sprint; REQ-006 accepted unverified by DEC-010; REQ-102 duplicate Changed
+      removed and criterion 1 restated to the manifest/definition contract.
+  - activity: plan
+    completed_at: '2026-12-10T18:05:00Z'
+    notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
+      TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
+      adopted.'
+  active: design
+  pending:
+  - preview
+  - tests
+  - produce
+  - review
+  - deliver
   skipped:
-    - activity: collect
-      reason: "PLAN invoked directly. /gse:health ran minutes earlier (8 dimensions, traceability 6.0) and the alignment report from sprint 4 was displayed — recorded as a substitute, not a silent skip."
-    - activity: assess
-      reason: "Same session: sprint 4's alignment.md carried the gap analysis; the one open gap (REQ-006 0/3, REQ-103 deferred) is the sprint's subject."
-
+  - activity: collect
+    reason: PLAN invoked directly. /gse:health ran minutes earlier (8 dimensions,
+      traceability 6.0) and the alignment report from sprint 4 was displayed — recorded
+      as a substitute, not a silent skip.
+  - activity: assess
+    reason: 'Same session: sprint 4''s alignment.md carried the gap analysis; the
+      one open gap (REQ-006 0/3, REQ-103 deferred) is the sprint''s subject.'
 coherence:
-  last_evaluated: "2026-12-10T18:05:00Z"
+  last_evaluated: '2026-12-10T18:05:00Z'
   scope_changes:
-    - timestamp: "2026-12-10T18:05:00Z"
-      trigger: plan
-      description: "Carryover TASK-010 included (was deferred from sprint 4); TASK-001, TASK-008, TASK-009 archived as closed-as-moot"
-      budget_impact: "+2 pts"
+  - timestamp: '2026-12-10T18:05:00Z'
+    trigger: plan
+    description: Carryover TASK-010 included (was deferred from sprint 4); TASK-001,
+      TASK-008, TASK-009 archived as closed-as-moot
+    budget_impact: +2 pts
   alerts:
-    - type: velocity_risk
-      raised_at: "2026-12-10T18:05:00Z"
-      note: "Sprint 4 delivered 1 of 3 points. This sprint is 2 of 3 — deliberately below the ceiling, because a first deploy is an unknown, not an estimate."
-
+  - type: velocity_risk
+    raised_at: '2026-12-10T18:05:00Z'
+    note: Sprint 4 delivered 1 of 3 points. This sprint is 2 of 3 — deliberately below
+      the ceiling, because a first deploy is an unknown, not an estimate.
 risks:
-  - description: "The deploy needs a Hetzner account, an API token and a paid instance; nothing is provisioned until the cost Gate in /gse:deploy."
-    mitigation: "The Gate is explicit and refusable. If it is refused, DEC-009 says the honest alternative is to retire REQ-103, not to defer it a third time."
-  - description: "The first ARM64 build may fail on the server even though the x86_64 build passes."
-    mitigation: "The Dockerfile is architecture-agnostic and every dependency is pure Python or has an aarch64 wheel (REQ-101 c3). A failure is the observation REQ-101 c2 has been waiting for."
-  - description: "The public demo is writable; TST-033 writes and deletes a real row."
-    mitigation: "The script proves ownership before deleting and refuses non-global hosts; a failed run cleans up its own marker."
-
-created: "2026-12-10T18:05:00Z"
-updated: "2026-12-10T18:05:00Z"
+- description: The deploy needs a Hetzner account, an API token and a paid instance;
+    nothing is provisioned until the cost Gate in /gse:deploy.
+  mitigation: The Gate is explicit and refusable. If it is refused, DEC-009 says the
+    honest alternative is to retire REQ-103, not to defer it a third time.
+- description: The first ARM64 build may fail on the server even though the x86_64
+    build passes.
+  mitigation: The Dockerfile is architecture-agnostic and every dependency is pure
+    Python or has an aarch64 wheel (REQ-101 c3). A failure is the observation REQ-101
+    c2 has been waiting for.
+- description: The public demo is writable; TST-033 writes and deletes a real row.
+  mitigation: The script proves ownership before deleting and refuses non-global hosts;
+    a failed run cleans up its own marker.
+created: '2026-12-10T18:05:00Z'
+updated: '2026-12-10T18:05:00Z'

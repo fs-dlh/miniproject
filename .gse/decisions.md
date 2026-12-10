@@ -295,3 +295,32 @@ Consequences:
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+---
+
+## DEC-010 — Accept REQ-006 unverified for sprint 5
+
+- **Sprint:** 5
+- **Type:** methodology-deviation
+- **Tier:** Gate (filed Inform-tier by the agent; the user's choice of the deploy over the home instance was explicit on 2026-12-10)
+- **Date:** 2026-12-10
+- **Activity:** /gse:reqs
+- **Branch:** gse/sprint-05/integration
+- **Decision:** Sprint 5 runs with **REQ-006 at 0 of 3 criteria verified and no verifier scheduled**. The 18:00 deferral for the home install lapsed without the install happening.
+- **Context:** the user chose the deploy over the home instance when sprint 5's scope was set (2 points of a 3-point budget). REQ-006 is `Must` and is the card's purpose; it has never been exercised. DELIVER's REQ→TST gate would otherwise pass it mechanically only if a TST id existed, and none does.
+- **Options considered:** (a) accept the gap with this DEC; (b) promote TASK-004 into sprint 5 (4 points against a 3-point budget); (c) lower REQ-006's priority so the gate stops asking.
+- **Chosen:** (a).
+- **Excluded alternative:** **c (lower the priority)** — excluded: the requirement's value has not changed, only its schedule, and lowering a `Must` to silence a gate is the failure mode DEC-006 itself was raised against. **b (over budget)** — excluded: two first-attempts on unfamiliar machines in one sprint is how a deploy half-works.
+- **Rationale:** an accepted, dated gap is recoverable; a downgraded priority is not — the next reader would conclude the product's purpose is optional.
+- **Consequence horizon:**
+  - **Now:** sprint 5's DELIVER must name REQ-006 as unverified. The release notes carry it.
+  - **3 months:** if TASK-004 has not entered a sprint, the home instance has never run — the project would have a deployed demo and no product.
+  - **1 year:** REQ-006 becomes the benchmark of whether this methodology produced a working thing or only a working process.
+- **Reversibility:** Low cost — install it and the gap closes.
+- **Review trigger:** sprint 6 planning. If TASK-004 is not selected there, REQ-006 should be either scheduled with a date or retired with a DEC, not deferred a third time.
+- **Traces:**
+  - derives_from: [AUD-002, PLN-004]
+  - impacts: [REQ-006, TASK-004]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user (scope choice) — recorded by the agent

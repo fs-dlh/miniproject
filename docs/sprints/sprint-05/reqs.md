@@ -123,8 +123,7 @@ a sprint.
 - **Actor:** the cook at home
 - **Capability:** open one URL from a phone or tablet on the home network and read her own recipes
 - **Rationale:** the card's whole purpose; today the app has only ever run on the course server or a laptop
-- **Delivery:** **0 of 3 criteria verified** — the verifier arrives with TASK-004 (pool). No test exercises a native install.
-- **Delivery:** **no verifier scheduled in sprint 5** — the 18:00 deferral lapsed without the install happening; TASK-004 stays in the pool. **DEC-010** accepts the gap for this sprint. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006]`.
+- **Delivery:** **0 of 3 criteria verified, no verifier scheduled** — TASK-004 stays in the pool. The reason is the budget, not a missed deadline: TASK-010 takes 2 of 3 points and TASK-004 would take it to 4. **DEC-010** accepts the gap for this sprint. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006]`.
 - **Scope note:** this is the **product**. Docker is not part of it: the home instance is `uv sync` + uvicorn on the old x86_64 machine, and the container exists only for the course deployment and for testing the deployment mechanics.
 - **Acceptance Criteria:**
   1. Given the old 1 GB Linux machine with the app installed natively (`uv sync` + one uvicorn worker, no Docker), when a phone on the same LAN opens the URL, then it answers 200 and lists the recipes.
@@ -143,7 +142,8 @@ a sprint.
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
 - **Target:**
-  1. RSS ≤ 512 MB while serving, asserted in the container check.
+  1. RSS ≤ 512 MB while serving, asserted by the container check (`TST-020`, TCP-008). The deploy records a
+     corroborating **startup** sample — one `VmRSS` read after the seed, not a measurement under load (RVW-082).
   2. **Two independent clauses, both required (RVW-076):**
      - **c2a — course instance:** the course container is **built on the ARM64 course server** (no cross-build, no multi-arch manifest) and runs there. Observed by the deployment itself: the build happens on that host and the container reports its architecture.
      - **c2b — home product:** runs **natively on x86_64** Linux with no Docker; the container is a course/test vehicle, never a runtime dependency of the delivered app. This is `REQ-006` criterion 1 and is **not verified** (0/3, accepted by DEC-010).
@@ -175,20 +175,20 @@ a sprint.
 - **Feature:** public-instance
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** —
+- **Changed:** sprint 5 — verified 2026-12-10 by TCP-012
 - **Type:** non-functional
 - **Category:** reliability / deployability
 - **Metric:** reachability and data survival of the course deployment
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
 - **Measurement:** **TST-033** — `PUBLIC_URL=https://… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
-- **Delivery:** **scheduled for sprint 5** — the user chose the deploy over the home instance on 2026-12-10. TST-033 phases 1–2 run against the real URL; if the cost Gate is refused a second time, DEC-009 says to retire this requirement rather than defer it again.
-- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — written; phases 1–2 run this sprint) | implements TASK-010 | supersedes (—) | superseded_by (—)
+- **Delivery:** **verified 2026-12-10 (TCP-012)** — phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T145205` → `…T145259`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
+- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — TCP-012) | implements TASK-010 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope.
 
 ## Traceability Matrix
 
-| REQ | Feature | Since | Tests | Sprint-2 work |
+| REQ | Feature | Since | Tests | Latest work — evidence |
 |---|---|---|---|---|
 | REQ-001 | recipe-crud | 1 | TST-001…006 | — |
 | REQ-002 | find-and-read | 1 | TST-007…010, TST-023, TST-024, TST-028…030 | TASK-007 ✅ (TCP-005) |
@@ -196,9 +196,9 @@ a sprint.
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-012) |
-| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool, deferred to 18:00) |
-| REQ-103 | public-instance | 4 | TST-033 (written; phases 1–2 run this sprint) | TASK-010 (sprint 5) |
-| REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1, to be written) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
+| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; DEC-010 accepts the gap) |
+| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-012) | TASK-010 ✅ (TCP-012) |
+| REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1 ✅, TCP-010) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage
 
@@ -207,7 +207,7 @@ Run for sprint 4 (Full mode; the Lightweight skips of sprints 2–3 are supersed
 | Dimension | Covered by | Gap / action |
 |---|---|---|
 | Performance | REQ-101 c1 (RSS ≤ 512 MB, asserted) | no latency target — accepted: one user, LAN |
-| Reliability | **REQ-103** (reachable, survives redeploy — this sprint) | REQ-006 c1–c3 still unverified (TASK-004, pool) |
+| Reliability | **REQ-103** ✅ (reachable, survives redeploy — TCP-012) | REQ-006 c1–c3 still unverified (TASK-004, pool) |
 | Security | accepted risk, recorded in sprint-2 design § Security Notes: no auth, public demo holds sample data only | not an NFR because the card scopes it out |
 | Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 true on disk; TST-034 asserts it (fixed in RVW-055) |
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |

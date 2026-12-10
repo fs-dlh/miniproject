@@ -29,7 +29,7 @@ NAME = re.compile(r"`([a-z0-9_]+)")
 # Every field DES-009 requires a live record to carry (RVW-074/075).
 REQUIRED = (
     "url", "phase1_at", "phase2_at", "deploy_before", "deploy_after",
-    "container_before", "container_after", "image_before", "image_after",
+    "container_name_before", "container_name_after", "image_before", "image_after",
     "marker_id", "marker", "phase1_status", "phase2_status", "seed",
 )
 
@@ -101,7 +101,7 @@ def problems(text: str, name: str = "record") -> list[str]:
             f"{name}: ordering violated — phase1 {phase1.isoformat()} / deploy "
             f"{started.isoformat()}→{ended.isoformat()} / phase2 {phase2.isoformat()}"
         )
-    if fields["container_before"] == fields["container_after"]:
+    if fields["container_name_before"] == fields["container_name_after"]:
         found.append(f"{name}: same container before and after — that is a restart, not a redeploy")
     if fields["image_before"] == fields["image_after"]:
         found.append(f"{name}: same image manifest — no rebuild was observed")

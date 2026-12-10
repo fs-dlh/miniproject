@@ -34,11 +34,11 @@ A deploy is evidenced by one block in the sprint's TCP, with these fields:
 | `url` | the origin actually probed — not the intended one |
 | `phase1_at` | wall-clock of the `add` run, **emitted by the script** (`PHASE_AT=`), never typed by the operator |
 | `phase2_at` | wall-clock of the `verify` run, same source |
-| `deploy_before` | the deployment that created `container_before`: its uuid and its **start/finish** timestamps |
+| `deploy_before` | the deployment that created `container_name_before`: its uuid and its **start/finish** timestamps |
 | `deploy_after` | the deployment that replaced it: uuid and start/finish timestamps |
-| `image_before` | image id or digest of the running container **before** the redeploy |
+| `image_before` | image manifest of the running container **before** the redeploy |
 | `image_after` | image id or digest **after** — must differ, or no redeploy happened |
-| `container_before` / `container_after` | container ids; the second is a new container, not a restart |
+| `container_name_before` / `container_name_after` | Coolify's generated **names**, not docker ids (the API exposes none); a different name proves a new container object was created — not that the old one stopped serving |
 | `redeploy_at` | ISO timestamp of the redeploy, between phase 1 and phase 2 |
 | `marker_id`, `marker` | the exact row created in phase 1 and looked for in phase 2 |
 | `phase1_status`, `phase2_status` | `add` / `verify` exit codes |
@@ -62,7 +62,7 @@ data survived a redeploy. It is evidence that data survived *nothing*. A record 
 satisfy the ordering invariant is likewise **rejected rather than downgraded** — and since RVW-075 that is
 enforced by **TST-038** (`tests/test_deploy_record.py`), not by prose.
 
-**Why container ids as well as image ids.** A restart keeps the container's writable layer; only a new container
+**Why a container change as well as an image change.** A restart keeps the container's writable layer; only a new container
 tests the mount. Sprint 3's negative control proved this: with no volume, a `docker restart` still kept the data.
 Without container ids, "redeploy" could silently mean "restart", which is the failure the check exists to rule out.
 
@@ -130,7 +130,8 @@ The first deploy exposed two gaps that the design of DES-009 did not cover, beca
 
 The probe is part of the contract, not a convenience: without it, REQ-101 criterion 2 ("builds on the ARM64
 server") has no observation on the host that serves, and criterion 1's figure is x86_64's. Both facts now appear
-in every deployment log — `GSE-ARCH aarch64 Linux`, `VmRSS 53376 kB`.
+in every deployment log **from the one that first ran the probe onward** — `GSE-ARCH aarch64 Linux`, `VmRSS 53376 kB`.
+The deploy that created the app predates it (RVW-079).
 
 **Scope limit, stated because it is easy to overclaim:** this makes *one* redeploy pair attributable (TCP-011).
 It does not evidence survival across a recreation of the storage, and the settings live in Coolify with nothing

@@ -127,6 +127,25 @@ feature needs JSON (e.g. a phone app), the route is a five-line addition then.
 - **Status:** accepted
 - **Decided by:** user
 
+
+### DEC-004 — Amendment (2026-12-10, RVW-092)
+
+DEC-004's consequence statement says "seeding home never happens implicitly, because the seed is a manual
+command, not a startup hook". Since DEC-012 the course deployment runs `python -m seed` as a post-deployment
+step, so the statement no longer describes the system — only the app. Scope split, recorded explicitly:
+
+- **The course deployment MAY seed as a deployment step.** It is idempotent (`seed.py` inserts only when the
+  table has no rows) and it is what makes the public instance non-empty.
+- **The home instance never seeds implicitly.** No startup hook, no deploy step; `DATA_DIR` is unset there, so
+  `seed.py` still refuses without `--yes`.
+
+One consequence is accepted rather than silent: because the guard is "the table is empty", a user who deletes
+**every** recipe from the public box gets the demo back on the next deploy. That is acceptable for a sample-only
+instance and is pinned by the 0-of-3 test added with this amendment; for a real collection it would be wrong,
+which is why the home instance never seeds.
+
+Traces: RVW-092, DEC-012, TST-035.
+
 ---
 
 ## DEC-005 — Three machines, three architectures, one codebase
@@ -303,11 +322,11 @@ Consequences:
 
 - **Sprint:** 5
 - **Type:** methodology-deviation
-- **Tier:** Gate (filed Inform-tier by the agent; the user's choice of the deploy over the home instance was explicit on 2026-12-10)
+- **Tier:** Gate — the scope choice was the user's (deploy over the home instance, 2026-12-10); the 0/3 acceptance is the agent's record of its consequence
 - **Date:** 2026-12-10
 - **Activity:** /gse:reqs
 - **Branch:** gse/sprint-05/integration
-- **Decision:** Sprint 5 runs with **REQ-006 at 0 of 3 criteria verified and no verifier scheduled**. The 18:00 deferral for the home install lapsed without the install happening.
+- **Decision:** Sprint 5 runs with **REQ-006 at 0 of 3 criteria verified and no verifier scheduled**. The sprint scope was the deploy (2 of 3 points); adding TASK-004 would have made it 4 of 3.
 - **Context:** the user chose the deploy over the home instance when sprint 5's scope was set (2 points of a 3-point budget). REQ-006 is `Must` and is the card's purpose; it has never been exercised. DELIVER's REQ→TST gate would otherwise pass it mechanically only if a TST id existed, and none does.
 - **Options considered:** (a) accept the gap with this DEC; (b) promote TASK-004 into sprint 5 (4 points against a 3-point budget); (c) lower REQ-006's priority so the gate stops asking.
 - **Chosen:** (a).
@@ -361,7 +380,7 @@ Consequences:
 
 - **Sprint:** 5
 - **Type:** infrastructure
-- **Tier:** Gate — **applied before the Gate was shown**, on the ground that the alternative was to report REQ-103 as failed and stop. Disclosed here for acceptance or rollback.
+- **Type:** process-deviation · **Tier:** Gate — **executed before consent**: the agent applied it and disclosed it after, on the ground that the alternative was to report REQ-103 as failed and stop. Recorded as a deviation, not as a decision the user made (RVW-096).
 - **Date:** 2026-12-10
 - **Activity:** /gse:produce (TASK-010)
 - **Branch:** gse/sprint-05/chore/first-deploy
@@ -377,6 +396,7 @@ Consequences:
   - **1 year:** the deployment configuration lives only in Coolify (recorded in TCP-011). If the app is recreated, two API calls must be repeated — and nothing in the repo enforces them.
 - **Reversibility:** Low — delete the storage record and clear the command; the app is unaffected.
 - **Review trigger:** the first redeploy that comes back with `Seeded 3 demo recipes` again — that would mean the volume did not survive, and the record in TCP-011 is then wrong.
+- **Expiry (RVW-095):** everything this decision produced — the volume, the seed step, and the REQ-103 verification that rests on them — is tied to the course instance and the course-scoped token. At course end (`--training-reap` deletes learner apps) the requirement is **unverified**, not satisfied; it must be re-verified elsewhere or retired.
 - **Traces:**
   - derives_from: [REQ-103, REQ-101, TASK-010]
   - impacts: [TCP-011, DES-009]

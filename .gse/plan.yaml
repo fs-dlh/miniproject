@@ -106,10 +106,13 @@ coherence:
 risks:
 - description: The deploy targets a SHARED course Coolify instance with a token that
     grants full access to it; the app becomes publicly reachable at {project-name}-{DEPLOY_USER}.gse.streamtex.org.
-  mitigation: No purchase is needed — this corrects the sprint-4 assumption (DEC-009
+  mitigation: 'No purchase is needed — this corrects the sprint-4 assumption (DEC-009
     correction). The credential stays in the local dotenv file (gitignored, never
-    echoed); the deployment is name-scoped so it cannot touch another learner's app;
-    the public demo holds sample data only, by design.
+    echoed). Name-scoping is a convention, not a control (RVW-089): the token reaches
+    every app and every write addresses /applications/{uuid} with the uuid as input,
+    so one wrong uuid patches, redeploys or destroys a peer''s app. Before any write,
+    GET /applications/{uuid} and abort unless its fqdn and deploy_user match. The
+    public demo holds sample data only, by design.'
 - description: The first ARM64 build may fail on the server even though the x86_64
     build passes.
   mitigation: The Dockerfile is architecture-agnostic and every dependency is pure

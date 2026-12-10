@@ -78,9 +78,6 @@ activity_history:
   sprint: 5
   notes: 'Sprint 5 opened (PLN-004): TASK-010 deploy, 2/3. Three closed-as-moot tasks
     archived; seeded sprint-05 folder adopted.'
-counters:
-  fix_attempts_on_current_symptom: 0
-  consecutive_acceptances: 0
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-004: open
@@ -106,3 +103,7 @@ health:
 activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
 review_findings_open: 18
 updated: '2026-12-10T15:03:05Z'
+consecutive_acceptances: 1
+pushback_dismissed: 0
+fix_attempts_on_current_symptom: 0
+counters_last_write: "2026-12-10T15:15:37.864253Z"          # ISO 8601 — last integrity-counter write by counters.py

@@ -72,6 +72,23 @@ def test_TST_035_a_half_emptied_demo_is_not_restored(tmp_path):
     assert survivor["title"] not in [r["title"] for r in db.list_recipes(path)]
 
 
+def test_TST_035_a_fully_emptied_box_is_reseeded(tmp_path):
+    """TST-035 — DEC-004 amendment (RVW-092): the guard is *table empty*, so 0 of 3 re-seeds.
+
+    This is the case the deployment now relies on and the one a home user would find wrong — which is
+    why the home instance never seeds implicitly and the course instance may.
+    """
+    path = tmp_path / "empty.db"
+    db.init(path)
+    seed(path)
+    for recipe in db.list_recipes(path):
+        db.delete_recipe(path, recipe["id"])
+    assert db.count_recipes(path) == 0
+
+    assert seed(path) == 3
+    assert db.count_recipes(path) == 3
+
+
 def test_TST_036_an_invalid_demo_fixture_fails_loudly(monkeypatch, tmp_path):
     """TST-036 — RVW-017: the seed validates its fixtures, so a bad one cannot enter the table."""
     import seed as seed_module

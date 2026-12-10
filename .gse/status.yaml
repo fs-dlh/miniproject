@@ -4,8 +4,8 @@ gse:
 project: RecipeBox
 current_sprint: 5
 current_phase: LC01
-last_activity: review
-last_activity_timestamp: '2026-12-10T14:37:49Z'
+last_activity: fix
+last_activity_timestamp: '2026-12-10T15:03:05Z'
 sprints:
   '1':
     kind: adopted-baseline
@@ -16,44 +16,65 @@ sprints:
       tests green, 12 files uncommitted at adoption time.
     activity_history:
     - activity: collect
-      completed_at: '2026-12-10T09:20:00Z'
+      completed_at: '2026-12-10T09:56:15Z'
       notes: 'Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted,
-        one merged branch.'
+        one merged branch. [time = the adoption commit 4bc00c7 that first recorded
+        this entry; no per-activity commit exists]'
+      estimated: true
     - activity: assess
-      completed_at: '2026-12-10T09:45:24Z'
+      completed_at: '2026-12-10T09:56:15Z'
       notes: 'Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered
-        (GAP-01..06); 5 pool tasks created.'
+        (GAP-01..06); 5 pool tasks created. [time = the adoption commit 4bc00c7 that
+        first recorded this entry; no per-activity commit exists]'
+      estimated: true
     - activity: hug
-      completed_at: '2026-12-10T10:05:00Z'
+      completed_at: '2026-12-10T09:56:15Z'
       notes: Profile rewritten in the canonical schema; all 13 dimensions resolved
-        (4 confirmed inferences, 9 answered).
+        (4 confirmed inferences, 9 answered). [time = the adoption commit 4bc00c7
+        that first recorded this entry; no per-activity commit exists]
+      estimated: true
 activity_history:
+- activity: fix
+  completed_at: '2026-12-10T15:03:05Z'
+  sprint: 5
+  notes: 'RVW-073: every state timestamp rebuilt from git and the write clock; estimates
+    labelled.'
+- activity: fix
+  completed_at: '2026-12-10T15:00:27Z'
+  sprint: 5
+  notes: 'RVW-078: test evidence now records collected/selected/deselected and the
+    run clock.'
+- activity: fix
+  completed_at: '2026-12-10T14:58:13Z'
+  sprint: 5
+  notes: 'RVW-074: evidence contract now requires phase1_at/phase2_at and the ordering
+    invariant.'
 - activity: review
-  completed_at: '2026-12-10T14:37:49Z'
+  completed_at: '2026-12-10T14:38:30Z'
   sprint: 5
   notes: 28 findings, 24 blocking; TASK-010 -> fixing; fix inserted before deliver.
 - activity: produce
-  completed_at: '2026-12-10T14:25:00Z'
+  completed_at: '2026-12-10T14:22:57Z'
   sprint: 5
   notes: TASK-010 deployed; TST-033 PASS both phases with a container swap; REQ-101
     c1/c2 observed on aarch64. DEC-012.
 - activity: preview
-  completed_at: '2026-12-10T18:45:00Z'
+  completed_at: '2026-12-10T14:08:23Z'
   sprint: 5
   notes: 'Skipped (standard): empty diff under app/ — TASK-010 deploys the existing
     build. UX heuristic pass skipped with it.'
 - activity: design
-  completed_at: '2026-12-10T18:40:00Z'
+  completed_at: '2026-12-10T14:00:51Z'
   sprint: 5
   notes: 'design.md + DES-009/DES-010 + DEC-011: deploy evidence requires before/after
     image and container ids.'
 - activity: reqs
-  completed_at: '2026-12-10T18:25:00Z'
+  completed_at: '2026-12-10T13:58:39Z'
   sprint: 5
   notes: Two REQs re-scheduled; DEC-010 accepts REQ-006 unverified; quality pass found
     1 HIGH (prose contradicted fields) + 4 MEDIUM, all fixed.
 - activity: plan
-  completed_at: '2026-12-10T18:05:00Z'
+  completed_at: '2026-12-10T13:54:14Z'
   sprint: 5
   notes: 'Sprint 5 opened (PLN-004): TASK-010 deploy, 2/3. Three closed-as-moot tasks
     archived; seeded sprint-05 folder adopted.'
@@ -84,3 +105,4 @@ health:
     *selected* at 4ad6abf; 68 visual deselected by design (DEC-008).'
 activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
 review_findings_open: 22
+updated: '2026-12-10T15:03:05Z'

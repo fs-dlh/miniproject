@@ -32,28 +32,28 @@ workflow:
   - review
   - deliver
   completed:
-  - activity: review
-    completed_at: '2026-12-10T14:37:49Z'
-    notes: 28 findings (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW); 5 AI-INTEGRITY. The
-      deploy works; the record of it does not. TASK-010 -> fixing.
-  - activity: produce
-    completed_at: '2026-12-10T14:25:00Z'
-    notes: 'TASK-010: deploy + TST-033 phases 1-2 PASS; REQ-103 verified, REQ-101
-      c1/c2 observed; DEC-012 fixes two deployment-layer defects. Evidence TCP-011.'
-  - activity: design
-    completed_at: '2026-12-10T18:40:00Z'
-    notes: 'DES-009/DES-010 + DEC-011: a deploy is evidenced by before/after image
-      and container ids in the TCP; a PASS alone is not evidence. Security pass inline.'
-  - activity: reqs
-    completed_at: '2026-12-10T18:25:00Z'
-    notes: 9 REQs approved. REQ-101 c2 and REQ-103 flipped from deferred to scheduled
-      for this sprint; REQ-006 accepted unverified by DEC-010; REQ-102 duplicate Changed
-      removed and criterion 1 restated to the manifest/definition contract.
   - activity: plan
-    completed_at: '2026-12-10T18:05:00Z'
+    completed_at: '2026-12-10T13:54:14Z'
     notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
       TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
       adopted.'
+  - activity: reqs
+    completed_at: '2026-12-10T13:58:39Z'
+    notes: 9 REQs approved. REQ-101 c2 and REQ-103 flipped from deferred to scheduled
+      for this sprint; REQ-006 accepted unverified by DEC-010; REQ-102 duplicate Changed
+      removed and criterion 1 restated to the manifest/definition contract.
+  - activity: design
+    completed_at: '2026-12-10T14:00:51Z'
+    notes: 'DES-009/DES-010 + DEC-011: a deploy is evidenced by before/after image
+      and container ids in the TCP; a PASS alone is not evidence. Security pass inline.'
+  - activity: produce
+    completed_at: '2026-12-10T14:22:57Z'
+    notes: 'TASK-010: deploy + TST-033 phases 1-2 PASS; REQ-103 verified, REQ-101
+      c1/c2 observed; DEC-012 fixes two deployment-layer defects. Evidence TCP-011.'
+  - activity: review
+    completed_at: '2026-12-10T14:38:30Z'
+    notes: 28 findings (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW); 5 AI-INTEGRITY. The
+      deploy works; the record of it does not. TASK-010 -> fixing.
   active: fix
   pending:
   - deliver
@@ -77,19 +77,19 @@ workflow:
       ''tests'' first would have restated the file. Inform-tier: the planned order
       was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
 coherence:
-  last_evaluated: '2026-12-10T14:56:14Z'
+  last_evaluated: '2026-12-10T15:03:05Z'
   scope_changes:
-  - timestamp: '2026-12-10T18:05:00Z'
+  - timestamp: '2026-12-10T13:54:14Z'
     trigger: plan
     description: Carryover TASK-010 included (was deferred from sprint 4); TASK-001,
       TASK-008, TASK-009 archived as closed-as-moot
     budget_impact: +2 pts
-  - timestamp: '2026-12-10T14:25:00Z'
+  - timestamp: '2026-12-10T14:22:57Z'
     trigger: produce
     description: TASK-010 delivered; two deployment-layer settings added under DEC-012
       (persistent /data, post-deploy seed+probe). No app, REQ, DES or TST changed.
     budget_impact: +0 pts (same task)
-  - timestamp: '2026-12-10T14:37:49Z'
+  - timestamp: '2026-12-10T14:38:30Z'
     trigger: review
     description: 24 HIGH+CRITICAL+MEDIUM findings -> fix inserted before deliver
     budget_impact: +0 pts (repair of TASK-010)
@@ -100,7 +100,7 @@ coherence:
     budget_impact: +0 pts
   alerts:
   - type: velocity_risk
-    raised_at: '2026-12-10T18:05:00Z'
+    raised_at: '2026-12-10T13:54:14Z'
     note: Sprint 4 delivered 1 of 3 points. This sprint is 2 of 3 — deliberately below
       the ceiling, because a first deploy is an unknown, not an estimate.
 risks:
@@ -118,5 +118,5 @@ risks:
 - description: The public demo is writable; TST-033 writes and deletes a real row.
   mitigation: The script proves ownership before deleting and refuses non-global hosts;
     a failed run cleans up its own marker.
-created: '2026-12-10T18:05:00Z'
-updated: '2026-12-10T18:05:00Z'
+created: '2026-12-10T13:54:14Z'
+updated: '2026-12-10T15:03:05Z'

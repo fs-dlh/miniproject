@@ -6,7 +6,7 @@ gse:
   status: approved
   carried_from: 4
   created: "2026-12-10"
-  updated: "2026-12-10T18:40:00Z"
+  updated: "2026-12-10T14:58:13Z"
   traces:
     derives_from: [PLN-004, TASK-010]
     implements: [REQ-101, REQ-103]

@@ -6,7 +6,7 @@ gse:
   status: approved
   carried_from: 4
   created: "2026-12-10"
-  updated: "2026-12-10T18:15:00Z"
+  updated: "2026-12-10T13:58:39Z"
   elicitation_summary: "No new feature. Sprint 5's requirement work is a state change on two deferred items: REQ-103 and REQ-101 criterion 2 become 'verified this sprint' or, if the deploy is refused again, retired (DEC-009). The user chose the deploy over the home instance on 2026-12-10."
   traces:
     derives_from: [PLN-004]

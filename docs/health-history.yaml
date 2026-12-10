@@ -8,6 +8,19 @@ sprints:
     computed: false
     note: "The state did not exist during sprint 1; no health was ever computed for it."
   - sprint: 3
+    phase: post-compound (mode changed to full)
+    mode: full
+    score: 9.2
+    dimensions_computed: 7
+    requirements_coverage: 10.0
+    test_pass_rate: 10.0
+    design_debt: 10.0
+    review_findings: 9.4
+    traceability: 5.8
+    git_hygiene: 10.0
+    ai_integrity: 9.4
+    note: "First 8-dimension measurement. NOT comparable with the sprint-2 and sprint-3 rows: those computed 3 dimensions on a different denominator, so the trend line is discontinuous by construction."
+  - sprint: 3
     mode: lightweight
     score: 9.8
     test_pass_rate: 10.0

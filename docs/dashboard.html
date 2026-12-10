@@ -57,7 +57,7 @@
     <span class="muted">GSE-One Dashboard &mdash; web &mdash; full mode</span>
   </div>
   <div class="header-right">
-    <div>Updated: 2026-12-10 13:42:42</div>
+    <div>Updated: 2026-12-10 13:45:48</div>
     <button class="refresh-btn" onclick="location.reload()">Refresh</button>
     <div class="muted" style="margin-top:4px">Auto-refresh every 30s</div>
   </div>
@@ -70,7 +70,7 @@
     <div class="card-title">Project State</div>
     <div class="metric"><span class="metric-label">Sprint</span><span class="metric-value">3</span></div>
     <div class="metric"><span class="metric-label">Phase</span><span class="metric-value">LC03</span></div>
-    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">reqs</span></div>
+    <div class="metric"><span class="metric-label">Last Activity</span><span class="metric-value">compound</span></div>
     <div class="metric"><span class="metric-label">User</span><span class="metric-value">Faruk (intermediate)</span></div>
     <div class="metric"><span class="metric-label">Decisions</span><span class="metric-value">collaborative</span></div>
   </div>
@@ -148,7 +148,7 @@
   <div class="card">
     <div class="card-title">Version Control</div>
     <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">1</span></div>
-    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">7f8447b gse(integrate): submit the three methodolo</span></div>
+    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">7dd044d gse(mode): switch lifecycle to full, workt</span></div>
     <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">v0.1.1, gse-backup/sprint-03-integration-deleted, gse-backup/sprint-03-test-visual-automation-deleted</span></div>
     <div class="metric"><span class="metric-label">Sprint History</span><span class="metric-value">3 active, 0 archived</span></div>
   </div>
@@ -159,10 +159,10 @@
     new Chart(document.getElementById('healthRadar'), {
       type: 'radar',
       data: {
-        labels: ["Test Pass Rate", "Review Findings", "Git Hygiene"],
+        labels: ["Test Pass Rate", "Review Findings", "Git Hygiene", "Design Debt", "Requirements Coverage", "Traceability", "Ai Integrity"],
         datasets: [{
           label: 'Health Score',
-          data: [10.0, 9.4, 10.0],
+          data: [10.0, 9.4, 10.0, 10.0, 10.0, 5.8, 9.4],
           fill: true,
           backgroundColor: 'rgba(52, 152, 219, 0.2)',
           borderColor: 'rgba(52, 152, 219, 1)',

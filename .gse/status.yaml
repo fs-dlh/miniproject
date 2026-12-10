@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 3
 current_phase: LC03
-last_activity: reqs
-last_activity_timestamp: "2026-12-10T11:58:00Z"
+last_activity: compound
+last_activity_timestamp: "2026-12-10T13:45:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -53,6 +53,10 @@ activity_history:
     sprint: 3
     notes: "10 observations in 5 themes; local export only. Delivered tasks archived; ARC 0 (no seeding in Lightweight)."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
+counters:
+  fix_attempts_on_current_symptom: 0
+  consecutive_acceptances: 0
+
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-001: open
@@ -62,15 +66,20 @@ task_status_snapshot:
   TASK-005: open
 
 health:
-  score: 9.8
-  last_computed: "2026-12-10T13:30:00Z"
-  mode: lightweight
+  score: 9.2
+  last_computed: "2026-12-10T14:10:00Z"
+  mode: full
   dimensions:
-    test_pass_rate: 10.0     # 25/25 passing (TCP-003)
-    review_findings: 9.4     # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 2 LOW*0.3)
-    git_hygiene: 10.0        # 1 branch (main), 0 stale, 0 uncommitted, 0 conflicts, clean + v0.1.1, 0 unreviewed
-  not_computed_in_lightweight: [requirements_coverage, design_debt, complexity_budget, traceability, ai_integrity]
-  note: "Lightweight computes 3 of 8 dimensions on a 0-10 scale (spec §13.2). This block replaces an earlier 0-100, 8-dimension block the same agent hand-wrote at review time - that one was not spec-conformant."
+    requirements_coverage: 10.0   # 7/7 active REQs have at least one implementing task (archive included)
+    test_pass_rate: 10.0          # 95/95 across TCP-007: 27 pytest + 68 visual
+    design_debt: 10.0             # no UNRESOLVED design finding (RVW-034, RVW-042 raised and both fixed)
+    review_findings: 9.4          # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 2 LOW*0.3)
+    complexity_budget: null       # N/A between cycles: plan completed, 0/3 remaining by design
+    traceability: 5.8             # 3.5/6 pool tasks: 1 fully traced, 5 partial (derives but no implements)
+    git_hygiene: 10.0             # 1 branch, 0 stale, 0 uncommitted, 0 conflicts, clean + v0.1.1, 0 unreviewed
+    ai_integrity: 9.4             # 0.4*8.5 (3 AI-integrity findings, all fixed) + 0.3*10 + 0.3*10
+  excluded: [complexity_budget]   # no active sprint between cycles
+  note: "Full mode computes 8 dimensions on 0-10. Scores 1-2 are computed; design_debt counts UNRESOLVED design findings only (debt owed, not debt paid); ai_integrity uses an explicit mapping (10 - 3*unresolved - 0.5*resolved)."
 
 activity_start_sha: ""
 review_findings_open: 2    # sprint 3: 2 LOW open (RVW-050, RVW-051); 18 HIGH/MEDIUM fixed

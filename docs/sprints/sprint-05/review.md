@@ -31,6 +31,7 @@ are not in doubt.
 
 ### RVW-073 [CRITICAL] — The state files carry invented timestamps, and the sprint's timeline is impossible
 - severity: CRITICAL · perspective: devil-advocate · tags: [AI-INTEGRITY]
+- status: fixed · fixed_by_commit: e48c4e0
 - location: `.gse/plan.yaml:108-109`, `.gse/status.yaml:4,40-52,71`, `.gse/backlog.yaml:52`
 - finding: `plan.yaml` records `created: 18:05Z`; commit `a9c7a3f` that created it is `14:54:14+01:00` = **13:54:14Z**, and the file mtime agrees. `status.yaml` dates reqs at `18:25Z` (commit `ebc441f` = 13:58:39Z), design at `18:40Z` (14:00:51Z), preview at `18:45Z` (14:08:23Z). `status.yaml` says `updated: 11:50Z` on a file last written at 14:24:55Z, health `last_computed: 17:55Z`, and `backlog.yaml` puts `deferred_at: 16:10Z` — after the file was written. The sprint is therefore recorded as *planned at 18:05Z and delivered at 14:25Z*: four hours before it started. The times were hand-written by the agent, not read from a clock; the `/gse:review` checkpoint `pre-review-20261210T142741Z` proves real UTC was available.
 - suggestion: regenerate every `completed_at` / `last_evaluated` / `raised_at` / `run_at` from `git log --format=%cI` and file mtimes; stop hand-writing `Z` times; tag any estimate `estimated: true`.

@@ -104,5 +104,5 @@ health:
     ai_integrity 0.4*(10-1.5*5)=1.0 + 0.3*10 + 0.3*10 test_pass_rate 10.0 is 31/31
     *selected* at 4ad6abf; 68 visual deselected by design (DEC-008).'
 activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
-review_findings_open: 22
+review_findings_open: 21
 updated: '2026-12-10T15:03:05Z'

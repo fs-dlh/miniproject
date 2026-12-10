@@ -16,7 +16,7 @@ gse:
 Review execution: isolated · DA execution: isolated
 Seven independent reviewers, each in its own context, read-only: code-reviewer, security-auditor,
 requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. Delta reviewed:
-`d4a1c21..HEAD` (11 files, +342/−23). Test evidence: TCP-002 (pytest, 19 passed), TCP-001 (container).
+`d4a1c21..386509b` (14 files, +653/−32). Test evidence: TCP-002 (pytest, 19 passed), TCP-001 (container).
 
 **21 findings — 3 HIGH, 12 MEDIUM, 6 LOW.** Two HIGHs contradict claims the project made about itself.
 
@@ -70,7 +70,7 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - no `docker exec … python -m seed` anywhere; TST-017–019 all pass an explicit `tmp_path`. REQ-005 c1
   ("the course instance opens with the three recipes") is asserted, not demonstrated. **Fix:** add a
   container leg that seeds an empty `/data`, asserts the three titles, re-runs and asserts "Nothing to do".
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** container_check.sh now runs `docker exec python -m seed`, asserts the three titles, and a second run prints "Nothing to do"
 
 ### RVW-005 — seeding is not atomic and is check-then-act
@@ -78,7 +78,7 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - Each `add_recipe` opens its own connection; a failure on row 2 or 3 leaves a half-seeded table, and the
   "any row → do nothing" guard makes that state permanent. Two concurrent runs both see an empty table and
   insert six rows. **Fix:** one transaction (`BEGIN IMMEDIATE`) with `executemany`, or `add_recipes(path, rows)`.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** one BEGIN IMMEDIATE transaction covers the check and the inserts; TST-026 proves a failing row leaves the table empty
 
 ### RVW-006 — `python -m seed` writes into the home database by default
@@ -87,21 +87,21 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
   the table is empty, so DEC-004's guard does not apply and the command writes demo data into personal data.
   The docstring claims the opposite ("can never touch the home instance's data"). **Fix:** require an explicit
   target (`--course`/`--home` or `SEED_TARGET`), print the resolved path before writing, delete the false claim.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** refuses to run without DATA_DIR unless --yes is passed, prints the resolved path; false docstring claim removed; TST-025
 
 ### RVW-007 — the e2e check exposes a writable app to the whole network
 - **perspective:** security-auditor · **task:** TASK-003 · **location:** `tests/e2e/container_check.sh:45`
 - `-p "${HOST_PORT}:8000"` binds `0.0.0.0`, so running the check on the home machine publishes a second
   unauthenticated writable instance on that Wi-Fi. **Fix:** `-p "127.0.0.1:${HOST_PORT}:8000"` and `--rm`.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** bound to 127.0.0.1 and the container is removed on exit
 
 ### RVW-008 — `wait_healthy` cannot fail; TCP-001's "✅ healthy" is unbacked
 - **perspective:** test-strategist, architect, devil-advocate · **task:** TASK-003 · **location:** `container_check.sh:33-41`
 - Every path returns 0, including `none` and 30 s of `unhealthy`; the report then prints `health: unknown`
   and proceeds to PASS. **Fix:** only `healthy` is success; anything else exits non-zero.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** only "healthy" is success; missing HEALTHCHECK and unhealthy exit non-zero
 
 ### RVW-009 — the `docker restart` leg cannot prove a volume mount
@@ -109,28 +109,28 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - Restarting the same container preserves its writable layer, so the leg passes with no `-v` at all — it
   duplicates TST-012 rather than adding container evidence. Only the redeploy leg discriminates.
   **Fix:** after restart, assert `docker exec … test -f /data/recipebox.db`, and add a no-volume negative control.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** the restart leg now asserts /data/recipebox.db; a negative control (new container, no volume) proves the redeploy leg depends on the mount
 
 ### RVW-010 — `curl | grep -q` can report a false "recipe lost"
 - **perspective:** code-reviewer · **task:** TASK-003 · **location:** `container_check.sh:63,69,75`
 - Under `set -o pipefail`, `grep -q` exits early → curl gets EPIPE (23) → the pipeline fails and the script
   blames data loss. **Fix:** capture the body first, then grep it.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** the body is captured first, then matched with grep -qF — no pipeline, no EPIPE
 
 ### RVW-011 — TST-017 never asserts the recipe content
 - **perspective:** test-strategist · **task:** TASK-002 · **location:** `tests/test_seed.py:19-25`
 - Only `(title, language)` and the title on the page. Setting `"steps": ""` or swapping ingredients keeps
   it green. **Fix:** GET `/recipes/{id}` and assert at least one ingredient and one step `<li>`.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** the test now opens each recipe page and asserts its first ingredient and step line
 
 ### RVW-012 — the approved diagram puts `seed.py` inside the uvicorn process
 - **perspective:** architect · **task:** TASK-002 · **location:** `design.md:51`
 - That depicts the option DEC-004 rejected (the server writing demo data). **Fix:** move the node out of the
   process subgraph, label the edge "operator: python -m seed (manual, once)".
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** the diagram moved the seed out of the server subgraph; an operator node runs it
 
 ### RVW-013 — the 512 MB ceiling and ARM64 are delivered but traced to nothing
@@ -138,7 +138,7 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - Memory and architecture constraints live as plan risks and report remarks, never as a requirement, so a
   future regression has nothing to be tested against. **Fix:** add REQ-006 (NFR, Must): ≤ 512 MB RSS and a
   linux/arm64 build; retarget TASK-003's measurement trace.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** REQ-101 added (RSS ≤ 512 MB, linux/arm64) and traced to TASK-003
 
 ### RVW-014 — foreign-language dish names carry no `lang`
@@ -146,14 +146,14 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - A screen reader pronounces "Soupe à l'oignon" and "Mercimek çorbası" with English phonetics — WCAG 2.1
   AA 3.1.2. For a hands-free cooking surface this matters. **Fix:** `lang="{{ recipe.language }}"` on the
   title and the ingredient/step lists.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** lang attributes on the recipe title, ingredients and steps in index.html and recipe.html
 
 ### RVW-015 — the demo recipes are ingredient lists, not recipes
 - **perspective:** ux-advocate · **task:** TASK-002 · **location:** `seed.py:19-37`
 - No quantities, one duration in six steps. These are the only recipes a new user ever sees. **Fix:** add
   quantities and a duration per step; titles stay as REQ-005 pins them.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** the three demo recipes now carry quantities and a duration per step
 
 ## LOW
@@ -162,7 +162,7 @@ requirements-analyst, architect, test-strategist, ux-advocate, devil-advocate. D
 - **perspective:** architect, code-reviewer · **task:** TASK-002 · **location:** `seed.py:36`, `.gse/decisions.md`
 - Decisions say `SELECT COUNT(*) = 0`; the code calls `list_recipes()` (full ordered read). Add
   `count_recipes()` or amend both documents — do not keep two descriptions.
-- **status:** fixed · **fixed_by_commit:** 1926e
+- **status:** fixed · **fixed_by_commit:** 0b9925c
 - **resolution:** DES-003 rewritten to describe the existence check inside the transaction
 
 ### RVW-017 — the seed bypasses `clean_recipe()`
@@ -210,3 +210,52 @@ new baseline, not a comparison.
 Both tasks go to `fixing`. RVW-002 and RVW-003 are Must-requirement defects (search, and a criterion with
 no test); RVW-001 was a state-integrity violation, corrected in this review. 14 HIGH/MEDIUM findings remain
 open. Repairing RVW-002/003/004/011 alone would make this sprint's claims true.
+
+---
+
+# Delivery-integrity pass (DELIVER Step 1.6)
+
+`DA execution: isolated` — a fresh devil's advocate verified the sprint's claims by running commands,
+not by reading the documents. It found five problems, three of them HIGH. All are fixed below.
+
+### RVW-022 — TCP-001's pasted output came from the pre-fix script
+- **severity:** HIGH · **perspective:** devil-advocate · **tags:** [AI-INTEGRITY] · **task:** TASK-003
+- **location:** `test-reports/container-verification-2026-12-10.md`
+- **finding:** the delivered script adds a seed leg and a negative control (+66/−24) that the pasted
+  output does not contain — the evidence described a script no longer in the tree. `run_at` was also the
+  container's local wall clock labelled as UTC.
+- **status:** fixed — re-ran on `0b9925c` at **2026-12-10T11:00:55Z**, raw output replaced, timestamp corrected.
+
+### RVW-023 — TASK-002's evidence claimed 19 tests against a 25-test campaign
+- **severity:** HIGH · **perspective:** devil-advocate · **tags:** [AI-INTEGRITY] · **task:** TASK-002
+- **finding:** `test_evidence` said `campaign: TCP-003, passed: 19 / total: 19`; TCP-003 and every run
+  report 25. The campaign id had been corrected after RVW-001; the numbers beside it had not.
+- **status:** fixed — `passed: 25, total: 25`.
+
+### RVW-024 — twelve findings cited a commit that does not exist
+- **severity:** HIGH · **perspective:** devil-advocate · **tags:** [AI-INTEGRITY] · **task:** TASK-002, TASK-003
+- **finding:** every MEDIUM/LOW resolution carried `fixed_by_commit: 1926e`; `git rev-parse` fails and no
+  such commit exists in `git log --all`. The fixes actually landed in `0b9925c`.
+- **status:** fixed — hashes replaced with verified ones (`0b9925c`, `974b5ef`, `19b0bf6`).
+
+### RVW-025 — the review's scope statement understated the delta
+- **severity:** MEDIUM · **perspective:** devil-advocate · **task:** TASK-002, TASK-003
+- **finding:** the report claimed `11 files, +342/−23`; `git diff --stat d4a1c21..386509b` gives
+  **14 files, +653/−32**, and the missing files include the e2e script and the seed tests — exactly where
+  the unverified evidence lived.
+- **status:** fixed — the true delta is recorded.
+
+### RVW-026 — stale cursors and a dashboard that said the opposite of the truth
+- **severity:** MEDIUM · **perspective:** devil-advocate · **task:** TASK-002, TASK-003
+- **finding:** `last_activity: plan`, `current_phase: LC01`, `task_status_snapshot` all `open` while the
+  sprint was in delivery with both tasks `done`; `docs/dashboard.html` reported "0/6 REQs with a test".
+- **status:** fixed — cursor `deliver`/LC02, snapshot `done`, dashboard regenerated.
+
+**Two claims in the pass were wrong, and I am recording that rather than quietly complying:**
+
+1. `test_pass_rate: 10.0` is not a mis-scaled 25/25 — the formula is `(passing / total) × 10`, so 25/25 → **10.0**
+   on the mandated 0–10 scale. The DA read it as a percentage.
+2. `review_findings_open: 0` is correct: the counter is defined as **HIGH + MEDIUM only**; the five open
+   LOW findings are named in the same line's comment and in this file.
+
+Accepting every finding uncritically would be the complaisance this pass exists to detect.

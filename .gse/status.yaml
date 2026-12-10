@@ -1,13 +1,13 @@
 # Project status. Created when the state was adopted on 2026-12-10.
 gse:
   type: status
-  updated: "2026-12-10T09:45:24Z"
+  updated: "2026-12-10T11:02:00Z"
 
 project: RecipeBox
 current_sprint: 2
-current_phase: LC01
-last_activity: plan
-last_activity_timestamp: "2026-12-10T09:58:15Z"
+current_phase: LC02
+last_activity: deliver
+last_activity_timestamp: "2026-12-10T11:02:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -54,8 +54,8 @@ counters:
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-001: open
-  TASK-002: open
-  TASK-003: open
+  TASK-002: done
+  TASK-003: done
   TASK-004: open
   TASK-005: open
 

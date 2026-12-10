@@ -38,8 +38,8 @@ tasks:
       status: pass
       campaign: TCP-003
       run_at: "2026-12-10T10:57:29Z"
-      passed: 19
-      total: 19
+      passed: 25
+      total: 25
     traces:
       derives_from: [GAP-03]
       implements: [REQ-005]
@@ -62,9 +62,9 @@ tasks:
     test_evidence:
       status: pass
       campaign: TCP-001
-      run_at: "2026-12-10T11:24:00Z"
-      passed: 3
-      total: 3
+      run_at: "2026-12-10T11:00:55Z"
+      passed: 4
+      total: 4
     traces:
       derives_from: [GAP-02, GAP-05]
       implements: [REQ-003]

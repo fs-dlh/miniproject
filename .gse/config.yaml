@@ -30,8 +30,12 @@ goals:
 # Overrule with `mode: full` if you want DESIGN/PREVIEW/REVIEW gates on every sprint.
 mode: lightweight
 
+# docs/project.md: "Sprints of about 3 points; each ends with tests green and a commit."
+complexity:
+  budget_per_sprint: 3
+
 git:
-  strategy: branch          # no worktree: single component, one developer
+  strategy: branch-only     # no worktree: single component, one developer (valid enum: worktree | branch-only | none)
   protect_main: true
 
 testing:

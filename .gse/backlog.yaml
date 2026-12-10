@@ -23,25 +23,51 @@ tasks:
   - id: TASK-002
     title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
     artefact_type: config
-    status: open
-    sprint: null
+    status: done
+    completed_at: "2026-12-10T10:48:00Z"
+    review_findings_fixed: 12
+    sprint: 2
     origin: assess
     origin_ref: GAP-03
     complexity: 1
+    git:
+      branch: "gse/sprint-02/chore/seed-demo-data"
+      branch_status: active
+      uncommitted_changes: 0
+    test_evidence:
+      status: pass
+      campaign: TCP-003
+      run_at: "2026-12-10T10:57:29Z"
+      passed: 25
+      total: 25
     traces:
       derives_from: [GAP-03]
+      implements: [REQ-005]
     created: "2026-12-10"
 
   - id: TASK-003
     title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
     artefact_type: config
-    status: open
-    sprint: null
+    status: done
+    completed_at: "2026-12-10T10:48:00Z"
+    review_findings_fixed: 4
+    sprint: 2
     origin: assess
     origin_ref: GAP-02
     complexity: 2
+    git:
+      branch: "gse/sprint-02/chore/container-verify"
+      branch_status: active
+      uncommitted_changes: 0
+    test_evidence:
+      status: pass
+      campaign: TCP-001
+      run_at: "2026-12-10T11:00:55Z"
+      passed: 4
+      total: 4
     traces:
       derives_from: [GAP-02, GAP-05]
+      implements: [REQ-003]
     created: "2026-12-10"
 
   - id: TASK-004

@@ -1,0 +1,16 @@
+gse:
+  type: health-history
+  created: "2026-12-10"
+  updated: "2026-12-10T11:02:00Z"
+sprints:
+  - sprint: 1
+    kind: adopted-baseline
+    computed: false
+    note: "The state did not exist during sprint 1; no health was ever computed for it."
+  - sprint: 2
+    mode: lightweight
+    score: 8.7
+    test_pass_rate: 10.0
+    review_findings: 8.5
+    git_hygiene: 7.5
+    note: "Computed before delivery, while 5 LOW findings were still open and before the release tag."

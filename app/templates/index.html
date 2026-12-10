@@ -14,7 +14,8 @@
 <ul class="list">
   {% for recipe in recipes %}
   <li>
-    <a href="/recipes/{{ recipe.id }}">{{ recipe.title }}</a>
+    {% set rlang = recipe.language if recipe.language in ['tr', 'en', 'fr'] else lang %}
+    <a href="/recipes/{{ recipe.id }}" lang="{{ rlang }}">{{ recipe.title }}</a>
     <span class="meta">{{ recipe.language_name }}</span>
   </li>
   {% endfor %}

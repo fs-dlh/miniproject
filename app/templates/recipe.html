@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ recipe.title }}</h1>
+{% set rlang = recipe.language if recipe.language in ['tr', 'en', 'fr'] else lang %}
+<h1 lang="{{ rlang }}">{{ recipe.title }}</h1>
 <p class="meta">{{ recipe.language_name }}</p>
 
 <h2>{{ t.ingredients }}</h2>
-<ul>
+<ul lang="{{ rlang }}">
   {% for line in recipe.ingredient_lines %}<li>{{ line }}</li>{% endfor %}
 </ul>
 
 <h2>{{ t.steps }}</h2>
-<ol>
+<ol lang="{{ rlang }}">
   {% for line in recipe.step_lines %}<li>{{ line }}</li>{% endfor %}
 </ol>
 

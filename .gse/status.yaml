@@ -1,13 +1,13 @@
 # Project status. Created when the state was adopted on 2026-12-10.
 gse:
   type: status
-  updated: "2026-12-10T09:45:24Z"
+  updated: "2026-12-10T11:02:00Z"
 
 project: RecipeBox
-current_sprint: 1
+current_sprint: 2
 current_phase: LC02
-last_activity: hug
-last_activity_timestamp: "2026-12-10T10:05:00Z"
+last_activity: deliver
+last_activity_timestamp: "2026-12-10T11:02:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -20,20 +20,30 @@ sprints:
     plan: null
     artefacts: "docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/test-strategy.md"
     note: "Code and tests were written on 2026-12-10 before this state existed; 16 tests green, 12 files uncommitted at adoption time."
+    activity_history:
+      - activity: collect
+        completed_at: "2026-12-10T09:20:00Z"
+        notes: "Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted, one merged branch."
+      - activity: assess
+        completed_at: "2026-12-10T09:45:24Z"
+        notes: "Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered (GAP-01..06); 5 pool tasks created."
+      - activity: hug
+        completed_at: "2026-12-10T10:05:00Z"
+        notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
-  - activity: collect
-    completed_at: "2026-12-10T09:20:00Z"
-    sprint: 1
-    notes: "Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted, one merged branch."
-  - activity: assess
-    completed_at: "2026-12-10T09:45:24Z"
-    sprint: 1
-    notes: "Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered (GAP-01..06); 5 pool tasks created."
-  - activity: hug
-    completed_at: "2026-12-10T10:05:00Z"
-    sprint: 1
-    notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
+  - activity: plan
+    completed_at: "2026-12-10T09:58:15Z"
+    sprint: 2
+    notes: "Sprint 2 opened (PLN-001): TASK-002 + TASK-003, 3 pts."
+  - activity: reqs
+    completed_at: "2026-12-10T10:09:05Z"
+    sprint: 2
+    notes: "5 active REQs in the canonical template (4 carried + REQ-005); REQ-003 criteria 4-5 reopened for TASK-003."
+  - activity: design
+    completed_at: "2026-12-10T10:12:42Z"
+    sprint: 2
+    notes: "design.md written (DES-001..003, DEC-004 seed strategy, security notes); first design artefact of the project."
 
 counters:
   fix_attempts_on_current_symptom: 0
@@ -44,13 +54,21 @@ counters:
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-001: open
-  TASK-002: open
-  TASK-003: open
+  TASK-002: done
+  TASK-003: done
   TASK-004: open
   TASK-005: open
 
 health:
-  last_evaluated: null
-  note: "not evaluated yet — run /gse:health"
+  score: 8.7
+  last_computed: "2026-12-10T11:02:00Z"
+  mode: lightweight
+  dimensions:
+    test_pass_rate: 10.0     # 25/25 passing (TCP-003)
+    review_findings: 8.5     # 10 - (0 HIGH*1.5 + 0 MEDIUM*0.8 + 5 LOW*0.3)
+    git_hygiene: 7.5         # branches 5.7, stale 3.3, uncommitted 10, conflicts 10, main 7, unreviewed 10
+  not_computed_in_lightweight: [requirements_coverage, design_debt, complexity_budget, traceability, ai_integrity]
+  note: "Lightweight computes 3 of 8 dimensions on a 0-10 scale (spec §13.2). This block replaces an earlier 0-100, 8-dimension block the same agent hand-wrote at review time - that one was not spec-conformant."
 
-activity_start_sha: null
+activity_start_sha: ""
+review_findings_open: 0    # every HIGH and MEDIUM is fixed; 5 LOW remain open

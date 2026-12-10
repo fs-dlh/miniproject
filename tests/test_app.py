@@ -173,3 +173,13 @@ def test_recipe_text_is_stored_and_shown_as_written(client):
 
 def test_unknown_ui_language_answers_404(client):
     assert client.get("/lang/de", follow_redirects=False).status_code == 404
+
+
+def test_TST_023_search_folds_turkish_capitals(client):
+    """TST-023 — REQ-002 c1 / RVW-002: 'İ' folds to 'i' + a combining dot; 'içli' must still match."""
+    save(client, {"title": "İçli köfte", "ingredients": "Bulgur\nKıyma", "steps": "Yoğur.", "language": "tr"})
+    save(client, NOHUT)
+
+    assert "İçli köfte" in text(client.get("/?q=içli"))
+    assert "İçli köfte" in text(client.get("/?q=İÇLİ"))
+    assert "Nohut yemeği" in text(client.get("/?q=YEMEĞİ"))

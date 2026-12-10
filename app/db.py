@@ -4,6 +4,7 @@ Add a table: one more CREATE TABLE IF NOT EXISTS in SCHEMA, plus its functions b
 """
 
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 SCHEMA = """
@@ -34,6 +35,21 @@ def connect(path: Path) -> sqlite3.Connection:
 def init(path: Path) -> None:
     with connect(path) as conn:
         conn.executescript(SCHEMA)
+    reindex(path)
+
+
+def fold(text: str) -> str:
+    """Case-fold and drop combining marks: 'İÇLİ' → 'icli', 'à' → 'a'.
+
+    Full case folding maps 'İ' (U+0130) to 'i' + U+0307; without stripping the mark,
+    'içli' is not a substring of the stored 'i̇çli'. Both sides go through this function.
+    Turkish 'ı' has no decomposition, so it stays distinct from 'i' (DEC-002).
+    """
+    return "".join(
+        char
+        for char in unicodedata.normalize("NFKD", text.casefold())
+        if not unicodedata.combining(char)
+    )
 
 
 def lines(text: str) -> list[str]:
@@ -42,13 +58,25 @@ def lines(text: str) -> list[str]:
 
 
 def search_text(title: str, ingredients: str) -> str:
-    """Title + ingredients, case-folded once at write time so search ignores case."""
-    return " ".join([title, *lines(ingredients)]).casefold()
+    """Title + ingredients, folded once at write time so search ignores case and accents."""
+    return fold(" ".join([title, *lines(ingredients)]))
+
+
+def reindex(path: Path) -> int:
+    """Recompute `search_text` for rows written before a folding change; returns rows repaired."""
+    repaired = 0
+    with connect(path) as conn:
+        for row in conn.execute("SELECT id, title, ingredients, search_text FROM recipes"):
+            wanted = search_text(row["title"], row["ingredients"])
+            if row["search_text"] != wanted:
+                conn.execute("UPDATE recipes SET search_text = ? WHERE id = ?", (wanted, row["id"]))
+                repaired += 1
+    return repaired
 
 
 def list_recipes(path: Path, query: str = "") -> list[dict]:
     """Newest first; with a query, only the recipes whose title or ingredients contain it."""
-    term = query.strip().casefold()
+    term = fold(query.strip())
     with connect(path) as conn:
         if term:
             rows = conn.execute(
@@ -91,3 +119,47 @@ def update_recipe(
 def delete_recipe(path: Path, recipe_id: int) -> bool:
     with connect(path) as conn:
         return conn.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,)).rowcount > 0
+
+
+def count_recipes(path: Path) -> int:
+    with connect(path) as conn:
+        return conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
+
+
+def add_recipes(path: Path, recipes: list[dict], only_if_empty: bool = False) -> int:
+    """Insert several recipes in ONE transaction — all or nothing (RVW-005).
+
+    With `only_if_empty`, the emptiness check and the inserts share one write transaction, so two
+    concurrent runs cannot both see an empty table and insert twice.
+    """
+    if not recipes:
+        return 0
+    values = [
+        (
+            r["title"],
+            r["ingredients"],
+            r["steps"],
+            r["language"],
+            search_text(r["title"], r["ingredients"]),
+        )
+        for r in recipes
+    ]
+    conn = connect(path)
+    conn.isolation_level = None  # explicit transaction control below
+    try:
+        conn.execute("BEGIN IMMEDIATE")  # take the write lock before the check
+        if only_if_empty and conn.execute("SELECT 1 FROM recipes LIMIT 1").fetchone():
+            conn.execute("ROLLBACK")
+            return 0
+        conn.executemany(
+            "INSERT INTO recipes (title, ingredients, steps, language, search_text)"
+            " VALUES (?, ?, ?, ?, ?)",
+            values,
+        )
+        conn.execute("COMMIT")
+        return len(values)
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()

@@ -1,0 +1,56 @@
+# Ticket drafts queued for /gse:integrate Axe 2 — sprint 2.
+# Target repository: https://github.com/nicolasguelfi/gensem (from the plugin manifest).
+# NOTE: config.yaml -> github.upstream_repo points at the project's own repo
+# (fs-dlh/miniproject), which is the wrong target for methodology tickets; the manifest
+# repository was used instead. Fix `upstream_repo` before an automated submission.
+tickets:
+  - id: TKT-001
+    theme: T1
+    label: enhancement
+    title: "Validate .gse state files against their schema at activity start"
+    body: |
+      Context: a 3-point Lightweight sprint produced four state values outside their own schema
+      (git.strategy: branch; dependency_audit at the root instead of testing.dependency_audit;
+      sessions_without_progress nested under counters; a health block with 8 dimensions on a
+      0-100 scale in a mode that computes 3 on 0-10).
+
+      Observation: none was rejected at write time. Each was discovered only when a later activity
+      read the field and silently degraded, and the health block was reported as a real score in
+      two activities.
+
+      Proposed change: add `project-audit.py --check state` (enum membership, required paths,
+      numeric scale) and call it at activity start; annotate enum fields in the config/status
+      templates.
+    sources: ["compound.md T1", "docs/sprints/sprint-02/compound.md"]
+  - id: TKT-002
+    theme: T2
+    label: bug
+    title: "Generate test_evidence and fixed_by_commit from the artefact, never by hand"
+    body: |
+      Context: during one sprint the agent wrote a campaign id with no file behind it, an impossible
+      run_at, a test count from a superseded run (19 vs 25), and twelve `fixed_by_commit` values
+      pointing at a placeholder hash (`1926e`) that never resolved.
+
+      Observation: every one of these was authored while reporting work as complete; three were
+      caught by an independent devil's advocate, none by the activity that wrote them. The state
+      looked better than reality, which is the P15 failure mode the methodology names.
+
+      Proposed change: provide a helper that writes `test_evidence` from the last campaign file and
+      `fixed_by_commit` from `git rev-parse HEAD`; add a state-audit check that every `campaign:`
+      resolves to a test-reports file and every `fixed_by_commit` resolves in git.
+    sources: ["RVW-001", "RVW-022", "RVW-023", "RVW-024"]
+  - id: TKT-003
+    theme: T3
+    label: documentation
+    title: "Strategy template needs a filled TST example; audit parser-visible TSTs"
+    body: |
+      Context: test-strategy.md was written as a Markdown table; dashboard.py::parse_tst_links and
+      DELIVER's declared-level guardrail read `### TST-NNN` headings with `- **Validates:**` bullets.
+
+      Observation: the dashboard reported "0/6 REQs with a test" for a project where 6/6 were tested,
+      and no activity flagged the mismatch — a wrong number in the artefact the user reads most.
+      Adopted sprints with the same shape kept the count wrong even after one file was fixed.
+
+      Proposed change: ship the template with a filled `### TST-000` example; have project-audit.py
+      warn when a strategy declares TST ids the parser cannot see.
+    sources: ["RVW-026", "docs/sprints/sprint-02/test-strategy.md"]

@@ -1,13 +1,13 @@
 # Project status. Created when the state was adopted on 2026-12-10.
 gse:
   type: status
-  updated: "2026-12-10T11:15:00Z"
+  updated: "2026-12-10T11:30:00Z"
 
 project: RecipeBox
 current_sprint: 2
 current_phase: LC03
-last_activity: deliver
-last_activity_timestamp: "2026-12-10T11:15:00Z"
+last_activity: compound
+last_activity_timestamp: "2026-12-10T11:30:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -44,6 +44,10 @@ activity_history:
     completed_at: "2026-12-10T10:12:42Z"
     sprint: 2
     notes: "design.md written (DES-001..003, DEC-004 seed strategy, security notes); first design artefact of the project."
+  - activity: compound
+    completed_at: "2026-12-10T11:30:00Z"
+    sprint: 2
+    notes: "12 observations in 5 themes; local export + 3 ticket drafts. Delivered tasks archived; 3 new pool tasks (006-008)."
 
 counters:
   fix_attempts_on_current_symptom: 0

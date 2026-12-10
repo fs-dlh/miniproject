@@ -1,11 +1,10 @@
-# .gse/backlog.yaml — task pool. Created by /gse:assess on 2026-12-10.
-# No sprint exists yet: every task here is in the pool (status: open, sprint: null).
+# .gse/backlog.yaml — the pool. Sprint 2 delivered (v0.1.0); delivered tasks are in backlog-archive.yaml.
 gse:
   type: backlog
   sprint: null
   status: draft
   created: "2026-12-10"
-  updated: "2026-12-10"
+  updated: "2026-12-10T11:30:00Z"
 
 tasks:
   - id: TASK-001
@@ -16,60 +15,9 @@ tasks:
     origin: assess
     origin_ref: GAP-01
     complexity: 2
+    note: "Largely done by the adopting /gse:reqs pass (REQ-001..004 exist and are traced). Only a DES- artefact is missing, and it was deliberately not backfilled. Rewrite or close it before sprint 3."
     traces:
       derives_from: [GAP-01]
-    created: "2026-12-10"
-
-  - id: TASK-002
-    title: "Seed script with the three demo recipes (Pancakes EN, Soupe à l'oignon FR, Mercimek çorbası TR)"
-    artefact_type: config
-    status: delivered
-    completed_at: "2026-12-10T10:48:00Z"
-    delivered_at: "2026-12-10T11:12:00Z"
-    review_findings_fixed: 12
-    sprint: 2
-    origin: assess
-    origin_ref: GAP-03
-    complexity: 1
-    git:
-      branch: "gse/sprint-02/chore/seed-demo-data"
-      branch_status: deleted
-      uncommitted_changes: 0
-    test_evidence:
-      status: pass
-      campaign: TCP-003
-      run_at: "2026-12-10T10:57:29Z"
-      passed: 25
-      total: 25
-    traces:
-      derives_from: [GAP-03]
-      implements: [REQ-005]
-    created: "2026-12-10"
-
-  - id: TASK-003
-    title: "Build the image, run it with a mounted /data, prove the database survives a container restart, measure RSS"
-    artefact_type: config
-    status: delivered
-    completed_at: "2026-12-10T10:48:00Z"
-    delivered_at: "2026-12-10T11:12:00Z"
-    review_findings_fixed: 4
-    sprint: 2
-    origin: assess
-    origin_ref: GAP-02
-    complexity: 2
-    git:
-      branch: "gse/sprint-02/chore/container-verify"
-      branch_status: deleted
-      uncommitted_changes: 0
-    test_evidence:
-      status: pass
-      campaign: TCP-001
-      run_at: "2026-12-10T11:00:55Z"
-      passed: 4
-      total: 4
-    traces:
-      derives_from: [GAP-02, GAP-05]
-      implements: [REQ-003]
     created: "2026-12-10"
 
   - id: TASK-004
@@ -94,4 +42,42 @@ tasks:
     complexity: 1
     traces:
       derives_from: [GAP-06]
+    created: "2026-12-10"
+
+  - id: TASK-006
+    title: "Close the five LOW review findings (RVW-017..021)"
+    artefact_type: code
+    status: open
+    sprint: null
+    origin: compound
+    origin_ref: RVW-017
+    complexity: 1
+    traces:
+      derives_from: [RVW-017, RVW-018, RVW-019, RVW-020, RVW-021]
+    created: "2026-12-10"
+
+  - id: TASK-007
+    title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
+    artefact_type: test
+    status: open
+    sprint: null
+    origin: compound
+    origin_ref: section-2
+    complexity: 2
+    note: "Deferred twice. The claims are currently backed by manual screenshots only."
+    traces:
+      derives_from: [REQ-002]
+    created: "2026-12-10"
+
+  - id: TASK-008
+    title: "Prove the ARM64 build on the course server (REQ-101 second half)"
+    artefact_type: config
+    status: open
+    sprint: null
+    origin: compound
+    origin_ref: section-2
+    complexity: 2
+    note: "Cannot be done locally: the host is x86_64. First deploy is the test."
+    traces:
+      derives_from: [REQ-101]
     created: "2026-12-10"

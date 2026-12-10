@@ -41,8 +41,8 @@ workflow:
       completed_at: "2026-12-10T10:36:00Z"
       notes: "7 reviewers, 21 findings (3 HIGH, 12 MEDIUM, 6 LOW); fix inserted at the head of the workflow."
     - activity: fix
-      completed_at: "2026-12-10T10:48:00Z"
-      notes: "All 3 HIGH findings fixed: RVW-001 (fabricated test_evidence), RVW-002 (İ folding), RVW-003 (c3 untested). 12 MEDIUM remain open."
+      completed_at: "2026-12-10T11:58:00Z"
+      notes: "HIGH pass: RVW-001, RVW-002, RVW-003 fixed. MEDIUM pass: RVW-004..015 fixed plus RVW-016 (LOW, adjacent). 5 LOW remain open."
   active: deliver
   pending: []
   skipped:

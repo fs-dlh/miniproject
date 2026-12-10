@@ -20,8 +20,10 @@ gse:
 
 ## Architecture Overview
 
-One Python process serves server-rendered HTML and owns the only state there is: a single SQLite file.
-There is no client-side JavaScript, no second service, no external API, no secret. Phones and tablets on
+One long-lived Python process serves server-rendered HTML and owns the only state there is: a single
+SQLite file. A separate one-shot command (`python -m seed`) writes that same file before a demo; it is
+not loaded by the server and runs only when an operator types it (DES-003). There is no client-side
+JavaScript, no second service, no external API, no secret. Phones and tablets on
 the home network open the same URL and read the same file; the public course instance runs the same image
 against a different database file.
 
@@ -43,13 +45,14 @@ Two deployment shapes, one codebase:
 ```mermaid
 flowchart TB
     Browser["Phone / tablet / laptop<br/>no JavaScript"]
-    subgraph Process["one uvicorn process"]
+    subgraph Process["one uvicorn process (long-lived)"]
         Routes["app/main.py<br/>routes + validation"]
         Templates["app/templates/*.html<br/>Jinja views"]
         Labels["app/i18n.py<br/>UI labels (en/fr/tr)"]
         Data["app/db.py<br/>schema + queries"]
-        Seed["seed.py — TASK-002<br/>demo data"]
     end
+    Operator["operator, once before a demo"]
+    Seed["seed.py — one-shot command<br/>(not loaded by the server)"]
     Settings["app/settings.py<br/>PORT · HOST · DATA_DIR · DB_FILE"]
     DB[("SQLite file<br/>/data/recipebox.db or ./data/app.db")]
 
@@ -59,6 +62,7 @@ flowchart TB
     Routes --> Data
     Templates --> Labels
     Data --> DB
+    Operator -- "python -m seed" --> Seed
     Seed --> DB
     Settings -.-> Routes
     Settings -.-> Data
@@ -178,7 +182,9 @@ One haystack per row, written at insert/update time. Consequence: search is a si
 cost of a wrong write shows up as a missing result, covered by TST-008. Traces: REQ-002, DEC-002.
 
 **DES-003 — Seeding is a manual command that refuses a non-empty table (new).**
-`python -m seed` inserts only when `COUNT(*) = 0`; no startup hook, no route, no marker table.
+`python -m seed` inserts only when the table holds no row — the existence check and the inserts share one
+`BEGIN IMMEDIATE` transaction, so a crash leaves the table empty and two concurrent runs cannot double-seed.
+No startup hook, no route, no marker table.
 Consequence: the course instance is seeded explicitly before a demo, and a re-run is a no-op.
 Traces: REQ-005, DEC-004, TASK-002.
 

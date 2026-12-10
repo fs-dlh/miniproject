@@ -119,3 +119,47 @@ def update_recipe(
 def delete_recipe(path: Path, recipe_id: int) -> bool:
     with connect(path) as conn:
         return conn.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,)).rowcount > 0
+
+
+def count_recipes(path: Path) -> int:
+    with connect(path) as conn:
+        return conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
+
+
+def add_recipes(path: Path, recipes: list[dict], only_if_empty: bool = False) -> int:
+    """Insert several recipes in ONE transaction — all or nothing (RVW-005).
+
+    With `only_if_empty`, the emptiness check and the inserts share one write transaction, so two
+    concurrent runs cannot both see an empty table and insert twice.
+    """
+    if not recipes:
+        return 0
+    values = [
+        (
+            r["title"],
+            r["ingredients"],
+            r["steps"],
+            r["language"],
+            search_text(r["title"], r["ingredients"]),
+        )
+        for r in recipes
+    ]
+    conn = connect(path)
+    conn.isolation_level = None  # explicit transaction control below
+    try:
+        conn.execute("BEGIN IMMEDIATE")  # take the write lock before the check
+        if only_if_empty and conn.execute("SELECT 1 FROM recipes LIMIT 1").fetchone():
+            conn.execute("ROLLBACK")
+            return 0
+        conn.executemany(
+            "INSERT INTO recipes (title, ingredients, steps, language, search_text)"
+            " VALUES (?, ?, ?, ?, ?)",
+            values,
+        )
+        conn.execute("COMMIT")
+        return len(values)
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()

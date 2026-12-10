@@ -11,7 +11,7 @@ gse:
   traces:
     derives_from: [PLN-001]
     decided_by: [DEC-001, DEC-002]
-    tested_by: [TST-023, TST-024, TST-021, TST-022, TST-001, TST-002, TST-003, TST-004, TST-005, TST-006, TST-007, TST-008, TST-009, TST-010, TST-011, TST-012, TST-013, TST-014, TST-015, TST-016, TST-017, TST-018, TST-019]
+    tested_by: [TST-020, TST-023, TST-024, TST-021, TST-022, TST-001, TST-002, TST-003, TST-004, TST-005, TST-006, TST-007, TST-008, TST-009, TST-010, TST-011, TST-012, TST-013, TST-014, TST-015, TST-016, TST-017, TST-018, TST-019]
 ---
 
 # Requirements — Sprint 2
@@ -109,6 +109,24 @@ Feature slugs are new: the sprint-1 file carried none.
 - **Traces:** derives_from (docs/project.md § Demo) | tested_by (TST-017, TST-018, TST-019, TST-021, TST-022) | supersedes (—) | superseded_by (—)
 - **Note:** c3 is TST-021 (path resolution from `DATA_DIR`/`DB_FILE`); TST-019 covers DEC-004 only.
 
+## Non-Functional Requirements
+
+### REQ-101 — The course deployment fits its container
+- **Feature:** deployment-limits
+- **Status:** approved
+- **Since:** sprint 2
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** performance / portability
+- **Metric:** resident memory of the running container; the image's build target
+- **Target:** RSS ≤ 512 MB while serving; the image builds for `linux/arm64`
+- **Measurement:** `docker stats --no-stream` against the running image (`tests/e2e/container_check.sh`);
+  baseline recorded in TCP-001 at 38.39 MiB (x86_64); the ARM64 build is verified by the first course deploy
+- **Priority:** Must
+- **Traces:** derives_from (docs/project.md § Technology) | tested_by (TST-020) | supersedes (—) | superseded_by (—)
+- **Note:** measurement is on an idle page; load behaviour is unmeasured. The ARM64 build is the one part
+  that cannot be proven locally (x86_64 host) — it is verified by the first deployment.
+
 ## Traceability Matrix
 
 | REQ | Feature | Since | Tests | Sprint-2 work |
@@ -118,6 +136,7 @@ Feature slugs are new: the sprint-1 file carried none.
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
+| REQ-101 | deployment-limits | 2 | TST-020 | TASK-003 ✅ (TCP-001) |
 
 ## Retired Requirements
 

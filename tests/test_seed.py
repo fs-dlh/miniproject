@@ -1,7 +1,9 @@
 """Tests for the demo seed (REQ-005) — each test gets its own empty database in tmp_path."""
 
+import sqlite3
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import db, settings
@@ -23,8 +25,13 @@ def test_TST_017_seed_fills_an_empty_database_with_the_three_recipes(tmp_path):
         ("Soupe à l'oignon", "fr"),
         ("Mercimek çorbası", "tr"),
     }
-    # the recipes are usable, not just rows: they show up on the page
-    assert "Mercimek çorbası" in TestClient(create_app(path)).get("/").text
+    # the recipes are usable, not just rows: their content renders on the page (RVW-011)
+    client = TestClient(create_app(path))
+    assert "Mercimek çorbası" in client.get("/").text
+    for recipe in recipes:
+        detail = client.get(f"/recipes/{recipe['id']}").text
+        assert db.lines(recipe["ingredients"])[0] in detail
+        assert db.lines(recipe["steps"])[0] in detail
 
 
 def test_TST_018_seeding_twice_adds_nothing_the_second_time(tmp_path):
@@ -70,11 +77,36 @@ def test_TST_022_the_seed_command_writes_to_the_configured_database(monkeypatch,
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DB_FILE", "recipebox.db")
 
-    seed_main()
+    assert seed_main() == 0
     assert "Seeded 3 demo recipes" in capsys.readouterr().out
     db_path = tmp_path / "recipebox.db"
     assert len(db.list_recipes(db_path)) == 3
 
-    seed_main()
+    assert seed_main() == 0
     assert "Nothing to do" in capsys.readouterr().out
     assert len(db.list_recipes(db_path)) == 3
+
+
+def test_TST_025_the_seed_refuses_the_home_database_by_default(monkeypatch, capsys, tmp_path):
+    """TST-025 — RVW-006: with DATA_DIR unset the command refuses instead of writing into ./data."""
+    monkeypatch.delenv("DATA_DIR", raising=False)
+    monkeypatch.delenv("DB_FILE", raising=False)
+    monkeypatch.chdir(tmp_path)  # the default ./data would be created here if the guard failed
+
+    assert seed_main() == 2
+
+    assert "Refusing to seed" in capsys.readouterr().out
+    assert not (tmp_path / "data" / "app.db").exists()
+
+
+def test_TST_026_one_bad_row_rolls_back_the_whole_seed(tmp_path):
+    """TST-026 — RVW-005: a failed insert leaves the table empty, so a re-run can still complete."""
+    path = tmp_path / "atomic.db"
+    db.init(path)
+    good = {"title": "A", "ingredients": "x", "steps": "y", "language": "tr"}
+    bad = {"title": "B", "ingredients": "y", "steps": "y", "language": None}  # NOT NULL, mid-transaction
+
+    with pytest.raises(sqlite3.IntegrityError):
+        db.add_recipes(path, [good, bad])
+
+    assert db.count_recipes(path) == 0

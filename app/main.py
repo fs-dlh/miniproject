@@ -13,42 +13,11 @@ from fastapi.templating import Jinja2Templates
 
 from app import db, settings
 from app.i18n import LABELS, RECIPE_LANGUAGES, UI_LANGUAGES
+from app.validation import InvalidRecipe, clean_recipe
 
 HERE = Path(__file__).parent
 COOKIE = "lang"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365
-RECIPE_LANGUAGE_CODES = ("tr", "en", "fr", "other")
-MAX_TITLE = 200
-
-
-class InvalidRecipe(Exception):
-    """A form field the server refuses; `key` names the message in LABELS."""
-
-    def __init__(self, key: str):
-        self.key = key
-
-
-def clean_recipe(title: str, ingredients: str, steps: str, language: str) -> dict:
-    """Validate what the form sent and normalise it: one entry per line, no blank lines."""
-    title = " ".join(title.split())
-    if not title:
-        raise InvalidRecipe("title_required")
-    if len(title) > MAX_TITLE:
-        raise InvalidRecipe("title_too_long")
-    ingredient_lines = db.lines(ingredients)
-    if not ingredient_lines:
-        raise InvalidRecipe("ingredients_required")
-    step_lines = db.lines(steps)
-    if not step_lines:
-        raise InvalidRecipe("steps_required")
-    if language not in RECIPE_LANGUAGE_CODES:
-        language = "other"
-    return {
-        "title": title,
-        "ingredients": "\n".join(ingredient_lines),
-        "steps": "\n".join(step_lines),
-        "language": language,
-    }
 
 
 def create_app(db_path: Path | None = None) -> FastAPI:

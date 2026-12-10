@@ -79,7 +79,8 @@ test tree that nothing checked.
 
 ### TST-033 — the public instance is reachable and keeps its data
 - **Level:** deploy · **Validates:** REQ-103
-- **File:** `tests/e2e/deploy_check.sh` (written with TASK-010) · **Decision:** DEC-007
+- **Status:** planned — written by TASK-010 in this same sprint (TST-034 allows that exemption for the current sprint only)
+- **File:** `tests/e2e/deploy_check.sh` · **Decision:** DEC-007
 - **Phase 1 `add`:** asserts `$PUBLIC_URL` answers **200 over HTTPS** and lists the three sample recipes, then
   creates one recipe titled `GSE probe <UTC timestamp>` and prints its id.
 - **Phase 2 `verify`:** after the operator redeploys, asserts the marker is still there, then deletes it.

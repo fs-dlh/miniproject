@@ -475,3 +475,32 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** agent, applied during a HIGH fix; disclosed here
+
+---
+
+## DEC-015 — REQ-101 criterion 2 is split, and it is not met
+
+- **Sprint:** 5
+- **Type:** requirement / scope clarification
+- **Tier:** Gate — it changes what a `Must` requirement's verdict means.
+- **Date:** 2026-12-10
+- **Activity:** /gse:fix (RVW-076)
+- **Branch:** gse/sprint-05/fix/rvw-076
+- **Decision:** `REQ-101` criterion 2 is split into **c2a** (the course container is built and run on the ARM64 course server — evidenced by TCP-012) and **c2b** (the home product runs natively on x86_64 with no Docker — the same claim as REQ-006 criterion 1, **unverified at 0/3**). **Criterion 2 as a whole is recorded as NOT met**; REQ-101's Delivery line says so.
+- **Context:** c2 was written as two claims in one sentence joined by "and". The sprint-4/5 record marked it PASS on the strength of `GSE-ARCH aarch64 Linux`, which is `platform.machine()` **inside the running container**: it proves running, never building, and says nothing about the home host. The verdict row restated the criterion as "builds and runs on ARM64", silently deleting the second clause.
+- **Options considered:** (a) split c2a/c2b and record c2 as unmet; (b) delete c2b as out of scope; (c) keep the compound wording and leave the PASS.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (delete c2b)** — excluded: it is the card's purpose (a working home product, no Docker) and REQ-006 already carries it; deleting the clause would make the requirement describe only the course exercise. **c (leave the PASS)** — excluded: it is a false statement about a `Must` requirement, and the whole review exists because such statements were found.
+- **Rationale:** splitting keeps both claims visible and testable without pretending either was observed. The consequence — a `Must` requirement with one unmet criterion — is the true state and must reach DELIVER's notes, not a rewritten sentence.
+- **Consequence horizon:**
+  - **Now:** REQ-101 is not "verified"; its c2b half waits for TASK-004. DELIVER's release notes carry it.
+  - **3 months:** if the home install happens, c2b closes and c2 becomes met without changing the requirement again.
+  - **1 year:** the record shows a methodology where splitting a compound criterion was safer than marking it green.
+- **Reversibility:** Low — wording and traceability only.
+- **Review trigger:** TASK-004 delivered (c2b observably true), or a sprint that retires REQ-006.
+- **Traces:**
+  - derives_from: [RVW-076, REQ-006]
+  - impacts: [REQ-101, TASK-010, TCP-012]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent, applied during a HIGH fix; disclosed here

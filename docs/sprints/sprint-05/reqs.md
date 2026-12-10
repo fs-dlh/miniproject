@@ -15,10 +15,11 @@ gse:
 
 # Requirements — Sprint 5 (seeded from sprint 4)
 
-Two of nine REQs changed this sprint, both from `deferred` to **scheduled for observation**: REQ-103 (public
-instance) and REQ-101 criterion 2 (ARM64 build). The host decision is **taken** — 2026-12-10, the deploy is
-TASK-010 and occupies 2 of the sprint's 3 points. DEC-009's test now falls at DELIVER: each is **verified**, or
-**retired with a DEC** if the cost Gate refuses a second time.
+Two of nine REQs changed this sprint: REQ-103 (public instance) is **verified by TCP-012**, and REQ-101's
+criterion 2 is **split** — c2a (the course image built and run on ARM64) is verified by the same record, while
+c2b (the home product natively on x86_64) is REQ-006 criterion 1 and remains **unverified at 0 of 3**. The
+compound wording is what let one clause's evidence stand for both (RVW-076). The deploy is TASK-010, 2 of the
+sprint's 3 points.
 
 **REQ-006 remains the open one:** the product's purpose has 0 of 3 criteria verified and no verifier scheduled
 this sprint (DEC-010 accepts that gap). TASK-004 carries the work and needs `implements: [REQ-006]` when it enters
@@ -137,18 +138,20 @@ a sprint.
 - **Feature:** deployment-limits
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 5 — criterion 2 is scheduled for observation this sprint: the deploy is TASK-010 and runs on the ARM64 host
+- **Changed:** sprint 5 — criterion 2 split into c2a (verified by TCP-012) and c2b (REQ-006 c1, unverified); the compound wording let a PASS on one clause stand for both (RVW-076)
 - **Type:** non-functional
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
 - **Target:**
   1. RSS ≤ 512 MB while serving, asserted in the container check.
-  2. The **course container** builds on the ARM64 course server (no cross-build, no multi-arch manifest). The home product runs natively on **x86_64** Linux with no Docker: the container is a course/test vehicle, never a runtime dependency of the delivered app.
+  2. **Two independent clauses, both required (RVW-076):**
+     - **c2a — course instance:** the course container is **built on the ARM64 course server** (no cross-build, no multi-arch manifest) and runs there. Observed by the deployment itself: the build happens on that host and the container reports its architecture.
+     - **c2b — home product:** runs **natively on x86_64** Linux with no Docker; the container is a course/test vehicle, never a runtime dependency of the delivered app. This is `REQ-006` criterion 1 and is **not verified** (0/3, accepted by DEC-010).
   3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` do — provided each publishes an aarch64 wheel.
-- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008); criterion 2 observed by the deploy itself in this sprint — the build happens on the ARM64 host and a serving URL is the evidence; criterion 3 by inspecting `uv.lock` per group.
+- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008). **c2a** observed in the deployment log (`GSE-ARCH aarch64 Linux`, emitted inside the container) — note that this proves *running* on ARM64, and the build is evidenced by the same deployment's build log, not by the container's architecture. **c2b** needs the home install (TASK-004) — a container URL cannot evidence it. Criterion 3 by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1) | criterion 2: TASK-010 deploy (sprint 5) | supersedes (—) | superseded_by (—)
-- **Delivery:** criteria 1 and 3 delivered; **criterion 2 scheduled** for sprint 5 (was deferred 2026-12-10, RVW-053)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1) | c2a: TCP-012 (TASK-010) | c2b: TASK-004 / REQ-006 c1 | supersedes (—) | superseded_by (—)
+- **Delivery:** criteria 1 and 3 delivered. **c2 is not met:** c2a verified 2026-12-10 (TCP-012); **c2b unverified** — it is REQ-006 criterion 1, 0 of 3, accepted by DEC-010. Recording "c2 delivered" was the defect RVW-076 named.
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
 ### REQ-102 — The test suite reports its coverage
@@ -192,7 +195,7 @@ a sprint.
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
-| REQ-101 | deployment-limits | 2 | TST-020 (c1); c2 = the deploy | TASK-010 (sprint 5) |
+| REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-012) |
 | REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool, deferred to 18:00) |
 | REQ-103 | public-instance | 4 | TST-033 (written; phases 1–2 run this sprint) | TASK-010 (sprint 5) |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1, to be written) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
@@ -210,10 +213,10 @@ Run for sprint 4 (Full mode; the Lightweight skips of sprints 2–3 are supersed
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |
 | Accessibility | REQ-002 c4 (target size), WCAG 3.1.2 (`lang` on foreign text, sprint 2) | no keyboard/screen-reader audit — accepted for scope |
 | Compatibility | REQ-101 (ARM64 course / x86_64 home), REQ-002 (360×640, 768×1024, 1280×800) | iOS WebKit untested (Chromium only) |
-| Deployment & operations | REQ-003 c4–c5, **REQ-101 c2, REQ-103** | both are verified this sprint by TASK-010, or retired per DEC-009 |
+| Deployment & operations | REQ-003 c4–c5, **REQ-101 c2a, REQ-103** | both verified by TCP-012. **REQ-101 c2b** (home product native x86_64) is not — it is REQ-006 c1, 0/3 under DEC-010 |
 
-**Two gaps remain, and only one is a gap:** REQ-103 has a **written verifier awaiting the deploy** (TST-033);
-REQ-006 has **none** (0/3, DEC-010 accepts it for this sprint).
+**One gap remains:** REQ-006 — including REQ-101 c2b, which is the same claim — has **no verifier and 0 of 3
+criteria met** (DEC-010 accepts it for this sprint). REQ-103 is verified by TCP-012 and is no longer a gap.
 
 ## Retired Requirements
 

@@ -35,6 +35,7 @@ out of five.** Everything else follows from artefacts that kept describing a spr
   unobserved since sprint 2.
 - **suggestion:** give REQ-101 c2 the same explicit `deferred` wording, drop TASK-010 from `plan.yaml.tasks`, add a
   Deferred bucket to the dashboard, and fix the matrix rows.
+- **status:** fixed · **resolution:** REQ-101 c2 carries `Delivery: deferred 2026-12-10`, `Measurement` says "not observable yet", the trace says "no verifier — deferred with TASK-010", and the matrix rows for REQ-101/REQ-103 say deferred. `plan.yaml` no longer lists TASK-010 as a task, its goal is rewritten, budget 1/3.
 
 ### RVW-054 — REQ-103 carries two `Status:` bullets, the second outside the enum
 - **severity:** HIGH · **perspective:** requirements-analyst, devil-advocate · **tags:** [AI-INTEGRITY] · **task:** TASK-010
@@ -45,6 +46,7 @@ out of five.** Everything else follows from artefacts that kept describing a spr
   `TST-020 + deploy` while REQ-103's own Measurement says TST-020 "is **not** evidence for this requirement".
 - **suggestion:** one `**Status:** approved`; express the deferral as a non-lifecycle field, with a DEC; fix the
   matrix row.
+- **status:** fixed · **resolution:** REQ-103 has one `Status: approved`; the deferral moved to `Delivery: deferred 2026-12-10`. REQ-102's duplicate `Changed:` removed. Matrix rows corrected. **The dashboard still has no deferred bucket — that is a plugin gap, recorded in compound, not patched here.**
 
 ### RVW-055 — TST-034 is satisfied by a comment
 - **severity:** HIGH · **perspective:** test-strategist (also code-reviewer, devil-advocate) · **task:** TASK-006
@@ -55,6 +57,7 @@ out of five.** Everything else follows from artefacts that kept describing a spr
   a `# TODO TST-037` comment anywhere satisfies the gate with no test written. RVW-019 asked for coverage a grep
   cannot fake; this gate certifies the grep.
 - **suggestion:** require a definition (`^def test_TST_0NN_`), exclude comment lines, and add a negative control.
+- **status:** fixed · **resolution:** TST-034 now requires a **definition**: a `def test_TST_NNN_…` name, a comment within 3 lines above a `def test_…`, or a `.sh` suite header. A comment alone no longer satisfies it. Manifest moved to `pyproject.toml → [tool.gse] declared_tsts`.
 
 ### RVW-056 — TST-034 skips in the image build, and three artefacts disagree about what CI runs
 - **severity:** HIGH · **perspective:** architect, devil-advocate · **task:** TASK-006 · **location:** `tests/test_policy.py:61`, `design.md:72`, `test-strategy.md:39`, DEC-008
@@ -64,6 +67,7 @@ out of five.** Everything else follows from artefacts that kept describing a spr
   says **27**, and reality is **29 passed + 2 skips**. TST-027 hit this same exclusion in sprint 3 and was fixed by
   moving its source into `pyproject.toml`; TST-034 repeats it in the harder direction, skipping instead of failing.
 - **suggestion:** either ship the file it needs or stop claiming it runs in CI; state one derived count.
+- **status:** fixed · **resolution:** TST-034 reads the manifest that ships, so it runs in the image; TST-037 (new) checks manifest ↔ strategies and skips with a stated reason where `docs/` is absent. Counts derived from a real `docker build`: 32 collected, 30 passed, 2 skipped, 90.83 % — DEC-008 and the strategy now carry that one number.
 
 ## MEDIUM
 
@@ -191,6 +195,6 @@ Regression: 30 passed / 91 % — identical to TCP-009; no cross-sprint regressio
 
 ## Verdict
 
-Both tasks go to `fixing`. RVW-053 and RVW-054 are the same defect from two sides — a deferral written into prose
+The four HIGHs are fixed and re-verified. RVW-053 and RVW-054 were the same defect from two sides — a deferral written into prose
 but not into the fields a gate reads, and an out-of-enum `Status:` I wrote myself. RVW-055/056 mean the sprint's one
-new structural guard is both fake-able and absent from CI. **19 HIGH/MEDIUM findings open.**
+new structural guard is both fake-able and absent from CI. **14 MEDIUM and 2 LOW findings open.**

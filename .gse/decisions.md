@@ -248,7 +248,8 @@ Consequences:
 - **Activity:** /gse:produce (TASK-010)
 - **Branch:** gse/sprint-04/chore/first-deploy
 - **Decision:** `pyproject.toml` carries `-m 'not visual'` in the global `addopts`, and Playwright lives in the `visual` dependency group, which `uv sync --frozen` in the image build does not install. The browser suite therefore never runs inside `TEST_CMD`.
-- **Context:** the advisor's ticket #1 warned that browser tests under `tests/` would run in the build with no browser installed. The exclusion existed since sprint 3 but no decision recorded it, which is exactly the gap the ticket named.
+- **Measured (docker build, 2026-12-10, RVW-056):** 32 collected — **30 passed, 2 skipped** (the visual module, and TST-037 which needs `docs/`), coverage 90.83 %. Locally: 31 passed, 1 skipped. Any other figure in this repository is stale.
+- **Context:** the advisor's ticket #1 warned that browser tests under `tests/` would run in the build with no browser installed. The exclusion itself is **DES-004** (sprint 3); this entry records the mechanism and the measured numbers, and corrects the earlier claim that no decision existed (RVW-061, still open on its tier).
 - **Options considered:** (a) exclude by marker + dependency group · (b) exclude by moving the suite outside `tests/` · (c) install a browser in the build.
 - **Chosen:** (a).
 - **Excluded alternative:** **c (install Chromium in the image)** — excluded: it adds ~130 MB and a download to a 205 MB course image, for tests that inspect layout, not deployment. **b (move the directory)** — works, but loses `pytest`'s own collection and the `tests/` convention STACK.md describes.

@@ -131,7 +131,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 - **Feature:** deployment-limits
 - **Status:** approved
 - **Since:** sprint 2
-- **Changed:** sprint 4 — criterion 2 is no longer deferred: the first deploy of this sprint is where it is observed
+- **Changed:** sprint 4 — criterion 2 stayed deferred: the first deploy was postponed (TASK-010 → sprint 5)
 - **Type:** non-functional
 - **Category:** portability / performance
 - **Metric:** resident memory while serving; the environment each instance is built for
@@ -139,9 +139,10 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
   1. RSS ≤ 512 MB while serving, asserted in the container check.
   2. The **course container** builds on the ARM64 course server (no cross-build, no multi-arch manifest). The home product runs natively on **x86_64** Linux with no Docker: the container is a course/test vehicle, never a runtime dependency of the delivered app.
   3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` do — provided each publishes an aarch64 wheel.
-- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008); criterion 2 observed at the first deploy in this sprint — the build happens on the ARM64 host, and a successful serve is the evidence; criterion 3 by inspecting `uv.lock` per group.
+- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008); criterion 2 **not observable yet** — it needs the deploy that was postponed; criterion 3 by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1) | criterion 2: TASK-010 deploy | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1 only) | criterion 2: **no verifier — deferred with TASK-010 (sprint 5)** | supersedes (—) | superseded_by (—)
+- **Delivery:** criteria 1 and 3 delivered; **criterion 2 deferred 2026-12-10** (RVW-053)
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
 ### REQ-102 — The test suite reports its coverage
@@ -173,7 +174,7 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 - **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
 - **Measurement:** **TST-033** — `tests/e2e/deploy_check.sh --base "$PUBLIC_URL"` (to be written with TASK-010): asserts 200 over HTTPS, the three sample titles, then a recipe added through the browser is still there after a redeploy. `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`.
 - **Priority:** Must
-- **Status:** **deferred** (2026-12-10) — the user declined to provision a paid Hetzner instance this sprint. TST-033 exists and its guards are proven; phases 1–2 await a deployed URL. Not delivered, not silently dropped.
+- **Delivery:** **deferred 2026-12-10** — the user declined to provision a paid Hetzner instance this sprint. TST-033 exists and its guards are written; phases 1–2 await a deployed URL. Not delivered, not silently dropped (RVW-054).
 - **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — to be written with TASK-010) | implements TASK-010 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope.
 
@@ -186,9 +187,9 @@ criterion 2 undecided → this sprint's deliverable; **REQ-006** added (home ins
 | REQ-003 | shared-store | 1 | TST-011, TST-012, TST-020 | TASK-003 ✅ (TCP-001) |
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
-| REQ-101 | deployment-limits | 2 | TST-020 + deploy | TASK-010 (sprint 4) |
+| REQ-101 | deployment-limits | 2 | TST-020 (c1 only) | c2 **no verifier — deferred** (TASK-010 → sprint 5) |
 | REQ-006 | home-instance | 4 | — (to be written with TASK-004) | TASK-004 (pool) |
-| REQ-103 | public-instance | 4 | TST-020 + deploy | TASK-010 (sprint 4) |
+| REQ-103 | public-instance | 4 | TST-033 (written, **not run**) | **deferred** with TASK-010 → sprint 5 |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1, to be written) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage
@@ -198,13 +199,13 @@ Run for sprint 4 (Full mode; the Lightweight skips of sprints 2–3 are supersed
 | Dimension | Covered by | Gap / action |
 |---|---|---|
 | Performance | REQ-101 c1 (RSS ≤ 512 MB, asserted) | no latency target — accepted: one user, LAN |
-| Reliability | REQ-103 (reachable, survives redeploy), REQ-006 c2 (survives a reboot) | **REQ-006 c2 has no verifier yet** — it arrives with TASK-004 |
+| Reliability | — | **REQ-103 deferred**, REQ-006 c1–c3 unverified (TASK-004, pool) |
 | Security | accepted risk, recorded in sprint-2 design § Security Notes: no auth, public demo holds sample data only | not an NFR because the card scopes it out |
-| Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 is false on disk today — TASK-006 makes it true |
+| Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 true on disk; TST-034 asserts it (fixed in RVW-055) |
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |
 | Accessibility | REQ-002 c4 (target size), WCAG 3.1.2 (`lang` on foreign text, sprint 2) | no keyboard/screen-reader audit — accepted for scope |
 | Compatibility | REQ-101 (ARM64 course / x86_64 home), REQ-002 (360×640, 768×1024, 1280×800) | iOS WebKit untested (Chromium only) |
-| Deployment & operations | REQ-003 c4–c5, REQ-101 c2, REQ-103 | c2 and REQ-103 both depend on the same optional deploy |
+| Deployment & operations | REQ-003 c4–c5 | **REQ-101 c2 and REQ-103 are both deferred** — they share the postponed deploy |
 
 **Two gaps this matrix surfaces, both untested:** availability of the home box (REQ-006 c2) and
 reachability of the public URL (REQ-103). Both are stated and neither has a verifier yet — that is the

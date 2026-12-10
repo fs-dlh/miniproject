@@ -55,38 +55,66 @@ def test_TST_032_playwright_stays_out_of_the_runtime_and_dev_groups():
     assert any("playwright" in dep for dep in visual), "playwright is no longer declared in the visual group"
 
 
-def test_TST_034_every_declared_tst_is_findable_in_the_test_tree():
-    """TST-034 — REQ-102 c1: a strategy cannot declare a TST the tree does not carry (RVW-019)."""
+def _defined_ids() -> set[str]:
+    """TST ids attached to an actual test definition — not merely mentioned in a file.
+
+    Two accepted shapes, both used in this project:
+      * the id is in the function name: `def test_TST_017_…`
+      * the id is in a comment within 3 lines above a `def test_…` line
+    Shell suites (`tests/e2e/*.sh`) are accepted when the id appears in their header, because the file
+    *is* the test.
+    """
+    found: set[str] = set()
+    tests_root = ROOT / "tests"
+
+    for path in tests_root.rglob("*.py"):
+        lines = path.read_text(errors="replace").splitlines()
+        for index, line in enumerate(lines):
+            match = re.match(r"\s*def (test_\w+)", line)
+            if not match:
+                continue
+            found |= {f"TST-{n}" for n in re.findall(r"TST_(\d{3})", match.group(1))}
+            for back in range(1, 4):
+                if index - back < 0:
+                    break
+                found |= set(re.findall(r"(TST-\d{3})", lines[index - back]))
+
+    for path in (tests_root / "e2e").glob("*.sh"):
+        header = "\n".join(path.read_text(errors="replace").splitlines()[:10])
+        found |= set(re.findall(r"(TST-\d{3})", header))
+
+    return found
+
+
+def test_TST_034_every_declared_tst_has_a_test_definition():
+    """TST-034 — REQ-102 c1: a declared TST must be backed by a test, not by a comment (RVW-055).
+
+    Reads `pyproject.toml -> [tool.gse] declared_tsts`, which ships with the image, so this runs in the
+    build too (RVW-056). TST-037 checks that the manifest matches the strategies.
+    """
+    declared = set(_pyproject()["tool"]["gse"]["declared_tsts"])
+    assert declared, "declared_tsts is empty — the manifest lost its content"
+
+    defined = _defined_ids()
+    missing = sorted(tst for tst in declared if tst not in defined)
+    assert not missing, (
+        f"declared in the manifest but backed by no test definition in tests/: {missing}"
+    )
+
+
+def test_TST_037_the_manifest_matches_the_strategies():
+    """TST-037 — REQ-102 c1: the shipped manifest and the strategies cannot drift apart (RVW-056)."""
     sprints = ROOT / "docs" / "sprints"
     if not sprints.exists():
-        pytest.skip("docs/ is excluded from the image build — nothing to check here")
+        pytest.skip("docs/ is excluded from the image build — TST-034 still runs there on the manifest")
 
-    # A TST may be declared "planned" while it is written later in the same sprint (TST-033 arrives with
-    # the deploy). That exemption is scoped to the current sprint only: a planned test in a delivered
-    # sprint's strategy is still a lie, and still fails here.
-    status = ROOT / ".gse" / "status.yaml"
-    current = None
-    if status.exists():
-        found = re.search(r"^current_sprint:\s*(\d+)", status.read_text(), re.M)
-        current = found.group(1) if found else None
+    declared = {m.group(1) for m in re.finditer(r"^### (TST-\d{3})", open_strategies(sprints), re.M)}
+    manifest = set(_pyproject()["tool"]["gse"]["declared_tsts"])
 
-    declared = set()
-    for strategy in sprints.glob("sprint-*/test-strategy.md"):
-        sprint = re.match(r"sprint-(\d+)", strategy.parent.name)
-        is_current = current is not None and sprint and sprint.group(1) == current
-        for block in re.split(r"^### ", strategy.read_text(), flags=re.M)[1:]:
-            tst = re.match(r"(TST-\d{3})", block)
-            if not tst:
-                continue
-            if is_current and "- **Status:** planned" in block:
-                continue
-            declared.add(tst.group(1))
-    assert declared, "no TST is declared in any strategy — the parser or the files are broken"
-
-    tree = "\n".join(
-        path.read_text(errors="replace")
-        for path in (ROOT / "tests").rglob("*")
-        if path.is_file() and path.suffix in {".py", ".sh"}
+    assert declared == manifest, (
+        f"strategies declare {sorted(declared - manifest)}, manifest has {sorted(manifest - declared)}"
     )
-    missing = sorted(tst for tst in declared if tst not in tree)
-    assert not missing, f"declared in a strategy but absent from tests/: {missing}"
+
+
+def open_strategies(sprints) -> str:
+    return "\n".join(p.read_text() for p in sorted(sprints.glob("sprint-*/test-strategy.md")))

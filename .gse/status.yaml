@@ -86,4 +86,4 @@ health:
   note: "Full mode, 8 dimensions. design_debt counts 4 open design-tagged findings; review_findings floors at 0 with 4 HIGH + 14 MEDIUM open."
 
 activity_start_sha: ""
-review_findings_open: 19   # sprint 4: 4 HIGH + 14 MEDIUM + 1 LOW open (RVW-053..071, 072)
+review_findings_open: 16   # sprint 4: 0 HIGH + 14 MEDIUM + 2 LOW open (RVW-057..072)

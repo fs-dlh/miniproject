@@ -35,9 +35,10 @@ a rung that runs against a host that is not the developer's machine.
   stop being specific ("recipe lost" vs "HTTPS not served"). Two scripts with one job each fail better.
 - **Revisit when:** the deploy check needs an API token to trigger the redeploy itself (DEC-007's trigger), or
   a fourth rung appears — at which point the manual gates should become one `make verify` entry point.
-- **CI:** the image build runs `TEST_CMD` verbatim — `uv run --frozen pytest -q --cov-fail-under=87` — i.e. the
-  27 integration + policy tests with the coverage floor. Everything else is manual and named in the release
-  notes. The image build executes roughly a quarter of the suite; that is a deliberate trade, not an oversight.
+- **CI:** the image build runs `TEST_CMD` verbatim — `uv run --frozen pytest -q --cov-fail-under=87`. Measured
+  with `docker build` on 2026-12-10 (RVW-056): **32 collected, 30 passed, 2 skipped, coverage 90.83 %** — the two
+  skips are the visual module and TST-037, which needs `docs/`. Locally the same command gives 31 passed, 1 skipped.
+  Everything else is manual and named in the release notes.
 
 ## Integration Tests
 
@@ -56,13 +57,18 @@ test tree that nothing checked.
 - **Checks:** `.gse/config.yaml → testing.coverage.minimum` and `Dockerfile ARG TEST_CMD` carry the same floor,
   and the floor is **not** in the global `addopts`.
 
-### TST-034 — every declared TST is findable in the test tree
+### TST-034 — every declared TST has a test definition
 - **Level:** policy · **Validates:** REQ-102 c1
-- **File:** `tests/test_policy.py` (written with TASK-006)
-- **Checks:** parses every `docs/sprints/*/test-strategy.md` for `### TST-NNN`, then asserts the literal id
-  appears under `tests/`. **It will fail when first written**: TST-001…016 are declared and absent, which is
-  exactly RVW-019 and exactly what TASK-006 fixes in the same sprint.
-- **Note:** this test is the reason the strategy can no longer *claim* coverage a grep cannot find.
+- **File:** `tests/test_policy.py::test_TST_034_every_declared_tst_has_a_test_definition`
+- **Checks:** reads `pyproject.toml → [tool.gse] declared_tsts` (which ships with the image) and asserts each
+  id is attached to an actual **definition** — a `def test_TST_NNN_…` name, or a comment immediately above a
+  `def test_…`, or the header of a `.sh` suite. A comment on its own no longer counts (RVW-055).
+
+### TST-037 — the shipped manifest matches the strategies
+- **Level:** policy · **Validates:** REQ-102 c1
+- **File:** `tests/test_policy.py::test_TST_037_the_manifest_matches_the_strategies`
+- **Checks:** the manifest and `docs/sprints/*/test-strategy.md` declare the same ids. Skips in the image
+  build, where `docs/` is excluded — and says so, instead of pretending (RVW-056).
 
 ## E2E Tests
 

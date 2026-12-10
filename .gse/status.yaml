@@ -60,7 +60,18 @@ task_status_snapshot:
   TASK-005: open
 
 health:
-  last_evaluated: null
-  note: "not evaluated yet — run /gse:health"
+  score: 73
+  last_computed: "2026-12-10T10:36:00Z"
+  dimensions:
+    requirements_coverage: 100   # 5/5 active REQs have at least one passing test
+    test_pass_rate: 100          # 19/19 (TCP-002)
+    design_debt: 70              # 2 open design/code divergences (RVW-012, RVW-016)
+    review_findings: 45          # 21 findings, 3 HIGH
+    complexity_budget: 100       # 3/3 points, on budget
+    traceability: 20             # 4 of 20 declared TSTs are referencable from test code
+    git_hygiene: 90              # clean tree, branches merged, main protected
+    ai_integrity: 60             # 3 AI-INTEGRITY findings, 1 fixed in this review
+  note: "Computed from this sprint's artefacts; the canonical /gse:health formula file was not read, so each value is the stated ratio, not a formula output."
 
 activity_start_sha: ""
+review_findings_open: 14   # HIGH+MEDIUM still open after RVW-001 was fixed

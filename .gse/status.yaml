@@ -88,23 +88,23 @@ task_status_snapshot:
   TASK-004: open
   TASK-010: done
 health:
-  score: 6.1
-  last_computed: '2026-12-10T14:37:49Z'
+  score: 8.3
+  last_computed: '2026-12-10T15:29:42Z'
   mode: full
   dimensions:
     requirements_coverage: 8.9
     test_pass_rate: 10.0
-    design_debt: 2.0
-    review_findings: 0.0
+    design_debt: 10.0
+    review_findings: 8.8
     complexity_budget: 3.3
     traceability: 7.5
-    git_hygiene: 10.0
-    ai_integrity: 7.0
+    git_hygiene: 8.0
+    ai_integrity: 10.0
   excluded: []
-  note: 'design_debt 10-(2 HIGH*2.0 + 4 MED*1.0); review_findings floored at 0 (1
-    CRIT + 5 HIGH + 18 MED open); traceability: TASK-010 fully traced, TASK-004 partial;
-    ai_integrity 0.4*(10-1.5*5)=1.0 + 0.3*10 + 0.3*10 test_pass_rate 10.0 is 31/31
-    *selected* at 4ad6abf; 68 visual deselected by design (DEC-008).'
+  note: 'Computed after the review closed (24/24 blocking fixed). ai_integrity 10.0
+    is formula-driven: zero OPEN [AI-INTEGRITY] findings, but five existed this sprint
+    and one was CRITICAL — the number measures residual risk, not the sprint''s history.
+    review_findings 8.8 counts 4 open LOW.'
 activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
 review_findings_open: 0
 updated: '2026-12-10T15:03:05Z'

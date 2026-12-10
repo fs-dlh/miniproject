@@ -50,13 +50,26 @@ tasks:
     branch: gse/sprint-05/chore/first-deploy
     branch_status: committed
   deferred_at: '2026-12-10T16:10:00Z'
-  review_findings_fixed: 1
+  review_findings_fixed: 2
   test_evidence:
     status: pass
     campaign: TCP-012
-    run_at: '2026-12-10T14:56:14Z'
+    run_at: '2026-12-10T15:00:07Z'
+    run_ended_at: '2026-12-10T15:00:13Z'
+    command: uv run --frozen pytest -q --cov-fail-under=87
+    commit: 4ad6abf
+    collected: 99
+    selected: 31
     passed: 31
-    total: 31
-    note: 31 passed, 68 deselected (-m 'not visual'), coverage 90.12 % at 7159a6d;
-      image build 30 passed, 2 skipped, 90.12 %. TST-033 phases 1-2 PASS against https://miniproject-v01.gse.streamtex.org
-      (TCP-012).
+    failed: 0
+    skipped: 0
+    deselected: 68
+    coverage_pct: 90.12
+    verifiers:
+      TST-033: phases 1-2 PASS — TCP-012 (deploy)
+      TST-020: TCP-008 (container check)
+    note: 31 of 31 selected tests passed; 68 visual tests were deselected by the project's
+      own addopts (-m 'not visual', DEC-008) and did not run — they are not passes.
+      In the image build the visual group is absent, so it collects 32 and reports
+      30 passed, 2 skipped. The two verifiers of this task's requirements are shell
+      suites (TST-033, TST-020), not pytest cases.

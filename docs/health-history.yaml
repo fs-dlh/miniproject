@@ -1,7 +1,7 @@
 gse:
   type: health-history
   created: "2026-12-10"
-  updated: "2026-12-10T11:02:00Z"
+  updated: "2026-12-10T11:40:00Z"
 sprints:
   - sprint: 1
     kind: adopted-baseline
@@ -9,8 +9,9 @@ sprints:
     note: "The state did not exist during sprint 1; no health was ever computed for it."
   - sprint: 2
     mode: lightweight
-    score: 9.1
+    score: 9.5
     test_pass_rate: 10.0
     review_findings: 8.5
-    git_hygiene: 8.7
-    note: "At close, after the feature branches were deleted and v0.1.0 tagged. 5 LOW findings remain open."
+    git_hygiene: 10.0
+    note: "Final value after the sprint-1 branches were deleted and the health state itself committed. Earlier computations of the same sprint: 9.1 (at delivery, 2 stale branches), 9.2 (branches deleted, 2 state files uncommitted)."
+    computed_after: [deliver, compound]

@@ -32,6 +32,9 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T14:20:00Z"
       notes: "Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points. TASK-001, TASK-008 and TASK-009 closed as bookkeeping."
+    - activity: review
+      completed_at: "2026-12-10T16:30:00Z"
+      notes: "7 reviewers, 20 findings (4 HIGH, 14 MEDIUM, 2 LOW). Deferral not propagated to REQ-101/plan/dashboard; REQ-103 out-of-enum Status; TST-034 fake-able and absent from CI."
     - activity: produce (partial)
       completed_at: "2026-12-10T16:10:00Z"
       notes: "TASK-006 delivered to review. TASK-010 deferred by user decision — artefact half landed (TST-033 + DEC-008), deploy needs a paid host."
@@ -47,7 +50,7 @@ workflow:
     - activity: reqs
       completed_at: "2026-12-10T14:50:00Z"
       notes: "9 active REQs: REQ-101 (ARM64 no longer deferred), REQ-006 home instance (Must; Docker is a course vehicle), REQ-103 public reachability, REQ-102 +1 criterion. Quality pass found 2 HIGH (criteria credited to verifiers that cannot observe them) — fixed, TST-033/TST-034 declared."
-  active: review
+  active: fix
   pending: [deliver]
   skipped:
     - activity: preview

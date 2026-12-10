@@ -41,7 +41,7 @@ tasks:
 - id: TASK-006
   title: Close the five LOW review findings (RVW-017..021)
   artefact_type: code
-  status: review
+  status: fixing
   sprint: 4
   origin: compound
   origin_ref: RVW-017
@@ -116,7 +116,7 @@ tasks:
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
   artefact_type: config
-  status: deferred
+  status: fixing
   sprint: 4
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1

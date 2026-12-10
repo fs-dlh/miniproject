@@ -1,1 +1,9 @@
 .env
+# added by the py stack
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+.env.*
+!.env.example
+*.log

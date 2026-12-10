@@ -39,7 +39,7 @@ None for now. I will seed the first 20 recipes from her screenshots for the home
 
 ## Technology
 
-Python 3.10+ (3.12 in the course image) + Flask + Jinja + SQLite (stdlib `sqlite3`), tested with pytest. Course: one ARM64 container, gunicorn, port 8000, `/data/app.db`, `/` answers 200, runtime well under 512 MB. Home: the same app runs natively on the old 1 GB machine, no Docker, under gunicorn (Linux) or waitress (Windows) with one worker; SQLite file in `./data`. Run it under a real WSGI server, not `python -m http.server` or the Flask dev server.
+Python 3.12 + FastAPI + Jinja2 + SQLite (stdlib `sqlite3`), tested with pytest, dependencies locked with `uv`. Course: one ARM64 container, uvicorn, port 8000, `/data/app.db`, `/` answers 200, runtime well under 512 MB. Home: the same app runs natively on the old 1 GB Linux machine, no Docker, under uvicorn with one worker; SQLite file in `./data`. Linux only — no Windows. Run it under a real ASGI server, not `python -m http.server` or the dev reload server.
 
 SQLite, not DuckDB: embedded in Python, row-oriented for CRUD, a few MB of cache; DuckDB is columnar analytics, defaults to 80% of RAM as its memory limit, and ships 64-bit builds only — wrong tool for a 20-recipe app on 1 GB. The same code runs two ways: at home on the LAN, no login, real recipes (the home LAN is trusted); on the course server, public URL, sample recipes only. The public demo is writable by anyone with the URL; it holds sample data only, never personal recipes. Recipes are stored in the language they are written in; the UI labels switch; no automatic translation. One service, no external API, no secret. Phone-first responsive CSS: viewport meta, fluid layout, 16px+ body text, tap targets at least 44×44 px; tested at 360×640, 768×1024 and 1280×800 with no horizontal scroll. Server-rendered pages, no JS framework.
 
@@ -52,7 +52,7 @@ Before the demo: "Pancakes" (English), "Soupe à l'oignon" (French) and "Mercime
 3. 1:15–2:00 — Open the same URL in a second window (or phone); refresh → "Nohut yemeği" is there. Multi-device, no login.
 4. 2:00–2:45 — Search "nohut" → only "Nohut yemeği"; search "panc" → only "Pancakes"; open "Nohut yemeği"; show it at 360×640 (phone) and 768×1024 (tablet) with no horizontal scroll and 44×44 px tap targets; switch the UI to French, then Turkish; labels change, recipe text stays.
 5. 2:45–3:15 — Edit and delete; reload; mention SQLite in `/data` (course) or `./data` (home) survives a restart/redeploy.
-6. 3:15–4:45 — One GSE-One Gate: when she said "multi-device", I changed the architecture from localStorage to Flask + SQLite in `/data`; I cut photos, shopping list, categories and linked translations. Show the advisor ticket and my decision.
+6. 3:15–4:45 — One GSE-One Gate: when she said "multi-device", I changed the architecture from localStorage to a server (FastAPI) + SQLite in `/data`; I cut photos, shopping list, categories and linked translations. Show the advisor ticket and my decision.
 7. 4:45–5:45 — One lesson: "Multi-device is a server + database decision, not a sync feature. One container + SQLite in `/data`; the home instance is LAN-only, the public course URL is a sample-data demo. Network placement is the security boundary."
 8. 5:45–6:00 — Close: what is next in the backlog (photos, import, sharing) and the four requirements that stayed.
 

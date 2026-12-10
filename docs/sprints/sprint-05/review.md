@@ -133,6 +133,7 @@ are not in doubt.
 
 ### RVW-087 [MEDIUM] — Cross-site POSTs are accepted, and a partial deletion is now permanent
 - severity: MEDIUM · perspective: security-auditor
+- status: fixed · fixed_by_commit: 9cedfca
 - location: `app/main.py:145`
 - finding: `POST /recipes/{id}/delete` and `POST /recipes` accept cross-site form submissions (no Origin/Referer check, no token, sequential ids). Because `/data` is now persistent and `seed.py` refills only a completely empty table, deleting one demo row is permanent — and every future `deploy_check add` then fails on the missing sample title, a permanent false negative against REQ-103's only verifier.
 - suggestion: reject state-changing requests whose `Origin` is not the app's base URL; or disable the delete route under an env flag on the demo instance.
@@ -152,6 +153,7 @@ are not in doubt.
 
 ### RVW-090 [MEDIUM] — The deployment configuration is not in the repository
 - severity: MEDIUM · perspective: architect
+- status: fixed · fixed_by_commit: 9cedfca
 - location: `Dockerfile:13-15`, `docs/project.md:42`
 - finding: "the course server keeps only /data across deployments" is asserted in the Dockerfile and enforced nowhere in the repo; the persistent volume and the post-deployment command exist only in Coolify (recorded in a TCP that will be archived). A rebuild from the repo alone yields an instance that silently loses data on its next redeploy — the exact defect found today.
 - suggestion: commit the deployment configuration declaratively and diff the live setting against it at DELIVER; correct the Dockerfile claim.
@@ -165,6 +167,7 @@ are not in doubt.
 
 ### RVW-092 [MEDIUM] — The post-deploy seed contradicts DEC-004 and can suppress the probe
 - severity: MEDIUM · perspectives: architect, code-reviewer
+- status: fixed · fixed_by_commit: 9cedfca
 - location: `.gse/decisions.md` DEC-004, `seed.py:74`, post-deployment command
 - finding: DEC-004 says "seeding home never happens implicitly"; the course instance now seeds on every deploy. `seed.py` restores the demo when the table is *entirely* empty, so a fully emptied box resurrects on the next deploy — untested (TST-035 pins 2-of-3, nothing pins 0-of-3) and unrecorded. The command chains with `&&`, so a seed failure silently suppresses the `GSE-ARCH`/`GSE-MEM` lines REQ-101 depends on.
 - suggestion: amend DEC-004 with the scope split (deployment seeds; home never does), accept the resurrection case explicitly, pin 0-of-3, and separate the probe from the seed with `;` or a subshell.

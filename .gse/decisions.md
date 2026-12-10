@@ -207,3 +207,32 @@ Consequences:
   criterion 2 and REQ-103.
 - `docs/project.md § Technology` now says this in one sentence, so a reader cannot infer that the home
   instance needs Docker.
+
+---
+
+## DEC-007 — TST-033 is a two-phase operator script, not an automated redeploy
+
+- **Sprint:** 4
+- **Type:** architectural
+- **Tier:** Gate
+- **Date:** 2026-12-10
+- **Activity:** /gse:design
+- **Branch:** gse/sprint-04/integration
+- **Decision:** `tests/e2e/deploy_check.sh` verifies REQ-103 in two invocations — `add` (assert HTTPS 200 + the three sample titles, create a marker recipe) and `verify` (assert the marker survived the redeploy, then delete it). It refuses a non-HTTPS URL and any loopback/RFC1918 host.
+- **Context:** REQ-103 says a recipe added through the browser survives a redeploy. The only existing container check speaks plain HTTP to localhost, so it cannot observe this. The redeploy must happen between the write and the read.
+- **Options considered:** (A) two-phase script · (B) pytest + Playwright with an env-held marker id · (C) one-shot script driving the Coolify API.
+- **Chosen:** A.
+- **Excluded alternative:** **C (Coolify API)** — excluded because it introduces an API token secret for one check per delivery, and the token would be the most privileged credential in a project that otherwise holds none. **B (pytest + Playwright)** — closer to the card's "through the browser", but it adds a marker-id env var and a browser dependency to the deploy path for no extra assurance: the app is server-rendered, so an HTTP POST and a browser form reach the same handler.
+- **Rationale:** the script mirrors the existing `container_check.sh` shape (assert, print, exit non-zero), needs no new dependency, and makes the operator-triggered redeploy visible in the delivery record instead of hiding it in a poll loop.
+- **Consequence horizon:**
+  - **Now:** a delivery needs two commands and a redeploy between them; the phase boundary is documented in the release notes.
+  - **3 months:** if deploys become frequent, the two phases can be joined by a CI job that redeploys and then runs `verify` — the interface does not change.
+  - **1 year:** the same script serves any host (course, a future VPS), because the target is a variable and the guards make a wrong target fail loudly.
+- **Reversibility:** Low cost — a shell script; the decision is one file and one line in the strategy.
+- **Review trigger:** the first delivery where the redeploy step is forgotten, or the first Coolify token the project legitimately needs for another purpose.
+- **Traces:**
+  - derives_from: [REQ-103]
+  - impacts: [TASK-010, DES-006]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

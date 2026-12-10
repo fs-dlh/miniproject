@@ -32,11 +32,14 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T14:20:00Z"
       notes: "Sprint 4 opened in Full mode (DEC-006): TASK-010 + TASK-006, 3/3 points. TASK-001, TASK-008 and TASK-009 closed as bookkeeping."
+    - activity: design
+      completed_at: "2026-12-10T15:05:00Z"
+      notes: "design.md + DES-006/007 + DEC-007: the deploy check is a two-phase script that refuses non-HTTPS and private hosts; TST-034 is a policy test. Security pass run inline (one shell script, one policy test)."
     - activity: reqs
       completed_at: "2026-12-10T14:50:00Z"
       notes: "9 active REQs: REQ-101 (ARM64 no longer deferred), REQ-006 home instance (Must; Docker is a course vehicle), REQ-103 public reachability, REQ-102 +1 criterion. Quality pass found 2 HIGH (criteria credited to verifiers that cannot observe them) — fixed, TST-033/TST-034 declared."
-  active: design
-  pending: [preview, tests, produce, review, deliver]
+  active: preview
+  pending: [tests, produce, review, deliver]
   skipped:
     - activity: collect
       reason: "PLAN was invoked directly. The inventory was refreshed minutes earlier by /gse:health (8 dimensions, traceability 5.8) and the pool was re-read in the same turn. Recorded as a deviation, not silently."

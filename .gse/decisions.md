@@ -236,3 +236,32 @@ Consequences:
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+---
+
+## DEC-008 — The browser suite is excluded from the image build by marker
+
+- **Sprint:** 4
+- **Type:** architectural
+- **Tier:** Inform
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-010)
+- **Branch:** gse/sprint-04/chore/first-deploy
+- **Decision:** `pyproject.toml` carries `-m 'not visual'` in the global `addopts`, and Playwright lives in the `visual` dependency group, which `uv sync --frozen` in the image build does not install. The browser suite therefore never runs inside `TEST_CMD`.
+- **Context:** the advisor's ticket #1 warned that browser tests under `tests/` would run in the build with no browser installed. The exclusion existed since sprint 3 but no decision recorded it, which is exactly the gap the ticket named.
+- **Options considered:** (a) exclude by marker + dependency group · (b) exclude by moving the suite outside `tests/` · (c) install a browser in the build.
+- **Chosen:** (a).
+- **Excluded alternative:** **c (install Chromium in the image)** — excluded: it adds ~130 MB and a download to a 205 MB course image, for tests that inspect layout, not deployment. **b (move the directory)** — works, but loses `pytest`'s own collection and the `tests/` convention STACK.md describes.
+- **Rationale:** the marker is explicit and greppable, the group keeps the dependency out of the image, and `TST-032` fails if Playwright ever appears in the runtime or dev group — so the exclusion cannot silently rot.
+- **Consequence horizon:**
+  - **Now:** the image build runs 30 tests; the visual suite is a manual pre-DELIVER gate.
+  - **3 months:** if a browser ever becomes necessary in CI, it belongs in a separate job, not in the image.
+  - **1 year:** the same marker keeps the door open for a scheduling change without touching the tests.
+- **Reversibility:** Low cost — one option in `addopts`.
+- **Review trigger:** a visual regression that reaches production, or a CI provider that runs browsers cheaply.
+- **Traces:**
+  - derives_from: [advisor ticket #1, TASK-010]
+  - impacts: [TST-028, TST-029, TST-030, TST-031, TST-032]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** agent (Inform — the exclusion already existed; this records it)

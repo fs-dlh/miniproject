@@ -57,7 +57,7 @@
     <span class="muted">GSE-One Dashboard &mdash; web &mdash; lightweight mode</span>
   </div>
   <div class="header-right">
-    <div>Updated: 2026-12-10 12:34:52</div>
+    <div>Updated: 2026-12-10 12:40:24</div>
     <button class="refresh-btn" onclick="location.reload()">Refresh</button>
     <div class="muted" style="margin-top:4px">Auto-refresh every 30s</div>
   </div>
@@ -108,7 +108,7 @@
       <li class="pending">Design</li>
       <li class="done">Test Strategy</li>
       <li class="pending">Production (2/8 tasks)</li>
-      <li class="pending">Review (<span class="badge" style="background:#9b59b6">AI-INTEGRITY: 5</span> )</li>
+      <li class="done">Review (<span class="badge" style="background:#9b59b6">AI-INTEGRITY: 6</span> )</li>
       <li class="pending">Capitalization (COMPOUND)</li>
     </ul>
   </div>
@@ -117,8 +117,9 @@
     <div class="card-title">Sprint Workflow <span class="muted">(lightweight mode · active)</span></div>
     <ul class="checklist">
       <li class="done">plan</li>
+      <li class="done">review</li>
       <li class="done">reqs</li>
-      <li class="active">produce <span class="muted">(active)</span></li>
+      <li class="active">fix <span class="muted">(active)</span></li>
       <li class="pending">deliver</li>
       <li class="skipped">preview <span class="muted">(skipped — Sprint 3 adds no UI: a coverage gate and a visual-check harness. The screens are unchanged since the 2026-12-10 manual review at three viewports.)</span></li>
     </ul>
@@ -137,7 +138,7 @@
   <!-- Quality -->
   <div class="card">
     <div class="card-title">Quality</div>
-    <div class="metric"><span class="metric-label">Review Findings</span><span class="metric-value"><span class="badge" style="background:#9b59b6">AI-INTEGRITY: 5</span> </span></div>
+    <div class="metric"><span class="metric-label">Review Findings</span><span class="metric-value"><span class="badge" style="background:#9b59b6">AI-INTEGRITY: 6</span> </span></div>
     <div class="metric"><span class="metric-label">Test Reports</span><span class="metric-value">5</span></div>
     <div class="metric"><span class="metric-label">Test Strategy</span><span class="metric-value">Yes</span></div>
     <div class="metric"><span class="metric-label">REQS &rarr; TESTS</span><span class="metric-value">7/7 REQs with a test</span></div>
@@ -147,7 +148,7 @@
   <div class="card">
     <div class="card-title">Version Control</div>
     <div class="metric"><span class="metric-label">Active Branches</span><span class="metric-value">4</span></div>
-    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">c7d3849 gse(sprint-03/test): visual claims measure</span></div>
+    <div class="metric"><span class="metric-label">Last Commit</span><span class="metric-value" style="font-size:0.8em">2d070f3 gse(sprint-03): close production — both ta</span></div>
     <div class="metric"><span class="metric-label">Tags</span><span class="metric-value">v0.1.0, gse-backup/sprint-02-integration-deleted, gse-backup/sprint-02-chore-container-verify-deleted</span></div>
     <div class="metric"><span class="metric-label">Sprint History</span><span class="metric-value">3 active, 0 archived</span></div>
   </div>
@@ -158,10 +159,10 @@
     new Chart(document.getElementById('healthRadar'), {
       type: 'radar',
       data: {
-        labels: ["Test Pass Rate", "Review Findings", "Git Hygiene"],
+        labels: ["Test Pass Rate", "Git Hygiene"],
         datasets: [{
           label: 'Health Score',
-          data: [10.0, 8.5, 10.0],
+          data: [10.0, 9.7],
           fill: true,
           backgroundColor: 'rgba(52, 152, 219, 0.2)',
           borderColor: 'rgba(52, 152, 219, 1)',

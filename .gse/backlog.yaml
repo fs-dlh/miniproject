@@ -36,7 +36,7 @@ tasks:
   - id: TASK-005
     title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
     artefact_type: test
-    status: review
+    status: fixing
     sprint: 3
     origin: assess
     origin_ref: GAP-06
@@ -72,7 +72,7 @@ tasks:
   - id: TASK-007
     title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
     artefact_type: test
-    status: review
+    status: fixing
     sprint: 3
     origin: compound
     origin_ref: section-2

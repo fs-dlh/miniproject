@@ -31,12 +31,15 @@ workflow:
     - activity: plan
       completed_at: "2026-12-10T11:50:00Z"
       notes: "Sprint 3 opened: TASK-005 + TASK-007 (3 pts). Home install (TASK-004) parked until 18:00 — the user is at the course, not at the home machine."
-  active: reqs
-  pending: [produce, deliver]
+    - activity: reqs
+      completed_at: "2026-12-10T11:58:00Z"
+      notes: "REQ-101 restated for three machines (DEC-005); REQ-102 added (coverage floor 60%) so TASK-005 has a requirement to trace to."
+  active: produce
+  pending: [deliver]
   skipped: []
 
 coherence:
-  last_evaluated: "2026-12-10T11:50:00Z"
+  last_evaluated: "2026-12-10T11:58:00Z"
   scope_changes: []
   alerts: []
 

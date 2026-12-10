@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 3
 current_phase: LC01
-last_activity: plan
-last_activity_timestamp: "2026-12-10T11:50:00Z"
+last_activity: reqs
+last_activity_timestamp: "2026-12-10T11:58:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -36,6 +36,10 @@ activity_history:
     completed_at: "2026-12-10T11:50:00Z"
     sprint: 3
     notes: "Sprint 3 opened (PLN-002): TASK-005 coverage + TASK-007 visual automation, 3 pts. Home install deferred to 18:00."
+  - activity: reqs
+    completed_at: "2026-12-10T11:58:00Z"
+    sprint: 3
+    notes: "7 active REQs: REQ-101 changed (three-machine deployment), REQ-102 added (coverage ≥ 60%)."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
 sessions_without_progress: 0
 task_status_snapshot:

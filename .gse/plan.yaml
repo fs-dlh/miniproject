@@ -46,9 +46,8 @@ workflow:
     notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
       TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
       adopted.'
-  active: preview
+  active: tests
   pending:
-  - tests
   - produce
   - review
   - deliver
@@ -60,6 +59,12 @@ workflow:
   - activity: assess
     reason: 'Same session: sprint 4''s alignment.md carried the gap analysis; the
       one open gap (REQ-006 0/3, REQ-103 deferred) is the sprint''s subject.'
+  - activity: preview
+    reason: 'No code change this sprint: `git diff a9c7a3f..HEAD -- app/ tests/visual/`
+      is empty — TASK-010 deploys the existing build to a new host. The screens were
+      measured in a browser in sprints 3-4 (TCP-005/007: 5 routes x 3 languages x
+      3 viewports). Unlike sprint 4, this reason is verifiable by an empty diff, not
+      by a description of the sprint.'
 coherence:
   last_evaluated: '2026-12-10T18:05:00Z'
   scope_changes:

@@ -6,8 +6,8 @@ gse:
 project: RecipeBox
 current_sprint: 5
 current_phase: LC01
-last_activity: review
-last_activity_timestamp: "2026-12-10T15:45:00Z"
+last_activity: preview
+last_activity_timestamp: "2026-12-10T18:45:00Z"
 
 # Sprint 1 is the ADOPTED BASELINE, not a planned sprint. The card, the stack and the app were
 # written before any GSE state existed; this sprint records them as they are. There is deliberately
@@ -32,6 +32,10 @@ sprints:
         notes: "Profile rewritten in the canonical schema; all 13 dimensions resolved (4 confirmed inferences, 9 answered)."
 
 activity_history:
+  - activity: preview
+    completed_at: "2026-12-10T18:45:00Z"
+    sprint: 5
+    notes: "Skipped (standard): empty diff under app/ — TASK-010 deploys the existing build. UX heuristic pass skipped with it."
   - activity: design
     completed_at: "2026-12-10T18:40:00Z"
     sprint: 5

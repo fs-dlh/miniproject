@@ -47,6 +47,7 @@ are not in doubt.
 
 ### RVW-075 [HIGH] — "Rejected, not downgraded" has no enforcer
 - severity: HIGH · perspective: architect
+- status: fixed · fixed_by_commit: 273400d
 - location: `design.md:43`, `.gse/decisions.md` DEC-011
 - finding: no script, test or gate reads the deploy record; the fields appear only in prose. The same actor deploys and certifies, and phase 2 deletes the marker it proved, so the claim can never be re-derived. DEC-011 rejected "trust the operator's word" and then built a form of it with more columns.
 - suggestion: add a test that parses the TCP and fails on a missing/misordered field or equal container values, run as a DELIVER guardrail; keep the post-deploy `Nothing to do` seed line as the machine-produced witness.

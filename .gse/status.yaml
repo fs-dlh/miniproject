@@ -47,7 +47,11 @@ activity_history:
   - activity: produce
     completed_at: "2026-12-10T12:20:00Z"
     sprint: 3
-    notes: "TASK-007 to review: 20 browser checks (TCP-005); found the brand link at 95x29px and fixed it."
+    notes: "TASK-007 to review: browser harness (now 68 cases, TCP-007); found the brand link at 95x29px and fixed it."
+  - activity: compound
+    completed_at: "2026-12-10T13:45:00Z"
+    sprint: 3
+    notes: "10 observations in 5 themes; local export only. Delivered tasks archived; ARC 0 (no seeding in Lightweight)."
 # First session after adoption: no snapshot existed, so the counter starts at 0.
 sessions_without_progress: 0
 task_status_snapshot:

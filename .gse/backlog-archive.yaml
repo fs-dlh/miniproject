@@ -59,3 +59,56 @@ tasks:
       derives_from: [GAP-02, GAP-05]
       implements: [REQ-003, REQ-101]
     created: "2026-12-10"
+
+  - id: TASK-005
+    title: "Coverage run and test evidence for the sprint (pytest-cov, then docs/sprints test report)"
+    artefact_type: test
+    status: delivered
+    completed_at: "2026-12-10T13:05:00Z"
+    delivered_at: "2026-12-10T13:30:00Z"
+    sprint: 3
+    origin: assess
+    origin_ref: GAP-06
+    complexity: 1
+    review_findings_fixed: 9
+    release: v0.1.1
+    git:
+      branch: "gse/sprint-03/test/coverage-evidence"
+      branch_status: deleted
+    test_evidence:
+      status: pass
+      campaign: TCP-007
+      run_at: "2026-12-10T12:17:34Z"
+      passed: 27
+      total: 27
+      coverage: 90.39
+    traces:
+      derives_from: [GAP-06]
+      implements: [REQ-102]
+    created: "2026-12-10"
+
+  - id: TASK-007
+    title: "Automate the visual claims: 44 px tap targets and no horizontal scroll at three viewports"
+    artefact_type: test
+    status: delivered
+    completed_at: "2026-12-10T13:05:00Z"
+    delivered_at: "2026-12-10T13:30:00Z"
+    sprint: 3
+    origin: compound
+    origin_ref: section-2
+    complexity: 2
+    review_findings_fixed: 10
+    release: v0.1.1
+    git:
+      branch: "gse/sprint-03/test/visual-automation"
+      branch_status: deleted
+    test_evidence:
+      status: pass
+      campaign: TCP-007
+      run_at: "2026-12-10T12:17:34Z"
+      passed: 68
+      total: 68
+    traces:
+      derives_from: [REQ-002]
+      implements: [REQ-002, REQ-004]
+    created: "2026-12-10"

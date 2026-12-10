@@ -60,6 +60,7 @@ are not in doubt.
 
 ### RVW-077 [HIGH] — Anonymous, unthrottled, unbounded writes now land on a persistent volume
 - severity: HIGH · perspective: security-auditor
+- status: fixed · fixed_by_commit: bc84354
 - location: `app/main.py:83`, `app/validation.py:25`, `app/db.py:62`
 - finding: `POST /recipes` is anonymous and caps only the title; ingredients and steps are unbounded and there is no row cap. One client looping large POSTs can fill `/data` — now a volume shared with the whole course host — or OOM the container at 512 MiB; each restart then re-indexes the whole table. Before DEC-012 a redeploy discarded the container layer, so the consequence is new.
 - suggestion: cap field sizes and the row count, limit the request body, rate-limit per IP, alert on volume size, and guard the startup reindex behind a migration flag.

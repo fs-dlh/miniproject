@@ -34,11 +34,11 @@ tasks:
   origin_ref: https://github.com/fs-dlh/miniproject/issues/1
   github_issue: 1
   complexity: 2
-  note: 'Deployed to the shared course instance: https://miniproject-learner01.gse.streamtex.org
-    (commit d178069). TST-033 phases 1-2 PASS with a container swap between them (…T141753
-    → …T141856); REQ-101 c2 observed aarch64, c1 re-measured 52.1 MiB. Two deployment-layer
-    defects found and fixed under DEC-012: no persistent /data (the DB would have
-    died on redeploy) and nothing seeding the instance. Evidence: TCP-011.'
+  note: 'Deployed to the shared course instance: https://miniproject-v01.gse.streamtex.org
+    (commit 7159a6d). TST-033 phases 1-2 PASS with a container swap between them,
+    phase timestamps captured; REQ-101 c2a aarch64 observed, c1 52.1 MiB at startup.
+    DEC-012 fixes two deployment-layer defects; DEC-013 records the learner-id correction
+    and the removal of the superseded deployment. Evidence: TCP-012.'
   traces:
     derives_from:
     - REQ-101
@@ -53,9 +53,10 @@ tasks:
   review_findings_fixed: 6
   test_evidence:
     status: pass
-    campaign: TCP-011
-    run_at: '2026-12-10T14:27:41Z'
+    campaign: TCP-012
+    run_at: '2026-12-10T14:56:14Z'
     passed: 31
     total: 31
-    note: 31 passed, 68 deselected (-m 'not visual'), coverage 90.12 % at 73aba33.
-      TST-033 phases 1-2 PASS against https://miniproject-learner01.gse.streamtex.org.
+    note: 31 passed, 68 deselected (-m 'not visual'), coverage 90.12 % at 7159a6d;
+      image build 30 passed, 2 skipped, 90.12 %. TST-033 phases 1-2 PASS against https://miniproject-v01.gse.streamtex.org
+      (TCP-012).

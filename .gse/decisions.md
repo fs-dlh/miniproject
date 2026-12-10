@@ -383,3 +383,32 @@ Consequences:
   - supersedes: []
 - **Status:** accepted — **confirmed by the user on 2026-12-10** after post-hoc disclosure at PRODUCE closure
 - **Decided by:** agent, applied before the Gate; confirmed by user
+
+---
+
+## DEC-013 — Learner id corrected to v01; the deployment is recreated, not renamed
+
+- **Sprint:** 5
+- **Type:** infrastructure / configuration
+- **Tier:** Gate — destructive (an application was deleted). The user chose it explicitly.
+- **Date:** 2026-12-10
+- **Activity:** /gse:produce (TASK-010 repair)
+- **Branch:** gse/sprint-05/chore/fix-deploy-id
+- **Decision:** `DEPLOY_USER` was `learner01` when the first deployment was made; the user corrected it to `v01`. The deployment was **recreated** as `miniproject-v01`, TST-033 was re-run against it with phase timestamps captured (TCP-012), and the old application `miniproject-learner01` (`w7wmzwtsjroppcbcbytbgtqp`) was deleted.
+- **Context:** a Coolify app's hostname is derived from `{project}-{DEPLOY_USER}` at creation. A rename of the key does not rename a running app, so the evidence record pointed at a host that no longer matched the configuration. Rewriting TCP-011 to say `v01` would have made the evidence describe a deployment that never happened there — the defect class this sprint's review raised 24 findings about — so the evidence was superseded, not edited.
+- **Options considered:** (a) redeploy as `v01` and delete the old app; (b) redeploy and keep both; (c) keep `learner01` and record the mismatch.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (keep both)** — excluded: two apps serving the same demo under two ids on a shared course host invites an instructor to grade the wrong one, and `--training-reap` keys on learner ids. **c (keep the old id)** — excluded: the id is the user's, not the agent's; a permanent mismatch between configuration and artefact is worse than one controlled redeploy.
+- **Rationale:** the configuration is the source of truth for a deployment, so the deployment follows it. The old record stays intact and is marked superseded — the project keeps both the fact and the correction.
+- **Consequence horizon:**
+  - **Now:** one live instance at `miniproject-v01`; the old URL answers 503; an intermediate `learnerv01` was never created.
+  - **3 months:** if the key changes again, the same cycle applies: redeploy, re-verify, supersede — not rename.
+  - **1 year:** the record shows a deployment that was replaced because its identity was wrong, which is the kind of thing a renamed-in-place record would have hidden.
+- **Reversibility:** the old app is gone with its volume (sample data only). Recreating it is one deploy.
+- **Review trigger:** any future change to `DEPLOY_USER` after a deployment exists.
+- **Traces:**
+  - derives_from: [TASK-010, DEC-012]
+  - impacts: [TCP-011, TCP-012, REQ-103]
+  - supersedes: []
+- **Status:** accepted
+- **Decided by:** user

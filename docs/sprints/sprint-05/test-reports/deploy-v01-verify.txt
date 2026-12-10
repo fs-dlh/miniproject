@@ -1,0 +1,4 @@
+== phase 2: marker 4 must be exactly 'GSE probe 2026-12-10T14:52:55Z' after the redeploy ==
+PHASE_AT=2026-12-10T14:53:44Z
+PASS: the marker survived the redeploy (REQ-103)
+PASS: marker removed

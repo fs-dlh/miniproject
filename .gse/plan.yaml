@@ -77,7 +77,7 @@ workflow:
       ''tests'' first would have restated the file. Inform-tier: the planned order
       was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
 coherence:
-  last_evaluated: '2026-12-10T14:37:49Z'
+  last_evaluated: '2026-12-10T14:56:14Z'
   scope_changes:
   - timestamp: '2026-12-10T18:05:00Z'
     trigger: plan
@@ -93,6 +93,11 @@ coherence:
     trigger: review
     description: 24 HIGH+CRITICAL+MEDIUM findings -> fix inserted before deliver
     budget_impact: +0 pts (repair of TASK-010)
+  - timestamp: '2026-12-10T14:56:14Z'
+    trigger: user-request
+    description: 'DEPLOY_USER corrected (learner01 -> v01): instance redeployed, evidence
+      superseded by TCP-012, old app removed'
+    budget_impact: +0 pts
   alerts:
   - type: velocity_risk
     raised_at: '2026-12-10T18:05:00Z'

@@ -1,0 +1,7 @@
+== phase 1: https://miniproject-v01.gse.streamtex.org ==
+PHASE_AT=2026-12-10T14:52:55Z
+PASS: the public instance answers 200 over HTTPS and lists the sample recipes
+MARKER_ID=4
+MARKER=GSE probe 2026-12-10T14:52:55Z
+PASS: marker created — redeploy, then run:
+  PUBLIC_URL=https://miniproject-v01.gse.streamtex.org MARKER_ID=4 MARKER="GSE probe 2026-12-10T14:52:55Z" ./tests/e2e/deploy_check.sh verify

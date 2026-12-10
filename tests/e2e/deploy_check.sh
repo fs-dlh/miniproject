@@ -112,6 +112,7 @@ delete_marker() {
 case "$PHASE" in
   add)
     echo "== phase 1: $PUBLIC_URL =="
+    echo "PHASE_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     [ "$(fetch_or_fail "/")" = "200" ] || fail "GET / did not answer 200 over HTTPS"
 
     IFS='|' read -ra titles <<<"$EXPECTED_TITLES"
@@ -141,6 +142,7 @@ case "$PHASE" in
   verify)
     require_marker
     echo "== phase 2: marker $MARKER_ID must be exactly '$MARKER' after the redeploy =="
+    echo "PHASE_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     if is_our_marker; then
       echo "PASS: the marker survived the redeploy (REQ-103)"
       MARKER_CREATED=0        # ownership proven; delete below, not in the trap

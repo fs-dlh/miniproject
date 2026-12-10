@@ -54,7 +54,39 @@ def test_TST_019_seed_leaves_a_database_with_recipes_alone(tmp_path):
 
     recipes = db.list_recipes(path)
     assert [r["title"] for r in recipes] == ["Annemin nohutu"]
-    assert not any(r["title"] in {d["title"] for d in DEMO_RECIPES} for r in recipes)
+
+
+def test_TST_035_a_half_emptied_demo_is_not_restored(tmp_path):
+    """TST-035 — REQ-005 / DEC-004: the boundary the rationale names — 2 of 3 demo recipes left.
+
+    A re-run must add nothing, so a visitor who deletes one sample cannot be surprised by its return.
+    """
+    path = tmp_path / "partial.db"
+    db.init(path)
+    seed(path)
+    survivor = db.list_recipes(path)[0]
+    db.delete_recipe(path, survivor["id"])
+
+    assert seed(path) == 0
+    assert db.count_recipes(path) == 2
+    assert survivor["title"] not in [r["title"] for r in db.list_recipes(path)]
+
+
+def test_TST_036_an_invalid_demo_fixture_fails_loudly(monkeypatch, tmp_path):
+    """TST-036 — RVW-017: the seed validates its fixtures, so a bad one cannot enter the table."""
+    import seed as seed_module
+
+    monkeypatch.setattr(
+        seed_module, "DEMO_RECIPES", [{"title": "  ", "ingredients": "x", "steps": "y", "language": "tr"}]
+    )
+    path = tmp_path / "bad.db"
+    db.init(path)
+
+    with pytest.raises(SystemExit) as exit_info:
+        seed_module.seed(path)
+
+    assert "title_required" in str(exit_info.value)
+    assert db.count_recipes(path) == 0
 
 
 def test_TST_021_the_course_and_home_instances_resolve_different_files(monkeypatch, tmp_path):

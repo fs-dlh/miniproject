@@ -6,6 +6,8 @@ TST-032 — Playwright stays out of the runtime and dev groups, so it cannot ent
 
 import re
 import tomllib
+
+import pytest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,3 +53,40 @@ def test_TST_032_playwright_stays_out_of_the_runtime_and_dev_groups():
     assert not any("playwright" in dep for dep in runtime), "playwright is a runtime dependency"
     assert not any("playwright" in dep for dep in dev), "playwright is in the dev group, so the image gets it"
     assert any("playwright" in dep for dep in visual), "playwright is no longer declared in the visual group"
+
+
+def test_TST_034_every_declared_tst_is_findable_in_the_test_tree():
+    """TST-034 — REQ-102 c1: a strategy cannot declare a TST the tree does not carry (RVW-019)."""
+    sprints = ROOT / "docs" / "sprints"
+    if not sprints.exists():
+        pytest.skip("docs/ is excluded from the image build — nothing to check here")
+
+    # A TST may be declared "planned" while it is written later in the same sprint (TST-033 arrives with
+    # the deploy). That exemption is scoped to the current sprint only: a planned test in a delivered
+    # sprint's strategy is still a lie, and still fails here.
+    status = ROOT / ".gse" / "status.yaml"
+    current = None
+    if status.exists():
+        found = re.search(r"^current_sprint:\s*(\d+)", status.read_text(), re.M)
+        current = found.group(1) if found else None
+
+    declared = set()
+    for strategy in sprints.glob("sprint-*/test-strategy.md"):
+        sprint = re.match(r"sprint-(\d+)", strategy.parent.name)
+        is_current = current is not None and sprint and sprint.group(1) == current
+        for block in re.split(r"^### ", strategy.read_text(), flags=re.M)[1:]:
+            tst = re.match(r"(TST-\d{3})", block)
+            if not tst:
+                continue
+            if is_current and "- **Status:** planned" in block:
+                continue
+            declared.add(tst.group(1))
+    assert declared, "no TST is declared in any strategy — the parser or the files are broken"
+
+    tree = "\n".join(
+        path.read_text(errors="replace")
+        for path in (ROOT / "tests").rglob("*")
+        if path.is_file() and path.suffix in {".py", ".sh"}
+    )
+    missing = sorted(tst for tst in declared if tst not in tree)
+    assert not missing, f"declared in a strategy but absent from tests/: {missing}"

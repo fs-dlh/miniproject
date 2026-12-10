@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from app import db, settings
+from app.validation import InvalidRecipe, clean_recipe
 
 DEMO_RECIPES = [
     {
@@ -49,9 +50,24 @@ DEMO_RECIPES = [
 ]
 
 
+def checked_recipes() -> list[dict]:
+    """The demo fixtures, run through the form's own validation (RVW-017).
+
+    A bad fixture must fail loudly at seed time rather than enter the shared table unvalidated: without this
+    the seed was a second write path with no title limit, no line normalisation and no language whitelist.
+    """
+    checked = []
+    for index, recipe in enumerate(DEMO_RECIPES, start=1):
+        try:
+            checked.append(clean_recipe(**recipe))
+        except InvalidRecipe as invalid:
+            raise SystemExit(f"demo recipe #{index} is invalid: {invalid.key} — fix seed.py") from invalid
+    return checked
+
+
 def seed(path: Path) -> int:
     """Insert the demo recipes when the table is empty; return how many rows were added."""
-    return db.add_recipes(path, DEMO_RECIPES, only_if_empty=True)
+    return db.add_recipes(path, checked_recipes(), only_if_empty=True)
 
 
 def main(argv: list[str] | None = None) -> int:

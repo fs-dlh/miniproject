@@ -100,4 +100,44 @@ tasks:
     - REQ-003
     - REQ-101
   created: '2026-12-10'
+- id: TASK-012
+  title: 'Search misses dotless "ı" when the stored text has a capital "I" (advisor
+    #3)'
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/3
+  github_issue: 3
+  complexity: 2
+  note: 'Advisor ticket #3. `fold()` maps capital `I` to `i` but leaves lowercase
+    `ı` alone, so a recipe stored with a capital I is unfindable by a query typed
+    with `ı` — a real defect in DEC-002''s folding claim, distinct from the `İ` case
+    fixed by RVW-002.'
+  traces:
+    derives_from:
+    - REQ-002
+    implements:
+    - REQ-002
+  created: '2026-12-10T15:36:44Z'
+- id: TASK-013
+  title: 'Record the corrected deploy premise in the card, not only in DEC-009 (advisor
+    #4)'
+  artefact_type: doc
+  status: open
+  sprint: null
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/4
+  github_issue: 4
+  complexity: 1
+  note: 'Advisor ticket #4. The plan risk said the deploy needed a paid host; it did
+    not. DEC-009 carries a correction block and DEC-013 the learner-id fix, but `docs/project.md`
+    still describes the old assumption. One-paragraph fix so the card and the journal
+    agree.'
+  traces:
+    derives_from:
+    - DEC-009
+    implements:
+    - REQ-103
+  created: '2026-12-10T15:36:44Z'
 updated: '2026-12-10T15:03:05Z'

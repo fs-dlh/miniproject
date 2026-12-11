@@ -159,8 +159,8 @@ tasks:
 - id: TASK-015
   title: Propose recipes for selected ingredients, ranked by match
   artefact_type: code
-  status: open
-  sprint: null
+  status: planned
+  sprint: 6
   origin: end-user
   origin_ref: INT-002
   complexity: 2
@@ -171,6 +171,9 @@ tasks:
     derives_from:
     - INT-002
   created: '2026-12-11T08:55:34Z'
+  git:
+    branch: gse/sprint-06/feat/propose-recipes
+    branch_status: planned
 - id: TASK-016
   title: Recipe cost calculation, after a decision on the ingredient data model
   artefact_type: code
@@ -203,4 +206,26 @@ tasks:
     derives_from:
     - INT-002
   created: '2026-12-11T08:55:34Z'
+- id: TASK-018
+  title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
+  artefact_type: config
+  status: planned
+  sprint: 6
+  origin: advisor
+  origin_ref: https://github.com/fs-dlh/miniproject/issues/5
+  github_issue: 5
+  complexity: 1
+  note: 'Advisor #5, verified: the live instance runs 7ddc3cd and accepts a POST with
+    a foreign Origin (303), while v0.1.3 (9cedfca) refuses it with 403. Redeploy,
+    re-run TST-033, record the new deployment, and correct any claim that described
+    the tag as if it described the running app.'
+  traces:
+    derives_from:
+    - PLN-004
+    implements:
+    - REQ-103
+  created: '2026-12-11T09:05:25Z'
+  git:
+    branch: gse/sprint-06/chore/redeploy-v0.1.3
+    branch_status: planned
 updated: '2026-12-10T15:03:05Z'

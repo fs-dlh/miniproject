@@ -610,3 +610,53 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
   - supersedes: []
 - **Status:** accepted
 - **Decided by:** user
+
+---
+
+## DEC-019 — Advisor ticket #5 accepted: the deployment must match the release
+
+- **Sprint:** 6
+- **Type:** deployment / record integrity
+- **Tier:** Gate — it spends one of three sprint points. The user accepted it explicitly.
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan --strategic (Step 0.4 — Advisor Tickets)
+- **Decision:** accept advisor ticket #5 as `TASK-018` (1 point) and schedule it in sprint 6: redeploy `main`, re-run TST-033, record the new deployment.
+- **Context:** the advisor compared `v0.1.3` with the public instance. The tag contains the CSRF fix (`9cedfca`); the deployment runs `7ddc3cd`, one commit earlier. Verified independently: a `POST` with `Origin: https://evil.example` is **refused with 403 locally** and **accepted with 303 on the live instance**. The release notes therefore describe the tag correctly and the running application incorrectly — nothing compared the two.
+- **Options considered:** (a) accept and redeploy now; (b) keep it in the pool; (c) decline and leave the note.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (keep in the pool)** — excluded: the demo is the only artefact a visitor sees, and it contradicts the release note; every week it stays open makes the discrepancy more visible than the fix. **c (decline)** — excluded: the finding is correct and reproducible.
+- **Rationale:** a release claim and a deployment are two records, and no mechanism compared them. The cheap repair is to make them agree; the durable repair is a check (candidate for the next compound).
+- **Consequence horizon:**
+  - **Now:** one point of three spent; the demo and the tag will agree.
+  - **3 months:** unless a check is added, the same drift recurs at the next delivery that is not followed by a deploy.
+  - **1 year:** the project has a release/deployment consistency check, or a documented decision that the demo is always one sprint behind.
+- **Reversibility:** High — it is a deploy.
+- **Review trigger:** the next delivery whose tag is not deployed within the same sprint.
+- **Traces:** derives_from: [advisor #5]; impacts: [TASK-018, REQ-103, release notes]; supersedes: [].
+- **Status:** accepted
+- **Decided by:** user
+
+---
+
+## DEC-020 — REQ-006 deferred a third time, with a hard trigger
+
+- **Sprint:** 6
+- **Type:** requirement priority
+- **Tier:** Gate — it overrides DEC-010's own review trigger. The user chose it explicitly at sprint planning.
+- **Date:** 2026-12-11
+- **Activity:** /gse:plan --strategic
+- **Decision:** sprint 6 delivers `TASK-018` (redeploy) and `TASK-015` (propose recipes from ingredients). **`TASK-004` — the home instance — is not in sprint 6**, so REQ-006 is deferred a third time. **Sprint 7 must either deliver TASK-004 or retire REQ-006 with a DEC.** No fourth deferral.
+- **Context:** REQ-006 is the card's purpose ("run at home, on the LAN, without Docker") and sits at **0 of 3 criteria** after two sprints. DEC-010 accepted the gap for sprint 5 and named sprint 6 as the decision point. At sprint 6 planning the user chose one of the four new end-user requests over it. That is a legitimate product choice — a demo that does something new is visible, and the home install is not — but it must not happen quietly, which is exactly what DEC-010's trigger existed to prevent.
+- **Options considered:** (a) schedule TASK-004 in sprint 6 and postpone all four new requests; (b) deliver a new request now and bind the next sprint to TASK-004 or retirement; (c) retire REQ-006 now.
+- **Chosen:** (b).
+- **Excluded alternative:** **c (retire now)** — excluded: the requirement is still wanted, and retiring it to unblock a planning slot would delete the product's purpose from the record to make the dashboard look finished. **a (schedule it now)** — excluded on the user's decision, recorded as such; the cost is one more sprint without the product's own requirement.
+- **Rationale:** a deferral with a counter and a consequence is a decision; a deferral with neither is drift. The counter now reads 3.
+- **Consequence horizon:**
+  - **Now:** sprint 6 ships a visible feature and keeps the demo honest; REQ-006 stays 0/3.
+  - **3 months:** if TASK-004 is not built in sprint 7, this project will have five sprints of methodology and a demo, and no product — the outcome the card exists to prevent.
+  - **1 year:** DEC-020 is the point a reader can check: either TASK-004 was delivered in sprint 7, or REQ-006 was retired on purpose. Nothing in between.
+- **Reversibility:** Low — once sprint 7 passes, "we will get to it" stops being credible.
+- **Review trigger:** sprint 7 planning. If TASK-004 is not selected, this DEC converts to a retirement, not a fourth deferral.
+- **Traces:** derives_from: [DEC-010, REQ-006]; impacts: [TASK-004, PLN-005]; supersedes: [].
+- **Status:** accepted
+- **Decided by:** user (scope) — recorded by the agent with its consequence

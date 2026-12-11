@@ -1,24 +1,36 @@
-id: PLN-004
-sprint: 5
+id: PLN-005
+sprint: 6
 mode: full
-status: completed
-goal: 'Put the app online. Provision the host, run the first ARM64 deploy, and execute
-  TST-033''s two phases against the real URL — the only way REQ-103 and REQ-101 criterion
-  2 stop being deferred.
+status: active
+goal: 'Make the demo match the release, and let a cook propose a meal from what is
+  already in the cupboard. Redeploy main so the public instance stops contradicting
+  v0.1.3, then ship "propose recipes from selected ingredients" — the one new end-user
+  request that needs no new data and no cloud.
 
   '
 tasks:
-- id: TASK-010
+- id: TASK-018
   order: 1
-  title: First deploy on the course server (ARM64) + run TST-033 phases 1–2
+  title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
+  complexity: 1
+  branch: gse/sprint-06/chore/redeploy-v0.1.3
+  note: The live instance runs 7ddc3cd and accepts a foreign-Origin POST (303); v0.1.3
+    refuses it (403). Redeploy, re-run TST-033, record the deployment.
+- id: TASK-015
+  order: 2
+  title: Propose recipes for selected ingredients, ranked by match
   complexity: 2
-  branch: gse/sprint-05/chore/first-deploy
-  note: Artefact half already delivered in sprint 4 (TST-033 + DEC-008). This sprint
-    runs it.
+  branch: gse/sprint-06/feat/propose-recipes
+  note: 'Taken WITHOUT TASK-014: the minimal ingredient normalisation (strip quantities
+    and units, singularise) is implemented here, and TASK-014 later reuses it for
+    the search filter. Recorded as a resequencing in coherence.scope_changes rather
+    than pretending the dependency disappeared.
+
+    '
 budget:
   total: 3
-  consumed: 2
-  remaining: 1
+  consumed: 0
+  remaining: 3
 workflow:
   expected:
   - collect
@@ -33,96 +45,68 @@ workflow:
   - deliver
   completed:
   - activity: plan
-    completed_at: '2026-12-10T13:54:14Z'
-    notes: 'Sprint 5 opened (PLN-004) in Full mode: TASK-010 deploy, 2 of 3 points.
-      TASK-001/008/009 archived as closed-as-moot. Seeded folder docs/sprints/sprint-05
-      adopted.'
-  - activity: reqs
-    completed_at: '2026-12-10T13:58:39Z'
-    notes: 9 REQs approved. REQ-101 c2 and REQ-103 flipped from deferred to scheduled
-      for this sprint; REQ-006 accepted unverified by DEC-010; REQ-102 duplicate Changed
-      removed and criterion 1 restated to the manifest/definition contract.
-  - activity: design
-    completed_at: '2026-12-10T14:00:51Z'
-    notes: 'DES-009/DES-010 + DEC-011: a deploy is evidenced by before/after image
-      and container ids in the TCP; a PASS alone is not evidence. Security pass inline.'
-  - activity: produce
-    completed_at: '2026-12-10T14:22:57Z'
-    notes: 'TASK-010: deploy + TST-033 phases 1-2 PASS; REQ-103 verified, REQ-101
-      c1/c2 observed; DEC-012 fixes two deployment-layer defects. Evidence TCP-011.'
-  - activity: review
-    completed_at: '2026-12-10T14:38:30Z'
-    notes: 28 findings (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW); 5 AI-INTEGRITY. The
-      deploy works; the record of it does not. TASK-010 -> fixing.
-  - activity: fix
-    completed_at: '2026-12-10T15:28:32Z'
-    notes: 24 blocking findings fixed across five passes; TASK-010 -> done. 4 LOW
-      remain.
-  active: deliver
-  pending: []
+    completed_at: '2026-12-11T09:08:06Z'
+    notes: 'PLN-005 opened: TASK-018 redeploy (1) + TASK-015 propose recipes (2) =
+      3 of 3 points. Advisor #5 accepted into the sprint (DEC-019). REQ-006 deferred
+      a third time — DEC-020 fixes a hard trigger for sprint 7.'
+  active: reqs
+  pending:
+  - design
+  - preview
+  - tests
+  - produce
+  - review
+  - deliver
   skipped:
   - activity: collect
-    reason: PLAN invoked directly. /gse:health ran minutes earlier (8 dimensions,
-      traceability 6.0) and the alignment report from sprint 4 was displayed — recorded
-      as a substitute, not a silent skip.
+    reason: PLAN invoked directly. No new external source exists this sprint; sprint
+      5's release, alignment report and the end-user intake (INT-002) were read instead.
+      Third sprint running with this substitution — recorded, not smoothed over.
   - activity: assess
-    reason: 'Same session: sprint 4''s alignment.md carried the gap analysis; the
-      one open gap (REQ-006 0/3, REQ-103 deferred) is the sprint''s subject.'
-  - activity: preview
-    reason: 'No code change this sprint: `git diff a9c7a3f..HEAD -- app/ tests/visual/`
-      is empty — TASK-010 deploys the existing build to a new host. The screens were
-      measured in a browser in sprints 3-4 (TCP-005/007: 5 routes x 3 languages x
-      3 viewports). Unlike sprint 4, this reason is verifiable by an empty diff, not
-      by a description of the sprint.'
-  - activity: tests
-    reason: 'Test strategy carried unchanged from sprint 4 and already declares the
-      deploy level and TST-033; sprint 5 adds no test, it runs an existing one. Executing
-      ''tests'' first would have restated the file. Inform-tier: the planned order
-      was tests → produce, and the verifier ran inside PRODUCE instead (TCP-011).'
+    reason: 'Same session: the intake document (INT-002) is itself the gap analysis
+      for the four new requests, and sprint 5''s alignment.md carries the requirement-to-test
+      state.'
 coherence:
-  last_evaluated: '2026-12-10T15:28:32Z'
+  last_evaluated: '2026-12-11T09:08:06Z'
   scope_changes:
-  - timestamp: '2026-12-10T13:54:14Z'
+  - timestamp: '2026-12-11T09:08:06Z'
     trigger: plan
-    description: Carryover TASK-010 included (was deferred from sprint 4); TASK-001,
-      TASK-008, TASK-009 archived as closed-as-moot
-    budget_impact: +2 pts
-  - timestamp: '2026-12-10T14:22:57Z'
-    trigger: produce
-    description: TASK-010 delivered; two deployment-layer settings added under DEC-012
-      (persistent /data, post-deploy seed+probe). No app, REQ, DES or TST changed.
-    budget_impact: +0 pts (same task)
-  - timestamp: '2026-12-10T14:38:30Z'
-    trigger: review
-    description: 24 HIGH+CRITICAL+MEDIUM findings -> fix inserted before deliver
-    budget_impact: +0 pts (repair of TASK-010)
-  - timestamp: '2026-12-10T14:56:14Z'
-    trigger: user-request
-    description: 'DEPLOY_USER corrected (learner01 -> v01): instance redeployed, evidence
-      superseded by TCP-012, old app removed'
-    budget_impact: +0 pts
+    description: 'Sprint 6 selected TASK-018 (1) + TASK-015 (2). TASK-015 resequenced
+      ahead of TASK-014: it carries the minimal normaliser that TASK-014 will reuse.'
+    budget_impact: 0 (within 3)
+  - timestamp: '2026-12-11T09:08:06Z'
+    trigger: advisor
+    description: 'Advisor #5 accepted as TASK-018 (DEC-019) — the deployment, not
+      the tag, must match the release notes.'
+    budget_impact: +1 pt
+  - timestamp: '2026-12-11T09:08:06Z'
+    trigger: plan
+    description: 'REQ-006 (home instance) deferred a third time: the user chose the
+      new request over TASK-004. DEC-020 replaces DEC-010''s trigger with a hard one.'
+    budget_impact: '0'
   alerts:
+  - type: requirements_gap
+    raised_at: '2026-12-11T09:08:06Z'
+    note: 'REQ-006 is 0 of 3 for the third sprint. DEC-020: sprint 7 must deliver
+      it or retire it. Choosing new features again while the card''s purpose is unbuilt
+      is the largest open risk in the project.'
   - type: velocity_risk
-    raised_at: '2026-12-10T13:54:14Z'
-    note: Sprint 4 delivered 1 of 3 points. This sprint is 2 of 3 — deliberately below
-      the ceiling, because a first deploy is an unknown, not an estimate.
+    raised_at: '2026-12-11T09:08:06Z'
+    note: Sprint 5 planned 3 and delivered 2. TASK-015 is a new feature with an unknown
+      normalisation cost; 2 points is an estimate, not a measurement.
 risks:
-- description: The deploy targets a SHARED course Coolify instance with a token that
-    grants full access to it; the app becomes publicly reachable at {project-name}-{DEPLOY_USER}.gse.streamtex.org.
-  mitigation: 'No purchase is needed — this corrects the sprint-4 assumption (DEC-009
-    correction). The credential stays in the local dotenv file (gitignored, never
-    echoed). Name-scoping is a convention, not a control (RVW-089): the token reaches
-    every app and every write addresses /applications/{uuid} with the uuid as input,
-    so one wrong uuid patches, redeploys or destroys a peer''s app. Before any write,
-    GET /applications/{uuid} and abort unless its fqdn and deploy_user match. The
-    public demo holds sample data only, by design.'
-- description: The first ARM64 build may fail on the server even though the x86_64
-    build passes.
-  mitigation: The Dockerfile is architecture-agnostic and every dependency is pure
-    Python or has an aarch64 wheel (REQ-101 c3). A failure is the observation REQ-101
-    c2 has been waiting for.
-- description: The public demo is writable; TST-033 writes and deletes a real row.
-  mitigation: The script proves ownership before deleting and refuses non-global hosts;
-    a failed run cleans up its own marker.
-created: '2026-12-10T13:54:14Z'
-updated: '2026-12-10T15:35:47Z'
+- description: TASK-015's matching quality depends on ingredient normalisation, which
+    is open-ended (egg/eggs, 2 eggs, 200 g flour).
+  mitigation: Scope it to a documented rule set — strip a leading quantity+unit, case-fold,
+    singularise English plurals — and stop there. Anything beyond it becomes TASK-014's
+    job, not this sprint's.
+- description: The redeploy rebuilds from main and may surface drift the local tests
+    cannot see (the demo carries live sample data edited by visitors).
+  mitigation: Re-run TST-033 phases 1-2 after deploying and confirm the three sample
+    titles are intact; the volume survives by design (DEC-012).
+- description: REQ-006 is deferred again; the product's own purpose stays unbuilt
+    while the demo grows features.
+  mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
+    REQ-006 with a DEC.'
+created: '2026-12-11T09:08:06Z'
+updated: '2026-12-11T09:10:18Z'

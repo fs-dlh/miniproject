@@ -233,7 +233,7 @@ tasks:
 - id: TASK-018
   title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
   artefact_type: config
-  status: planned
+  status: review
   sprint: 6
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/5
@@ -257,7 +257,21 @@ tasks:
   created: '2026-12-11T09:05:25Z'
   git:
     branch: gse/sprint-06/chore/redeploy-v0.1.3
-    branch_status: planned
+    branch_status: committed
+  test_evidence:
+    status: pass
+    campaign: TCP-016
+    run_at: '2026-12-11T09:58:41Z'
+    command: ./tests/e2e/deploy_check.sh add|verify (+ TST-045 probe)
+    commit: bb9e117
+    passed: 2
+    total: 2
+    verifiers:
+      TST-033: phases 1-2 PASS
+      TST-045: foreign-Origin write refused 403 (was 404)
+      TST-038: record accepted
+    note: First attempt (aidhfkb0) failed on TASK-015 red tests and was rolled back;
+      after the order swap the same deploy succeeded.
 - id: TASK-019
   title: Canonical ingredient vocabulary with per-language aliases (unblocks cross-language)
   artefact_type: design

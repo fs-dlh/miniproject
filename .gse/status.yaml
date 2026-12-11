@@ -4,8 +4,8 @@ gse:
 project: RecipeBox
 current_sprint: 6
 current_phase: LC01
-last_activity: plan
-last_activity_timestamp: '2026-12-11T09:10:18Z'
+last_activity: reqs
+last_activity_timestamp: '2026-12-11T09:20:44Z'
 sprints:
   '1':
     kind: adopted-baseline
@@ -46,6 +46,7 @@ task_status_snapshot:
   TASK-016: open
   TASK-017: open
   TASK-018: planned
+  TASK-019: open
 health:
   score: 8.6
   last_computed: '2026-12-10T15:35:47Z'

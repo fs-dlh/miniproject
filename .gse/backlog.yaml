@@ -147,11 +147,10 @@ tasks:
   sprint: null
   origin: end-user
   origin_ref: INT-002
-  complexity: 2
-  note: 'Request #1. Search already matches ingredients via search_text (REQ-002 c2,
-    TST-008), so this is the refinement: an ingredient-only filter and normalised
-    matching (egg/eggs/2 eggs). It also builds the canonical-ingredient groundwork
-    items 15-17 need.'
+  complexity: 3
+  note: 'Request #1, scoped by OQ-002: ingredient filter **with normalised matching**
+    (case-fold, strip leading quantity+unit, singularise). Builds the shared normaliser
+    TASK-015/016/017 reuse.'
   traces:
     derives_from:
     - INT-002
@@ -166,10 +165,15 @@ tasks:
   complexity: 2
   note: 'Request #3. Match a set of selected ingredients against each recipe, show
     the best fits and what is missing. No new data, no external service. Depends on
-    the normalisation from TASK-014.'
+    the normalisation from TASK-014. Acceptance criteria live in REQ-007 (six, including
+    the total ranking order and the closed normalisation rule set) and REQ-104 (the
+    performance bound at MAX_RECIPES).'
   traces:
     derives_from:
     - INT-002
+    implements:
+    - REQ-007
+    - REQ-104
   created: '2026-12-11T08:55:34Z'
   git:
     branch: gse/sprint-06/feat/propose-recipes
@@ -197,11 +201,9 @@ tasks:
   sprint: null
   origin: end-user
   origin_ref: INT-002
-  complexity: 3
-  note: 'Request #2. Similarity by shared ingredients is easy; cross-language matching
-    (flour / farine) needs a canonical ingredient with per-language aliases, or an
-    external translation service that contradicts the card. Blocked on OQ-003 and
-    OQ-006.'
+  complexity: 2
+  note: 'Request #2, scoped by OQ-003: **same-language** similarity by shared ingredients.
+    The cross-language half moved to TASK-019, which needs the vocabulary.'
   traces:
     derives_from:
     - INT-002
@@ -218,7 +220,9 @@ tasks:
   note: 'Advisor #5, verified: the live instance runs 7ddc3cd and accepts a POST with
     a foreign Origin (303), while v0.1.3 (9cedfca) refuses it with 403. Redeploy,
     re-run TST-033, record the new deployment, and correct any claim that described
-    the tag as if it described the running app.'
+    the tag as if it described the running app. Also adds the live foreign-Origin
+    probe to deploy_check.sh (REQ-103 c3), so the advisor''s observation is re-checked
+    against the host, not just in-process.'
   traces:
     derives_from:
     - PLN-004
@@ -228,4 +232,19 @@ tasks:
   git:
     branch: gse/sprint-06/chore/redeploy-v0.1.3
     branch_status: planned
+- id: TASK-019
+  title: Canonical ingredient vocabulary with per-language aliases (unblocks cross-language)
+  artefact_type: design
+  status: open
+  sprint: null
+  origin: end-user
+  origin_ref: INT-002
+  complexity: 3
+  note: 'Created by OQ-003: cross-language similarity (flour / farine / un) needs
+    a canonical ingredient with aliases, not better search. Blocked on OQ-006 (data
+    model) in DESIGN.'
+  traces:
+    derives_from:
+    - INT-002
+  created: '2026-12-11T09:15:17Z'
 updated: '2026-12-10T15:03:05Z'

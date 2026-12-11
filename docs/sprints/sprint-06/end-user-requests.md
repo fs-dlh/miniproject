@@ -152,7 +152,9 @@ last sprint's 2-point task produced 28 findings.
 ## Open questions (for the next activities)
 
 - **OQ-002** — request 1: ingredient-only filter, multi-ingredient AND, or normalised matching? `resolves_in: REQS` · `impact: scope-shaping`
+  - **status: resolved** · resolved_in: REQS · answered_by: user · confidence: Verified · answer: **normalised matching** (case-fold, strip a leading quantity and unit, singularise English plurals). Costs ~1 point on TASK-014 and is the enabler for TASK-015/016/017. Traces: DEC-021.
 - **OQ-003** — request 2: same-language similarity now, or wait for the vocabulary? `resolves_in: REQS` · `impact: scope-shaping`
+  - **status: resolved** · resolved_in: REQS · answered_by: user · confidence: Verified · answer: **same-language similarity now**; the cross-language half waits for the ingredient vocabulary (TASK-019, blocked on OQ-006). Traces: DEC-022.
 - **OQ-004** — request 4: parse free text or restructure ingredients into rows? `resolves_in: DESIGN` · `impact: architectural`
 - **OQ-005** — request 4: where do prices come from, and in which currency? `resolves_in: DESIGN` · `impact: architectural`
 - **OQ-006** — is a canonical ingredient vocabulary with per-language aliases acceptable as a new data model? `resolves_in: DESIGN` · `impact: architectural`

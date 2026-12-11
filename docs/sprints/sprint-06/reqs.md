@@ -3,13 +3,19 @@ gse:
   type: requirement
   sprint: 6
   branch: gse/sprint-06/integration
-  status: seeded
+  status: approved
   carried_from: 5
+  elicitation_summary: >
+    The end-user listed four requests verbatim in INT-002 ("search by ingredient", "search similar
+    recipes including other languages", "app proposes recipe for selected ingredients", "cost calculation").
+    Elicitation was captured there and in the intake analysis; two scope questions were resolved at REQS
+    entry: OQ-002 -> normalised ingredient matching (DEC-021), OQ-003 -> same-language similarity first
+    (DEC-022). Sprint 6 implements request 3 only; requests 1, 2 and 4 stay in the pool with their sizes.
   created: "2026-12-11"
-  updated: "2026-12-11T08:50:08Z"
+  updated: "2026-12-11T09:15:43Z"
   traces:
-    derives_from: [PLN-004]
-    decided_by: [DEC-010, DEC-015, DEC-018]
+    derives_from: [PLN-005]
+    decided_by: [DEC-010, DEC-015, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022]
 ---
 
 # Requirements — Sprint 6 (seeded from sprint 5)
@@ -129,13 +135,33 @@ below. The first activity that edits this file sets `status: draft`.
 - **Capability:** open one URL from a phone or tablet on the home network and read her own recipes
 - **Rationale:** the card's whole purpose; today the app has only ever run on the course server or a laptop
 - **Priority:** Must — restored at carry-over (see the header note); the card's purpose, per DEC-010
-- **Delivery:** **0 of 3 criteria verified, no verifier scheduled** — TASK-004 stays in the pool. The reason is the budget, not a missed deadline: TASK-010 takes 2 of 3 points and TASK-004 would take it to 4. **DEC-010** accepts the gap for this sprint. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006]`.
+- **Delivery:** **0 of 3 verified; TASK-004 stays in the pool.** Sprint 6 spends its 3 points on TASK-018 (1) and TASK-015 (2). **DEC-020** records the third deferral and binds sprint 7: deliver TASK-004 or retire REQ-006 with a DEC — **no fourth deferral**. DEC-010 accepted the gap for sprint 5 only; its review trigger has fired. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006].`
 - **Scope note:** this is the **product**. Docker is not part of it: the home instance is `uv sync` + uvicorn on the old x86_64 machine, and the container exists only for the course deployment and for testing the deployment mechanics.
 - **Acceptance Criteria:**
   1. Given the old 1 GB Linux machine with the app installed natively (`uv sync` + one uvicorn worker, no Docker), when a phone on the same LAN opens the URL, then it answers 200 and lists the recipes.
   2. Given the app running there, when the machine reboots, then the service comes back without a manual start (systemd unit enabled).
   3. Given the home instance, then its database is `./data/app.db` and it holds real recipes, never the sample set.
 - **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (—) | supersedes (—) | superseded_by (—)
+
+### REQ-007 — Propose a recipe from the ingredients she has
+- **Feature:** propose-recipes
+- **Status:** draft
+- **Since:** sprint 6
+- **Changed:** —
+- **Type:** functional
+- **Actor:** the cook at home
+- **Capability:** name the ingredients on hand and see which of her own recipes she can cook now, best match first
+- **Rationale:** decide what to cook from what is in the cupboard instead of scrolling every recipe
+- **Priority:** Must
+- **Acceptance Criteria:**
+  1. Given Pancakes (flour, milk, eggs) and Soup (onions, butter, bouillon), when she selects flour, milk and eggs, then Pancakes is listed as a complete match and Soup is not listed at all.
+  2. **Complete** vs **partial** is defined, not implied: a recipe is a *complete match* when every ingredient it lists is in her selection; otherwise it is a *partial match*, listed with the **original** lines of the ingredients she did not select.
+  3. Ranking is one total order and has no exceptions: complete matches first, ordered by ingredient count descending then title; partial matches after them, ordered by selected ingredients used descending, then missing ingredients ascending, then title. Partial matches are **always listed** (not "may be").
+  4. Given a selection that matches nothing, then the page says so and proposes no recipe.
+  5. An ingredient matches a selection when the two **normalised** strings contain one another on word boundaries — symmetric, so her typed "2 eggs" also matches a stored "eggs". The page displays the original line, never the normalised one.
+  6. The normalisation is a **closed rule set**, applied to both sides: case-fold; strip a leading quantity and unit from a closed list (`g`, `kg`, `ml`, `l`, `tbsp`, `tsp`, `pinch`, `slice`, `slice of`, `slices`, `slices of`, `cup`, `cups`); then strip a leading article or quantifier (`a`, `an`, `of`, `some`, `the`); then singularise English plurals. With that rule set: `1 pinch of salt` matches "salt", `2 slices of bread` matches "bread", `some salt` matches "salt", `200 g red lentils` matches "lentils".
+- **Out of scope for this requirement:** cross-language matching (`TASK-019`) and quantities/prices (`TASK-016`).
+- **Traces:** derives_from (TASK-015, INT-002, DEC-021) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -181,24 +207,44 @@ below. The first activity that edits this file sets `status: draft`.
 - **Feature:** public-instance
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** sprint 5 — verified 2026-12-10 by TCP-012 (re-verified by TCP-013)
+- **Changed:** sprint 6 — **redeploy scheduled** (TASK-018): the running instance is behind v0.1.3 (advisor #5), so the evidence below describes a build the public URL no longer serves
 - **Type:** non-functional
 - **Category:** reliability / deployability
 - **Metric:** reachability and data survival of the course deployment
-- **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy
-- **Measurement:** **TST-033** — `PUBLIC_URL=https://… EXPECTED_HOST=… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. Since DEC-016 the script requires `EXPECTED_HOST`, writes a nonce into the marker title, and `verify` does not delete the evidence (`clean` does). `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`. Since RVW-075, **TST-038** parses every live deploy record and rejects one that does not satisfy the ordering invariant.
+- **Target:** the course URL answers 200 over HTTPS; the three sample recipes are listed; a recipe added through the browser is still there after a redeploy; and a write carrying a foreign `Origin` is refused.
+- **Acceptance Criteria:**
+  1. Given the course URL, when it is requested over HTTPS, then it answers 200 and lists the three sample titles.
+  2. Given a recipe created through the app's create form, when the instance is redeployed (new container, same volume), then that recipe is still there.
+  3. Given a `POST` to the public URL carrying `Origin: https://evil.example`, then it is refused with 403 and stores nothing.
+  4. Given the deployment record for the running instance, then it satisfies the ordering invariant enforced by TST-038.
+- **Measurement:** **TST-033** — `PUBLIC_URL=https://… EXPECTED_HOST=… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. Since DEC-016 the script requires `EXPECTED_HOST`, writes a nonce into the marker title, and `verify` does not delete the evidence (`clean` does). `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`. Since RVW-075, **TST-038** parses every live deploy record and rejects one that does not satisfy the ordering invariant. Criterion 3 is verified in-process by **TST-040** and, from sprint 6 (TASK-018), by a live foreign-`Origin` probe added to `deploy_check.sh` — the advisor found precisely this behaviour on the deployed build (issue #5).
 - **Priority:** Must
-- **Delivery:** **verified 2026-12-10** — TCP-012 at commit `7159a6d`, re-verified by **TCP-013** at `85f38dd` (the live instance). Phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T151758` → `…T151850`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
-- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — TCP-013) | implements TASK-010 | supersedes (—) | superseded_by (—)
+- **Delivery:** **verified 2026-12-10** — TCP-012 at commit `7159a6d`, re-verified by **TCP-013** at `85f38dd`. **Not verified against v0.1.3**: the public instance runs `7ddc3cd`, one commit before the cross-site fix, and accepts a foreign-Origin POST (advisor #5, verified). TASK-018 redeploys and re-runs TST-033 in sprint 6. Phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T151758` → `…T151850`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
+- **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — TCP-013; c3 = TST-040 now, live probe in TASK-018) | implements TASK-010, TASK-018 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope. "Through the browser" is exercised as an HTTP POST against the form's route, never through a real browser (RVW-100, open, LOW).
+
+### REQ-104 — A proposal answers quickly on the course container
+- **Feature:** propose-recipes
+- **Status:** draft
+- **Since:** sprint 6
+- **Changed:** —
+- **Type:** non-functional
+- **Category:** performance
+- **Metric:** time from submitting a selection to the proposal page being rendered
+- **Target:** < 500 ms **at the store's designed cap**, `MAX_RECIPES` (5000) recipes with the worst-case ingredient count, measured server-side (handler duration, excluding the test client) on the course container
+- **Measurement:** a test that fills the store to `MAX_RECIPES` (read from `app.settings`, never hard-coded), requests a three-ingredient proposal, and asserts the **max of 5 runs** stays under the bound; run where the app actually serves (the image build on the course host or the running container), recorded in the sprint's test evidence with its environment and population. 500 recipes is kept only as a cheap secondary gate — it cannot falsify the target on its own, because a linear scan over 500 lines is milliseconds.
+- **Acceptance Criteria:**
+  1. At `MAX_RECIPES` and the worst-case ingredient count, a three-ingredient proposal answers in < 500 ms (max of 5 runs) on the course container.
+  2. The bound is measured server-side, and the measurement records its population and environment in the test evidence.
+  3. An implementation whose cost grows with recipes × ingredient lines is rejected: the same proposal at 5000 recipes must not exceed 10× its time at 500 (the ratio gate, which is what catches O(n·m)).
+- **Priority:** should
+- **Traces:** derives_from (TASK-015) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
 None. No REQ has ever been retired; no id has been reused.
 
 ## Traceability Matrix
-
-_Values carried verbatim from sprint 5 (2026-12-10). `/gse:reqs` rewrites this matrix for sprint 6._
 
 | REQ | Feature | Since | Tests | Latest work — evidence |
 |---|---|---|---|---|
@@ -208,8 +254,10 @@ _Values carried verbatim from sprint 5 (2026-12-10). `/gse:reqs` rewrites this m
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-013) |
-| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; DEC-010 accepts the gap) |
-| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-013); TST-038 enforces the record | TASK-010 ✅ (TCP-013) |
+| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; **DEC-020** binds sprint 7) |
+| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-013); TST-038 enforces the record; **c3 = TST-040 + live probe (TASK-018)** | TASK-010 ✅; **TASK-018 redeploys (sprint 6)** |
+| REQ-007 | propose-recipes | 6 | **none yet — TSTs are written at TESTS** | TASK-015 (sprint 6) |
+| REQ-104 | propose-recipes | 6 | **none yet — TSTs are written at TESTS** | TASK-015 (sprint 6) |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1 ✅, TCP-010) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage
@@ -220,7 +268,7 @@ _Carried from sprint 5 (run for sprint 4, Full mode; the Lightweight skips of sp
 |---|---|---|
 | Performance | REQ-101 c1 (RSS ≤ 512 MB, asserted) | no latency target — accepted: one user, LAN |
 | Reliability | **REQ-103** ✅ (reachable, survives redeploy — TCP-012/013) | REQ-006 c1–c3 still unverified (TASK-004, pool) |
-| Security | accepted risk, recorded in sprint-2 design § Security Notes: no auth, public demo holds sample data only; since sprint 5 the write path is bounded (DEC-014) and cross-site writes are refused (TST-040) | not an NFR because the card scopes it out |
+| Security | **REQ-103 c3** (foreign-`Origin` writes refused: TST-040 in-process, live probe in TASK-018); write path bounded (DEC-014); no auth, sample data only | authentication is out of scope by the card; **cross-site writes are not** — found as RVW-087 and again as advisor #5 |
 | Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 true on disk; TST-034 asserts it (fixed in RVW-055) |
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |
 | Accessibility | REQ-002 c4 (target size), WCAG 3.1.2 (`lang` on foreign text, sprint 2) | no keyboard/screen-reader audit — accepted for scope |
@@ -235,7 +283,9 @@ retire the requirement with a DEC.
 
 _No pending open question exists in any sprint artefact. The only id of this family in the journal, `OQ-advisor-2`, is resolved by DEC-006 (mode changed to Full) and is not carried._
 
-_None pending._
+- **OQ-004** — request 4: parse free text or restructure ingredients into rows? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
+- **OQ-005** — request 4: where do prices come from, and in which currency? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
+- **OQ-006** — is a canonical ingredient vocabulary with per-language aliases acceptable as a new data model? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
 
 ## Out of scope (unchanged)
 

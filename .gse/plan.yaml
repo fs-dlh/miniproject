@@ -49,9 +49,13 @@ workflow:
     notes: 'PLN-005 opened: TASK-018 redeploy (1) + TASK-015 propose recipes (2) =
       3 of 3 points. Advisor #5 accepted into the sprint (DEC-019). REQ-006 deferred
       a third time — DEC-020 fixes a hard trigger for sprint 7.'
-  active: reqs
+  - activity: reqs
+    completed_at: '2026-12-11T09:20:44Z'
+    notes: REQ-007 (6 criteria) + REQ-104 (3) added; REQ-103 gained c3 (foreign Origin
+      refused); REQ-006 names DEC-020. Independent pass found 2 HIGH + 3 MEDIUM, all
+      applied.
+  active: design
   pending:
-  - design
   - preview
   - tests
   - produce
@@ -109,4 +113,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T09:10:18Z'
+updated: '2026-12-11T09:20:44Z'

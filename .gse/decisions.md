@@ -660,3 +660,27 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
 - **Traces:** derives_from: [DEC-010, REQ-006]; impacts: [TASK-004, PLN-005]; supersedes: [].
 - **Status:** accepted
 - **Decided by:** user (scope) — recorded by the agent with its consequence
+
+---
+
+## DEC-021 — "Search by ingredient" means normalised matching
+
+- **Sprint:** 6 · **Type:** requirement scope · **Tier:** Gate (scope-shaping OQ, user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:reqs
+- **Decision:** request 1 (`OQ-002`) is implemented as **normalised ingredient matching** — case-fold, strip a leading quantity and unit, singularise English plurals — not as an ingredient-only filter and not as multi-term AND.
+- **Context:** search already matches ingredient text (`REQ-002` c2, `TST-008`), so the request as written is partly satisfied. Three readings differ sharply in value: a filter is cosmetic, AND is narrow, normalisation is the groundwork the other three requests need.
+- **Excluded alternative:** **the ingredient-only filter** — excluded: it fixes a cosmetic complaint and leaves `eggs` unable to find `egg`, which every later request then has to solve separately.
+- **Rationale:** one normaliser now costs ~1 point; without it, TASK-015, -016 and -017 each invent their own, and they will disagree.
+- **Consequence:** `TASK-014` resized 2 → 3 points. `DEC-020`-style deferral risk: the normaliser is open-ended, so its rule set is written down in the requirement rather than discovered during PRODUCE.
+- **Traces:** derives_from: [OQ-002, INT-002]; impacts: [TASK-014, TASK-015]. **Status:** accepted · **Decided by:** user
+
+---
+
+## DEC-022 — Similarity ships same-language first
+
+- **Sprint:** 6 · **Type:** requirement scope · **Tier:** Gate (scope-shaping OQ, user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:reqs
+- **Decision:** request 2 (`OQ-003`) promises **same-language similarity by shared ingredients** now. The cross-language half waits for `TASK-019` (canonical ingredient vocabulary with per-language aliases), which is blocked on `OQ-006` in DESIGN.
+- **Context:** `fold()` removes case and accents; it does not translate. `flour` and `farine` share no substring, so no search improvement reaches across languages. An external translation call was already refused in the intake: it contradicts the card's offline promise and `REQ-101` c3.
+- **Excluded alternative:** **external translation** — excluded: a runtime network dependency in a product whose requirement is to run at home without a cloud.
+- **Consequence:** `TASK-017` resized 3 → 2 points; `TASK-019` created (3 points, design). **Status:** accepted · **Decided by:** user

@@ -86,7 +86,10 @@ activity_history:
 sessions_without_progress: 0
 task_status_snapshot:
   TASK-004: open
-  TASK-010: done
+  TASK-010: delivered
+  TASK-011: open
+  TASK-012: open
+  TASK-013: open
 health:
   score: 8.6
   last_computed: '2026-12-10T15:35:47Z'

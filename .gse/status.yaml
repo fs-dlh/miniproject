@@ -65,7 +65,7 @@ health:
     10.0 is residual risk, not this sprint''s history: five [AI-INTEGRITY] findings
     existed, one CRITICAL, all fixed.'
 activity_start_sha: null
-review_findings_open: 18
+review_findings_open: 11
 updated: '2026-12-11T09:07:46Z'
 consecutive_acceptances: 1
 pushback_dismissed: 0

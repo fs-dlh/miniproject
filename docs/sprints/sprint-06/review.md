@@ -34,6 +34,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-101 — The 20-selection bound counts query parameters, not selections
 - severity: HIGH · perspectives: architect, security-auditor, code-reviewer, requirements-analyst
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/main.py:118-132`, `app/templates/propose.html:7`
 - finding: `len(with_) > MAX_SELECTIONS` runs **before** the value is split on newlines. The page's only input is
   one `<textarea name="with">`, so the UI always submits **one** parameter: 21, 40 or 2 700 distinct ingredients
@@ -45,6 +46,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-102 — The read is not bounded: `LIMIT` is the write ceiling
 - severity: HIGH · perspectives: architect, security-auditor
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/db.py:80-85`, `app/propose.py:56-63`
 - finding: `ingredients_index` passes `settings.max_recipes()` (5000) as `LIMIT`, so at the cap it returns the
   whole ingredients corpus (~40 MB) — the `LIMIT` only drops the `steps` column. `propose()` then re-normalises
@@ -56,6 +58,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-103 — `TST-042` cannot fail: a no-op `normalise` passes it
 - severity: HIGH · perspective: test-strategist
+- status: fixed · fixed_by_commit: PENDING
 - location: `tests/test_propose.py:74-80`, `docs/sprints/sprint-06/test-strategy.md:42`
 - finding: every "worked example" is asserted as *"the recipe appears"*, and `matches()` is word-boundary
   containment — so raw substrings satisfy all four (`salt` in `1 pinch of salt`, `bread` in `2 slices of bread`,
@@ -67,6 +70,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-104 — `reqs.md` contradicts its own evidence after PRODUCE
 - severity: HIGH · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: PENDING
 - location: `docs/sprints/sprint-06/reqs.md:164,222-223,243,261-262`
 - finding: REQ-007 and REQ-104 still say `tested_by (—)` and their matrix rows say *"none yet — TSTs are written
   at TESTS"*, although `TST-041…044` exist and passed (`TCP-015`). REQ-103 still reads *"Not verified against
@@ -78,6 +82,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-105 — The 25-cap bounds partials only
 - severity: HIGH · perspectives: architect, security-auditor
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/main.py:136-142`, `tests/test_propose.py:110-116`
 - finding: `results = complete + partial[:25]` — `complete` is unbounded, so a store of short recipes with a
   blanket selection renders 5 000 entries. `TST-044` cannot see it: its fixture yields only partials. The design

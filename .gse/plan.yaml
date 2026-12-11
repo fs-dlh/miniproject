@@ -65,9 +65,13 @@ workflow:
       textarea replaces pills (no JS), words replace the 2/4 fraction, 11 i18n keys
       in three languages, one link added to index.html, accessible wording instead
       of bare glyphs.'
-  active: tests
+  - activity: tests
+    completed_at: '2026-12-11T09:42:23Z'
+    notes: TST-041..045 declared (ranking, normalisation, i18n, bounds, live Origin
+      probe); six acceptance tests committed red (404 /propose); manifest and strategy
+      in parity.
+  active: produce
   pending:
-  - produce
   - review
   - deliver
   skipped:
@@ -122,4 +126,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T09:38:57Z'
+updated: '2026-12-11T09:42:23Z'

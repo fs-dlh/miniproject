@@ -1,0 +1,30 @@
+timestamp: '2026-12-11T11:11:06Z'
+user: Faruk
+last_task: TASK-004
+note: 'Sprint 7, mid-produce. TASK-004 (home instance) is at review with test_evidence
+  SKIPPED: the unit and install script are committed, but TST-046..050 need the old
+  machine and have not run. The operator checklist is docs/sprints/sprint-07/test-reports/home-static-2026-12-11.md
+  (TCP-018). DELIVER will stop on REQ-006 (Must, no passing evidence) until that checklist
+  runs.'
+status_snapshot:
+  current_phase: LC01
+  current_sprint: 7
+  last_activity: produce
+  last_activity_timestamp: '2026-12-11T11:03:40Z'
+  health_score: 8.1
+backlog_sprint_snapshot:
+  tasks:
+  - id: TASK-004
+    status: review
+    complexity: 2
+    branch: gse/sprint-07/chore/home-instance
+  - id: TASK-020
+    status: planned
+    complexity: 1
+    branch: gse/sprint-07/docs/preview-ranking
+git_state:
+  current_branch: main
+  head: b21ac74558bc09c23fc418e6c4f12e6e91923993
+  clean: true
+  worktrees: []
+  note: clean before the pause wrote its own state file; the pause commit follows

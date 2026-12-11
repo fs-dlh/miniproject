@@ -124,11 +124,6 @@ def delete_recipe(path: Path, recipe_id: int) -> bool:
         return conn.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,)).rowcount > 0
 
 
-def count_recipes(path: Path) -> int:
-    with connect(path) as conn:
-        return conn.execute("SELECT COUNT(*) FROM recipes").fetchone()[0]
-
-
 def add_recipes(path: Path, recipes: list[dict], only_if_empty: bool = False) -> int:
     """Insert several recipes in ONE transaction — all or nothing (RVW-005).
 

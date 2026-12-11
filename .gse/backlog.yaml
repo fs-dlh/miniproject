@@ -9,7 +9,7 @@ tasks:
   title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
     unit and notes'
   artefact_type: config
-  status: planned
+  status: review
   sprint: 7
   deferred_until: 2026-12-10T18:00 (user is at the course, not at the home machine)
   origin: assess
@@ -26,7 +26,14 @@ tasks:
     it or retires the requirement.
   git:
     branch: gse/sprint-07/chore/home-instance
-    branch_status: planned
+    branch_status: committed
+  test_evidence:
+    status: skipped
+    campaign: TCP-018
+    run_at: '2026-12-11T11:03:40Z'
+    note: Three static checks ran (install syntax, unit parse, two refusal guards).
+      TST-046..050 need the home machine and did NOT run; the operator checklist is
+      in TCP-018. This is not evidence of a working home instance.
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests

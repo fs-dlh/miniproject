@@ -1,0 +1,31 @@
+[Unit]
+Description=RecipeBox — the home recipe box
+Documentation=file:/opt/recipebox/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=recipebox
+Group=recipebox
+WorkingDirectory=/opt/recipebox
+Environment=HOST=0.0.0.0
+Environment=PORT=8000
+Environment=DATA_DIR=/var/lib/recipebox
+Environment=DB_FILE=recipebox.db
+ExecStart=/opt/recipebox/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+# Hardening (design sprint 7, DES-015): the service is reachable from the LAN, so it must not carry privileges.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/recipebox
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

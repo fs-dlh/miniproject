@@ -80,9 +80,12 @@ workflow:
     notes: '19 findings: HIGH 7, MEDIUM 11, LOW 1; 5 AI-INTEGRITY (2 HIGH). The bounds
       the page claims are not bounds, and four tests cannot fail on what they exist
       to catch. TASK-015/018 -> fixing.'
-  active: fix
-  pending:
-  - deliver
+  - activity: fix
+    completed_at: '2026-12-11T10:29:30Z'
+    notes: All 18 blocking findings fixed (7 HIGH + 11 MEDIUM); 1 LOW remains. TASK-015
+      and TASK-018 -> done.
+  active: deliver
+  pending: []
   skipped:
   - activity: collect
     reason: PLAN invoked directly. No new external source exists this sprint; sprint
@@ -150,4 +153,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T10:09:05Z'
+updated: '2026-12-11T10:29:30Z'

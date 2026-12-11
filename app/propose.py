@@ -11,7 +11,7 @@ import it instead of reimplementing it — the failure DEC-021 exists to prevent
 
 import re
 
-from app.db import fold
+from app.text import fold
 
 # A closed list, not "anything that looks like a unit": a rule that guesses is worse than a rule that misses,
 # because a missed unit leaves a token that simply fails to match.
@@ -32,6 +32,10 @@ BOUNDARY = re.compile(r"\b")
 
 
 def _singular(word: str) -> str:
+    """One English plural rule, applied to every token — `tomatoes` must not become `tomatoe` (RVW-107)."""
+    word = word.rstrip(".,;:")
+    if len(word) > 3 and word.endswith("oes"):
+        return word[:-2]
     if len(word) > 3 and word.endswith("ies"):
         return word[:-3] + "y"
     if len(word) > 3 and word.endswith(("ches", "shes", "sses", "xes")):
@@ -49,9 +53,7 @@ def normalise(line: str) -> str:
         words = words[1:]
     while words and words[0] in ARTICLES:
         words = words[1:]
-    if words:
-        words[-1] = _singular(words[-1])
-    return " ".join(words)
+    return " ".join(_singular(word) for word in words)
 
 
 def matches(one: str, other: str) -> bool:

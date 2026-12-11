@@ -8,7 +8,7 @@ import unicodedata
 from pathlib import Path
 
 from app import settings
-from app.text import lines  # re-exported: existing callers keep using db.lines
+from app.text import fold, lines  # re-exported: existing callers keep using db.fold / db.lines
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS recipes (
@@ -39,20 +39,6 @@ def init(path: Path) -> None:
     with connect(path) as conn:
         conn.executescript(SCHEMA)
     reindex(path)
-
-
-def fold(text: str) -> str:
-    """Case-fold and drop combining marks: 'İÇLİ' → 'icli', 'à' → 'a'.
-
-    Full case folding maps 'İ' (U+0130) to 'i' + U+0307; without stripping the mark,
-    'içli' is not a substring of the stored 'i̇çli'. Both sides go through this function.
-    Turkish 'ı' has no decomposition, so it stays distinct from 'i' (DEC-002).
-    """
-    return "".join(
-        char
-        for char in unicodedata.normalize("NFKD", text.casefold())
-        if not unicodedata.combining(char)
-    )
 
 
 def search_text(title: str, ingredients: str) -> str:
@@ -90,6 +76,19 @@ def ingredients_index(path: Path, terms: list[str], limit: int) -> list[dict]:
             " ORDER BY id DESC LIMIT ?", (*wanted, limit)
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def add_recipe_within_cap(path: Path, cap: int, title: str, ingredients: str, steps: str,
+                          language: str) -> dict | None:
+    """Insert only if the store is below `cap`, in ONE statement — no count-then-insert race (RVW-111)."""
+    with connect(path) as conn:
+        row = conn.execute(
+            "INSERT INTO recipes (title, ingredients, steps, language, search_text)"
+            " SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM recipes) < ?"
+            " RETURNING " + COLUMNS,
+            (title, ingredients, steps, language, search_text(title, ingredients), cap),
+        ).fetchone()
+    return dict(row) if row else None
 
 
 def has_recipes(path: Path) -> bool:

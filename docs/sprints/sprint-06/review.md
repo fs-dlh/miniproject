@@ -28,6 +28,20 @@ never run. The page's **bounds are not bounds**, and **four of its tests cannot 
 exist to prevent. `bb9e117` is 15 commits past `v0.1.3` and was deployed before this review — the public URL
 serves code that had five HIGH findings open at the time.
 
+## How this review scores itself
+
+| Measure | Value |
+|---|---|
+| Findings | 19 (HIGH 7 · MEDIUM 11 · LOW 1) |
+| About behaviour a user could experience | 10 |
+| About the evidence layer | 9 |
+| `[AI-INTEGRITY]` findings | 5 (2 HIGH) — the DA found a measurement recorded against the wrong build |
+| Standing product gap | `REQ-006` 0 of 3, three sprints running (`DEC-020`) |
+
+Two sprints have produced 42 findings, and the split matters more than the total: the behaviour half fell from 23
+to 10 while the evidence half held at ~9. That is not convergence — it is a stable equilibrium in which each sprint
+adds a layer of claims whose verifiers are one level weaker than the claims.
+
 ---
 
 ## HIGH
@@ -94,6 +108,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-106 — `TST-041`'s fixture cannot distinguish the ranking keys
 - severity: MEDIUM · perspective: test-strategist
+- status: fixed · fixed_by_commit: PENDING
 - location: `tests/test_propose.py:24-29,53-58`
 - finding: with `flour/milk/eggs/onions`, `complete-first`, `-used` and `len(missing)` all yield the same order.
   Replace the two-list sort with one global `-used` sort (which violates `REQ-007` c2) and the test stays green.
@@ -101,6 +116,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-107 — `_singular` is wrong for `-oes` and only touches the last word
 - severity: MEDIUM · perspective: code-reviewer
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/propose.py:33,51-52`
 - finding: `tomatoes` → `tomatoe`, `potatoes` → `potatoe` — a form that matches neither; and `2 eggs beaten`
   stays `eggs beaten`, so a trailing preparation word defeats the rule. `REQ-007` c6's four examples all end with
@@ -110,6 +126,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-108 — `TST-043` derives its key set from the dictionary it is checking
 - severity: MEDIUM · perspective: test-strategist
+- status: fixed · fixed_by_commit: PENDING
 - location: `tests/test_propose.py:85-89`
 - finding: keys are scraped from `LABELS["en"]`, so a key missing from *all three* dictionaries is never in the
   set; Jinja renders `{{ t.missing }}` as empty rather than raising, so the page still answers `200`. The "no
@@ -119,6 +136,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-109 — The bounds tests cannot falsify the bounds
 - severity: MEDIUM · perspectives: test-strategist, code-reviewer, security-auditor
+- status: fixed · fixed_by_commit: PENDING
 - location: `tests/test_propose.py:95-132`
 - finding: `TST-044` dedupes 20 × `flour` to one term and uses 30 two-line recipes; `TST-044b` hardcodes 50/500
   and asserts a 10× ratio with no warm-up, single window, and a threshold sitting on the linear expectation — so
@@ -128,6 +146,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-110 — `propose` imports from `db`, inverting the documented direction
 - severity: MEDIUM · perspective: architect
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/propose.py:14`, `docs/sprints/sprint-06/design.md:88-90,54-86`
 - finding: `from app.db import fold` drags `sqlite3` and `settings` into a module documented as pure, and the
   first reuse `DES-011` mandates (`TASK-014` in `db`) creates the cycle `db → propose → db`. The design's
@@ -136,6 +155,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-111 — The write check is not atomic, and the read hides its own truncation
 - severity: MEDIUM · perspectives: code-reviewer, architect
+- status: fixed · fixed_by_commit: PENDING
 - location: `app/main.py:167`, `app/db.py:83`
 - finding: count-then-insert on two connections with no transaction lets two concurrent posts both pass at
   `MAX_RECIPES - 1`; the store then exceeds the ceiling permanently, and because the read `LIMIT` equals the
@@ -145,6 +165,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-112 — `REQ-007` c2's "original lines" display is not verified
 - severity: MEDIUM · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: PENDING
 - location: `tests/test_propose.py:62,74-80`
 - finding: the assertion checks `"butter"`/`"bouillon"`, whose normalised form is identical, so a regression that
   displayed `salt` instead of `1 pinch of salt`, or `egg` instead of `2 eggs`, passes. The code is currently
@@ -153,6 +174,7 @@ serves code that had five HIGH findings open at the time.
 
 ### RVW-113 — The Quality Coverage matrix was not re-run, and `REQ-104` c1–c3 is unmeasured
 - severity: MEDIUM · perspective: requirements-analyst
+- status: fixed · fixed_by_commit: PENDING
 - location: `docs/sprints/sprint-06/reqs.md:271,280-282`, `test-strategy.md:29,52`
 - finding: the Performance row still says *"no latency target — accepted"*, though `REQ-104` sets 500 ms at the
   cap; the Reliability/Security/Deployment rows cite `TCP-013` though `TCP-016` supersedes it; and no run exists
@@ -204,6 +226,7 @@ DA execution: isolated.
 
 ### RVW-117 [MEDIUM] — `REQ-007` c6 and the implemented rule set diverge, unrecorded
 - tags: [AI-INTEGRITY] · location: `reqs.md:162`, `app/propose.py:18-24`
+- status: fixed · fixed_by_commit: PENDING
 - finding: `c6` was **not** rewritten to fit the code (it is byte-identical since the REQS commit), but `UNITS`
   implements eight forms the closed list does not sanction (`mg`, `cl`, `dl`, `pinches`, `clove`, `cloves`, `can`,
   `cans`) and `ARTICLES` two more (`any`, `one`). `2 cloves of garlic` normalises to `garlic` in code and to
@@ -214,6 +237,7 @@ DA execution: isolated.
 
 ### RVW-118 [MEDIUM] — The review grades itself clean on the defect class it keeps finding
 - tags: [AI-INTEGRITY] · location: `docs/sprints/sprint-06/review.md:23`
+- status: fixed · fixed_by_commit: PENDING
 - finding: 42 findings across two sprints (28 + 14); **9 of this sprint's 14 are about the evidence layer**, 5
   about behaviour a user could experience. The count halved, but what fell was the behaviour half; the
   self-referential half held steady while `REQ-006` moved **0 of 3 criteria in three sprints**.
@@ -222,6 +246,7 @@ DA execution: isolated.
 
 ### RVW-119 [MEDIUM] — `TCP-016` overclaims `REQ-101`, and its identifiers are unreproducible
 - tags: [AI-INTEGRITY] · location: `test-reports/deploy-bb9e117-2026-12-11.md:11-13,40`
+- status: fixed · fixed_by_commit: PENDING
 - finding: `traces.validates: [REQ-103, REQ-101]`, but the only `REQ-101` evidence is `GSE-ARCH` (running) and a
   startup RSS sample — and `REQ-101`'s own Measurement says architecture proves *running*, not *building*. No
   build-host line, no c3 evidence. The two manifest digests and two deployment ids appear **only** in the prose:

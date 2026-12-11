@@ -11,6 +11,7 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
 from app import db, settings
 from app.i18n import LABELS, RECIPE_LANGUAGES, UI_LANGUAGES
@@ -58,7 +59,11 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
 
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
-    templates = Jinja2Templates(directory=HERE / "templates")
+    # StrictUndefined: a key missing from the active dictionary raises instead of rendering blank (RVW-108).
+    templates = Jinja2Templates(env=Environment(
+        loader=FileSystemLoader(HERE / "templates"),
+        autoescape=select_autoescape(),
+        undefined=StrictUndefined))
 
     def ui_language(request: Request) -> str:
         code = request.cookies.get(COOKIE, "en")
@@ -168,15 +173,15 @@ def create_app(db_path: Path | None = None) -> FastAPI:
             res = render(request, "form.html", recipe=typed, error=LABELS[ui_language(request)][invalid.key])
             res.status_code = 400
             return res
-        # RVW-077: the store has a ceiling, so growth is bounded rather than merely slowed.
-        if db.count_recipes(path) >= settings.max_recipes():
+        # RVW-111: the cap is enforced by the INSERT itself, so two concurrent writes cannot both pass.
+        recipe = db.add_recipe_within_cap(path, settings.max_recipes(), **clean)
+        if recipe is None:
             typed = {"id": None, "title": title, "ingredients": ingredients, "steps": steps,
                      "language": language}
             res = render(request, "form.html", recipe=typed,
                          error=LABELS[ui_language(request)]["too_many_recipes"])
             res.status_code = 507
             return res
-        recipe = db.add_recipe(path, **clean)
         return RedirectResponse(f"/recipes/{recipe['id']}", status_code=303)
 
     @app.get("/recipes/{recipe_id}", response_class=HTMLResponse)

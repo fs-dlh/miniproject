@@ -156,10 +156,18 @@ below. The first activity that edits this file sets `status: draft`.
 - **Acceptance Criteria:**
   1. Given Pancakes (flour, milk, eggs) and Soup (onions, butter, bouillon), when she selects flour, milk and eggs, then Pancakes is listed as a complete match and Soup is not listed at all.
   2. **Complete** vs **partial** is defined, not implied: a recipe is a *complete match* when every ingredient it lists is in her selection; otherwise it is a *partial match*, listed with the **original** lines of the ingredients she did not select.
-  3. Ranking is one total order and has no exceptions: complete matches first, ordered by ingredient count descending then title; partial matches after them, ordered by selected ingredients used descending, then missing ingredients ascending, then title. Partial matches are **always listed** (not "may be").
+  3. Ranking is one total order and has no exceptions: complete matches first, ordered by ingredient count descending then title; partial matches after them, ordered by selected ingredients used descending, then missing ingredients ascending, then title. Partial matches are **always counted**; at most 25 are rendered with the remainder stated — that is `REQ-104` c5's bound, not an exception to this criterion.
   4. Given a selection that matches nothing, then the page says so and proposes no recipe.
   5. An ingredient matches a selection when the two **normalised** strings contain one another on word boundaries — symmetric, so her typed "2 eggs" also matches a stored "eggs". The page displays the original line, never the normalised one.
-  6. The normalisation is a **closed rule set**, applied to both sides: case-fold; strip a leading quantity and unit from a closed list (`g`, `kg`, `ml`, `l`, `tbsp`, `tsp`, `pinch`, `slice`, `slice of`, `slices`, `slices of`, `cup`, `cups`); then strip a leading article or quantifier (`a`, `an`, `of`, `some`, `the`); then singularise English plurals. With that rule set: `1 pinch of salt` matches "salt", `2 slices of bread` matches "bread", `some salt` matches "salt", `200 g red lentils` matches "lentils".
+  6. The normalisation is a **closed rule set**, applied to both sides, and the list below is the whole of it:
+     case-fold and strip accents; strip a leading quantity; strip a leading unit from exactly
+     `g kg mg ml cl dl l tbsp tsp cup cups pinch pinches slice slices clove cloves can cans` (each is a unit
+     these recipes actually use, or a metric prefix of one); strip a leading article or quantifier from exactly
+     `a an the of some any one`; singularise **every** token, including `-oes → -o` (`tomatoes → tomato`) and
+     `-ies → -y`, dropping trailing punctuation. With that rule set: `1 pinch of salt` matches "salt",
+     `2 slices of bread` matches "bread", `some salt` matches "salt", `200 g red lentils` matches "lentils",
+     `2 tomatoes, chopped` matches "tomato", and `1 tablespoon of honey` does **not** match "honey" —
+     `tablespoon` is deliberately absent: a rule that guesses is worse than one that misses (RVW-107/117).
 - **Out of scope for this requirement:** cross-language matching (`TASK-019`) and quantities/prices (`TASK-016`).
 - **Traces:** derives_from (TASK-015, INT-002, DEC-021) | tested_by (TST-041, TST-041b, TST-042, TST-042b, TST-044 — TCP-015) | supersedes (—) | superseded_by (—)
 
@@ -237,7 +245,7 @@ below. The first activity that edits this file sets `status: draft`.
   1. At `MAX_RECIPES` and the worst-case ingredient count, a three-ingredient proposal answers in < 500 ms (max of 5 runs) on the course container.
   2. The bound is measured server-side, and the measurement records its population and environment in the test evidence.
   3. An implementation whose cost grows with recipes × ingredient lines is rejected: the same proposal at 5000 recipes must not exceed 10× its time at 500 (the ratio gate, which is what catches O(n·m)).
-  4. Given the worst-case request (20 selections of `MAX_FIELD` characters each), then the route answers or refuses `400` within the same bound and the process stays under its memory ceiling — the three-term case cannot falsify this.
+  4. Given a request at the shape the page can produce — at most 20 selections, each ≤ `MAX_FIELD`, and at most `MAX_FIELD` characters in total after splitting — then the route answers `200` or refuses `400`, and the process stays under its memory ceiling. Larger requests never reach the application: the server's request-line limit rejects them before routing (`TCP-015` records this).
   5. Given a full store at `MAX_RECIPES`, then a proposal response lists at most 25 partial matches and states how many were omitted, so the response size is bounded independently of the store.
 - **Priority:** should
 - **Traces:** derives_from (TASK-015) | tested_by (TST-044, TST-044b — **c1–c3 unverified at the cap**, RVW-113) | supersedes (—) | superseded_by (—)
@@ -268,18 +276,19 @@ _Carried from sprint 5 (run for sprint 4, Full mode; the Lightweight skips of sp
 
 | Dimension | Covered by | Gap / action |
 |---|---|---|
-| Performance | REQ-101 c1 (RSS ≤ 512 MB, asserted) | no latency target — accepted: one user, LAN |
-| Reliability | **REQ-103** ✅ (reachable, survives redeploy — TCP-012/013) | REQ-006 c1–c3 still unverified (TASK-004, pool) |
+| Performance | **REQ-104 c1–c2 ✅** (TST-044c: 5000 recipes, max of 5 runs, under 0.5 s); REQ-101 c1 | — |
+| Reliability | **REQ-103** ✅ (reachable, survives redeploy — TCP-016) | REQ-006 c1–c3 still unverified (TASK-004, pool; **DEC-020**) |
 | Security | **REQ-103 c3** (foreign-`Origin` writes refused: TST-040 in-process, live probe in TASK-018); write path bounded (DEC-014); no auth, sample data only | authentication is out of scope by the card; **cross-site writes are not** — found as RVW-087 and again as advisor #5 |
 | Maintainability | REQ-102 c1–c2 (coverage floor, machine-referencable TSTs) | c1 true on disk; TST-034 asserts it (fixed in RVW-055) |
 | Usability | REQ-002 c4 (44 px, no horizontal scroll, measured in a browser), REQ-004 (three languages) | — |
 | Accessibility | REQ-002 c4 (target size), WCAG 3.1.2 (`lang` on foreign text, sprint 2) | no keyboard/screen-reader audit — accepted for scope |
 | Compatibility | REQ-101 (ARM64 course / x86_64 home), REQ-002 (360×640, 768×1024, 1280×800) | iOS WebKit untested (Chromium only) |
-| Deployment & operations | REQ-003 c4–c5, **REQ-101 c2a, REQ-103** — all verified by TCP-012/013; deployment configuration now versioned (`deploy/`, DEC-017) | **REQ-101 c2b** (home product native x86_64) is not — it is REQ-006 c1, 0/3 under DEC-010 |
+| Deployment & operations | REQ-003 c4–c5, **REQ-101 c2a, REQ-103** — all verified by TCP-016; deployment configuration versioned (`deploy/`, DEC-017) | **REQ-101 c2b** (home product native x86_64) is not — it is REQ-006 c1, 0/3 under DEC-010 |
 
 **One gap remains:** REQ-006 — including REQ-101 c2b, which is the same claim — has **no verifier and 0 of 3
-criteria met** (DEC-010 accepts it for sprint 5). DEC-010's review trigger names sprint 6: schedule TASK-004 or
-retire the requirement with a DEC.
+criteria met**. `DEC-020` records the third deferral and binds sprint 7: deliver `TASK-004` or retire it.
+`REQ-104` c1–c2 are now measured at the cap (`TST-044c`); c4 was amended to the request shape the page can
+actually produce, since a larger one never reaches the application.
 
 ## Open Questions
 

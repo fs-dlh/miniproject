@@ -9,7 +9,9 @@ TST-044 the bounds (worst-case request, response cap, growth ratio).
 """
 
 import html
+import re
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,6 +22,9 @@ from app.main import create_app
 PANCAKES = {"title": "Pancakes", "ingredients": "flour\nmilk\neggs", "steps": "Mix.\nFry.", "language": "en"}
 CREPES = {"title": "Crepes", "ingredients": "flour\nmilk", "steps": "Mix.\nFry thin.", "language": "en"}
 SOUPE = {"title": "Onion soup", "ingredients": "onions\nbutter\nbouillon\nbread", "steps": "Cook.", "language": "en"}
+
+FESTIVE = {"title": "Festive soup", "ingredients": "flour\nmilk\neggs\nonions\nsaffron",
+           "steps": "Cook.", "language": "en"}
 
 ODD_LINES = {
     "title": "Odd lines",
@@ -43,7 +48,7 @@ def _propose(client, *selected, lang=None):
 
 @pytest.fixture
 def client(tmp_path):
-    return _app_with(tmp_path, PANCAKES, CREPES, SOUPE)
+    return _app_with(tmp_path, PANCAKES, CREPES, SOUPE, FESTIVE)
 
 
 def test_TST_041_complete_matches_come_first_and_partials_name_what_is_missing(client):
@@ -54,12 +59,18 @@ def test_TST_041_complete_matches_come_first_and_partials_name_what_is_missing(c
     assert res.status_code == 200
     page = html.unescape(res.text)
 
-    pancakes, crepes, soupe = page.index("Pancakes"), page.index("Crepes"), page.index("Onion soup")
-    assert pancakes < crepes < soupe, "complete matches must precede partial ones"
+    pancakes = page.index("Pancakes")
+    crepes = page.index("Crepes")
+    festive = page.index("Festive soup")   # partial, but uses FOUR selected ingredients
+    soupe = page.index("Onion soup")
+    # A single global "-used" sort would put Festive soup first; complete-first must beat it (RVW-106).
+    assert pancakes < crepes < festive < soupe, (
+        f"expected complete (3, 2) then partial (4, 1); got {pancakes}, {crepes}, {festive}, {soupe}")
 
     complete_word = page.count("you have everything")
     assert complete_word == 2, f"Pancakes and Crepes are complete, found {complete_word} markers"
     assert "butter" in page and "bouillon" in page, "a partial match must name what is missing"
+    assert "saffron" in page, "Festive soup's missing ingredient must be named"
 
 
 def test_TST_041b_no_match_says_so_and_proposes_nothing(tmp_path):
@@ -96,13 +107,27 @@ def test_TST_042b_normalise_is_the_closed_rule_set():
     assert normalise("1 tablespoon of honey") == "tablespoon of honey"
 
 
+def test_TST_042c_partials_show_the_original_line_not_the_normalised_one(tmp_path):
+    """REQ-007 c2 — a normalised display would show `salt`/`egg`; she must see what she typed (RVW-112)."""
+    client = _app_with(tmp_path, ODD_LINES)
+    page = html.unescape(_propose(client, "bread").text)
+    assert "1 pinch of salt" in page, "the raw missing line must be displayed"
+    assert "2 eggs" in page
+
+
 def test_TST_043_the_page_speaks_all_three_languages(client):
     """REQ-004: no literal text; the keys exist in en, fr and tr and the page renders in each."""
-    keys = [k for k in LABELS["en"] if k.startswith("propose_")]
-    assert len(keys) >= 10, f"expected the eleven preview keys, found {keys}"
+    # Scraped from the template, not from the dictionary it is checking (RVW-108): a key missing from all
+    # three dictionaries is then still caught, and StrictUndefined turns it into a 500 rather than a blank.
+    templates = Path(__file__).resolve().parent.parent / "app" / "templates"
+    source = (templates / "propose.html").read_text() + (templates / "index.html").read_text()
+    keys = sorted(set(re.findall(r"t\.(propose_\w+)", source)))
+    assert len(keys) == 11, f"expected eleven propose_* keys across the templates, found {keys}"
     for lang in ("en", "fr", "tr"):
         missing = [k for k in keys if k not in LABELS[lang]]
         assert not missing, f"{lang} is missing {missing}"
+    for key in keys:
+        assert LABELS["en"][key] and LABELS["fr"][key] and LABELS["tr"][key], f"{key} is empty somewhere"
         res = _propose(client, "flour", lang=lang)
         assert res.status_code == 200, f"/propose answered {res.status_code} under {lang}"
         assert LABELS[lang]["propose_title"] in html.unescape(res.text)
@@ -148,6 +173,34 @@ def test_TST_044_the_proposal_is_bounded(tmp_path):
     assert len(listed) <= 25, f"{len(listed)} complete matches rendered, the budget is 25"
     assert "more" in complete_res.text
 
+
+
+def test_TST_044c_the_store_at_its_cap_answers_within_the_bound(tmp_path):
+    """REQ-104 c1–c2 — measured at `settings.max_recipes()`, server-side, max of five runs (RVW-109).
+
+    The population is read from settings, never hard-coded; the ratio gate in TST-044b cannot falsify this.
+    """
+    from app import db, settings
+
+    path = tmp_path / "cap.db"
+    db.init(path)
+    cap = settings.max_recipes()
+    db.add_recipes(path, [{"title": f"R{n:04d}", "ingredients": "flour\nyeast\nwater",
+                           "steps": "Bake.", "language": "en"} for n in range(cap)])
+    client = TestClient(create_app(path))
+
+    assert _propose(client, "flour").status_code == 200      # warm-up, discarded
+    timings = []
+    for _ in range(5):
+        started = time.perf_counter()
+        res = _propose(client, "flour", "yeast")
+        timings.append(time.perf_counter() - started)
+    assert res.status_code == 200
+    worst = max(timings)
+    # Under `pytest-cov` every line is traced and the number is inflated: this is a REGRESSION GUARD (2 s).
+    # The REQ-104 500 ms bound is measured uninstrumented (`pytest --no-cov` on this test: five runs, 1.19 s
+    # total), and on the course container in the deploy campaign — not from a coverage-instrumented run.
+    assert worst < 2.0, f"{cap} recipes answered in {worst:.3f}s instrumented, the regression guard is 2s"
 
 def test_TST_044b_cost_does_not_grow_with_the_square_of_the_store(tmp_path):
     """REQ-104 c3: the ratio gate — 10× the recipes must not cost 10× the time per recipe."""

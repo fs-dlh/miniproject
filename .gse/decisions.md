@@ -684,3 +684,78 @@ Traces: RVW-075, TST-038, DES-009, DEC-011.
 - **Context:** `fold()` removes case and accents; it does not translate. `flour` and `farine` share no substring, so no search improvement reaches across languages. An external translation call was already refused in the intake: it contradicts the card's offline promise and `REQ-101` c3.
 - **Excluded alternative:** **external translation** — excluded: a runtime network dependency in a product whose requirement is to run at home without a cloud.
 - **Consequence:** `TASK-017` resized 3 → 2 points; `TASK-019` created (3 points, design). **Status:** accepted · **Decided by:** user
+
+---
+
+## DEC-023 — Ingredients become structured rows (before any costing code)
+
+- **Sprint:** 6 · **Type:** data model · **Tier:** Gate (architectural OQ, user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:design
+- **Decision:** `OQ-004` resolved as **structure, not parse**. A `recipe_ingredients(recipe_id, name, quantity, unit)` table replaces free-text parsing for costing. Nothing is built in sprint 6; `TASK-016` carries the migration.
+- **Context:** quantities are embedded in text (`200 g flour`), and the awkward cases (`1 pinch`, `2 slices of bread`, `some salt`) have no reliable parse. A cost computed from parsed text is an approximation presented as a number.
+- **Excluded alternative:** **parsing** — excluded: it fails on lines the app already stores, and the failure is silent (a wrong total, not an error).
+- **Consequence:** `TASK-016` is a migration (3–5 pts) touching REQ-001, REQ-003, the form, the seed and every test that writes a recipe. `TASK-015` must not assume free-text ingredients are permanent.
+- **Reversibility:** High cost once data is migrated.
+- **Review trigger:** `TASK-016` planning — if the migration is still 5 points there, split it (schema first, costing second).
+- **Traces:** derives_from: [OQ-004]; impacts: [DES-012, TASK-016]. **Status:** accepted · **Decided by:** user
+
+---
+
+## DEC-024 — Prices are user-maintained, in euros, never stored as totals
+
+- **Sprint:** 6 · **Type:** data model · **Tier:** Gate (architectural OQ, user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:design
+- **Decision:** `OQ-005` resolved: an editable `ingredient_prices(name, unit, price_cents, currency='EUR')` table, maintained by her. Totals are computed at read time; no total is stored.
+- **Context:** the machine has no internet by requirement (`REQ-101` c3, the card), so no price service can be called. A single currency keeps totals meaningful.
+- **Excluded alternative:** **per-row currency without conversion** — excluded: it produces mixed totals that look like money and are not; a single-currency table is honest and can be widened later with a conversion decision of its own.
+- **Consequence:** missing prices must be shown as "N without a price", never as zero (a false total is worse than a missing one).
+- **Reversibility:** Low cost — adding a currency column later is additive.
+- **Review trigger:** a second currency actually needed, or prices drifting stale for over a year.
+- **Traces:** derives_from: [OQ-005]; impacts: [DES-013, TASK-016]. **Status:** accepted · **Decided by:** user
+
+---
+
+## DEC-025 — Canonical ingredient vocabulary with per-language aliases
+
+- **Sprint:** 6 · **Type:** data model · **Tier:** Gate (architectural OQ, user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:design
+- **Decision:** `OQ-006` accepted: `ingredients(id, canonical)` + `ingredient_aliases(ingredient_id, lang, alias)`, seeded from the demo data, extended by her. Built with `TASK-019`.
+- **Context:** `fold()` does not translate; `flour` and `farine` share no substring. Cross-language similarity is impossible without a vocabulary, and an external translation service contradicts the card.
+- **Excluded alternative:** **refusing the vocabulary** — excluded: it closes request 2 permanently rather than deferring it, and the user asked for it.
+- **Consequence:** `TASK-019` (3 pts, design→code) is the enabler for cross-language similarity; `TASK-015` does not depend on it (`DEC-022`).
+- **Reversibility:** Low cost — additive tables; seeding is the work.
+- **Review trigger:** `TASK-019` planning, or the first recipe whose ingredients do not resolve to a canonical entry.
+- **Traces:** derives_from: [OQ-006]; impacts: [DES-014, TASK-019]. **Status:** accepted · **Decided by:** user
+
+### DEC-014 — Amendment (2026-12-11, design security pass)
+
+The bound was written for `recipes` only. `DES-012`…`DES-014` add three writable tables, and the reason the
+bound exists — "an unbounded write loop could fill a disk that is not only this project's" — would otherwise
+reopen for each of them. The bound now extends to every table the design adds:
+
+- `recipe_ingredients`: ≤ 20 rows per recipe, name and unit ≤ 200 characters, quantity ≤ 100 000 with 3 decimals.
+- `ingredient_prices`: ≤ 5 000 rows, `price_cents` a non-negative integer ≤ 100 000 000, refused not coerced.
+- `ingredients` / `ingredient_aliases`: ≤ 5 000 canonical ingredients, ≤ 10 aliases each, alias ≤ 200 characters,
+  `UNIQUE(lang, alias)`.
+- Exceeding any of them is refused with `507` (store) or `400` (field), the same codes the recipe path uses.
+
+Traces: DES-012, DES-013, DES-014, RVW-077.
+
+### DEC-024 — Amendment (2026-12-11, design security pass)
+
+`DES-013` gains two rules: `price_cents` is a **non-negative integer ≤ 100 000 000, refused rather than
+coerced**, and prices are written by a **local CLI on the home instance** — never by a web route, because with no
+authentication a public price editor would be an anonymous one by construction. On the course instance the table
+is read-only and may be empty.
+
+Traces: DES-013, DEC-014 amendment.
+
+### DEC-025 — Amendment (2026-12-11, design security pass)
+
+`DES-014` gains schema-level constraints rather than conventions: `UNIQUE(lang, alias)`; every alias must survive
+`normalise()` as a non-empty string of at least 2 characters (refused otherwise, so no degenerate alias can match
+every recipe); resolution precedence is exact canonical, then exact alias, then longest alias, ties by canonical
+name — no row-order dependence; alias matching uses the **same** `normalise()` as `DES-011`, so the vocabulary
+cannot acquire a second folding rule. Writes are a local CLI, seeded at deploy.
+
+Traces: DES-014, DEC-021.

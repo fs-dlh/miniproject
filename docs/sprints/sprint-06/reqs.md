@@ -237,6 +237,8 @@ below. The first activity that edits this file sets `status: draft`.
   1. At `MAX_RECIPES` and the worst-case ingredient count, a three-ingredient proposal answers in < 500 ms (max of 5 runs) on the course container.
   2. The bound is measured server-side, and the measurement records its population and environment in the test evidence.
   3. An implementation whose cost grows with recipes × ingredient lines is rejected: the same proposal at 5000 recipes must not exceed 10× its time at 500 (the ratio gate, which is what catches O(n·m)).
+  4. Given the worst-case request (20 selections of `MAX_FIELD` characters each), then the route answers or refuses `400` within the same bound and the process stays under its memory ceiling — the three-term case cannot falsify this.
+  5. Given a full store at `MAX_RECIPES`, then a proposal response lists at most 25 partial matches and states how many were omitted, so the response size is bounded independently of the store.
 - **Priority:** should
 - **Traces:** derives_from (TASK-015) | tested_by (—) | supersedes (—) | superseded_by (—)
 
@@ -281,11 +283,11 @@ retire the requirement with a DEC.
 
 ## Open Questions
 
-_No pending open question exists in any sprint artefact. The only id of this family in the journal, `OQ-advisor-2`, is resolved by DEC-006 (mode changed to Full) and is not carried._
+_Three questions were resolved at this activity: `OQ-004`…`OQ-006` (data model, prices, vocabulary). `OQ-advisor-2` was resolved earlier by DEC-006. No other question is pending._
 
-- **OQ-004** — request 4: parse free text or restructure ingredients into rows? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
-- **OQ-005** — request 4: where do prices come from, and in which currency? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
-- **OQ-006** — is a canonical ingredient vocabulary with per-language aliases acceptable as a new data model? `resolves_in: DESIGN` · `impact: architectural` · `status: pending`
+- **OQ-004** — request 4: parse free text or restructure ingredients into rows? `resolves_in: DESIGN` · `impact: architectural` · **status: resolved** · resolved_in: DESIGN · answered_by: user · traces: DEC-023 · answer: ingredients become structured rows; parse nothing
+- **OQ-005** — request 4: where do prices come from, and in which currency? `resolves_in: DESIGN` · `impact: architectural` · **status: resolved** · resolved_in: DESIGN · answered_by: user · traces: DEC-024 · answer: editable price table, euros, no stored totals
+- **OQ-006** — is a canonical ingredient vocabulary with per-language aliases acceptable as a new data model? `resolves_in: DESIGN` · `impact: architectural` · **status: resolved** · resolved_in: DESIGN · answered_by: user · traces: DEC-025 · answer: canonical ingredient vocabulary with per-language aliases accepted
 
 ## Out of scope (unchanged)
 

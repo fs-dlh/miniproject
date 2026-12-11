@@ -54,9 +54,13 @@ workflow:
     notes: REQ-007 (6 criteria) + REQ-104 (3) added; REQ-103 gained c3 (foreign Origin
       refused); REQ-006 names DEC-020. Independent pass found 2 HIGH + 3 MEDIUM, all
       applied.
-  active: design
+  - activity: design
+    completed_at: '2026-12-11T09:30:08Z'
+    notes: DES-011..014 + DEC-023..025; security pass found 2 HIGH (corpus read vs
+      512 MB; unbounded new tables) and 2 MEDIUM, all applied. Design approved; 5
+      inform-tier choices accepted.
+  active: preview
   pending:
-  - preview
   - tests
   - produce
   - review
@@ -113,4 +117,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T09:20:44Z'
+updated: '2026-12-11T09:30:08Z'

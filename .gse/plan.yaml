@@ -59,9 +59,14 @@ workflow:
     notes: DES-011..014 + DEC-023..025; security pass found 2 HIGH (corpus read vs
       512 MB; unbounded new tables) and 2 MEDIUM, all applied. Design approved; 5
       inform-tier choices accepted.
-  active: preview
+  - activity: preview
+    completed_at: '2026-12-11T09:38:57Z'
+    notes: 'Static preview for TASK-015; UX pass found 4 MEDIUM + 1 LOW, all applied:
+      textarea replaces pills (no JS), words replace the 2/4 fraction, 11 i18n keys
+      in three languages, one link added to index.html, accessible wording instead
+      of bare glyphs.'
+  active: tests
   pending:
-  - tests
   - produce
   - review
   - deliver
@@ -117,4 +122,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T09:30:08Z'
+updated: '2026-12-11T09:38:57Z'

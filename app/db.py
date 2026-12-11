@@ -7,6 +7,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from app import settings
 from app.text import lines  # re-exported: existing callers keep using db.lines
 
 SCHEMA = """
@@ -69,6 +70,19 @@ def reindex(path: Path) -> int:
                 conn.execute("UPDATE recipes SET search_text = ? WHERE id = ?", (wanted, row["id"]))
                 repaired += 1
     return repaired
+
+
+def ingredients_index(path: Path) -> list[dict]:
+    """Title + ingredients only, newest first — the proposal never needs steps (DES-011).
+
+    Reading `list_recipes()` here would pull every step too: at MAX_RECIPES that is ~83 MB per request.
+    """
+    with connect(path) as conn:
+        rows = conn.execute(
+            "SELECT id, title, ingredients, language FROM recipes ORDER BY id DESC"
+            " LIMIT ?", (settings.max_recipes(),)
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def list_recipes(path: Path, query: str = "") -> list[dict]:

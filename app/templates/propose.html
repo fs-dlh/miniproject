@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t.propose_title }}</h1>
+
+<form class="stack" method="get" action="/propose">
+  <label for="with">{{ t.propose_title }} <small>{{ t.propose_hint }}</small></label>
+  <textarea id="with" name="with" rows="4">{{ typed }}</textarea>
+  <button class="button" type="submit">{{ t.propose_find }}</button>
+</form>
+
+{% if understood %}
+<p class="meta">{{ t.propose_understood }} : {{ understood|join(" · ") }}</p>
+{% endif %}
+
+{% if results %}
+<ul class="list">
+  {% for r in results %}
+  <li>
+    <a href="/recipes/{{ r.id }}" lang="{{ r.language }}">{{ r.title }}</a>
+    {% if r.missing %}
+    <span class="meta">{{ t.propose_missing.format(n=r.missing|length) }}{{ r.missing|join(" · ") }}</span>
+    {% else %}
+    <span class="meta">{{ t.propose_have_all }}</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if omitted %}
+<p class="meta">{{ t.propose_more.format(n=omitted) }}</p>
+{% endif %}
+{% elif typed %}
+<p class="empty">{{ t.propose_no_match }}</p>
+{% elif empty_box %}
+<p class="empty">{{ t.propose_no_recipes }} <a href="/new">{{ t.add }}</a></p>
+{% else %}
+<p class="empty">{{ t.propose_empty }}</p>
+{% endif %}
+{% endblock %}

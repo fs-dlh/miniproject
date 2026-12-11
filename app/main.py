@@ -7,14 +7,15 @@ Pages are server-rendered — no JavaScript — so they work on any phone or tab
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import db, settings
 from app.i18n import LABELS, RECIPE_LANGUAGES, UI_LANGUAGES
-from app.validation import InvalidRecipe, clean_recipe
+from app.propose import MAX_SELECTIONS, MAX_SHOWN_PARTIALS, normalise, propose
+from app.validation import MAX_FIELD, InvalidRecipe, clean_recipe
 
 HERE = Path(__file__).parent
 COOKIE = "lang"
@@ -106,6 +107,40 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     def home(request: Request, q: str = ""):
         recipes = [view_for(request, r) for r in db.list_recipes(path, q)]
         return render(request, "index.html", recipes=recipes, q=q)
+
+    @app.get("/propose", response_class=HTMLResponse)
+    def propose_page(request: Request, with_: list[str] = Query(default=[], alias="with")):
+        """REQ-007 — propose recipes from the ingredients she names, ranked, with what is missing.
+
+        The bounds are the design's (`DES-011`): at most 20 selections of at most MAX_FIELD characters, a
+        purpose-built read that never touches the steps column, and at most 25 partial matches shown.
+        """
+        if len(with_) > MAX_SELECTIONS:
+            raise HTTPException(status_code=400, detail=f"at most {MAX_SELECTIONS} ingredients")
+        if any(len(value) > MAX_FIELD for value in with_):
+            raise HTTPException(status_code=400, detail=f"one ingredient exceeds {MAX_FIELD} characters")
+
+        selected, seen = [], set()
+        for value in with_:
+            for part in value.splitlines():
+                part = part.strip()
+                if not part:
+                    continue
+                key = normalise(part)
+                if key and key not in seen:
+                    seen.add(key)
+                    selected.append(part)
+
+        rows = db.ingredients_index(path)
+        ranked = propose(rows, selected) if rows else []
+        complete = [r for r in ranked if not r["missing"]]
+        partial = [r for r in ranked if r["missing"]]
+        omitted = max(0, len(partial) - MAX_SHOWN_PARTIALS)
+
+        return render(request, "propose.html",
+                      typed="\n".join(with_), understood=selected,
+                      results=complete + partial[:MAX_SHOWN_PARTIALS],
+                      omitted=omitted, empty_box=not rows)
 
     @app.get("/new", response_class=HTMLResponse)
     def new_recipe(request: Request):

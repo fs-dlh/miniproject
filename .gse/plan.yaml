@@ -9,15 +9,8 @@ goal: 'Make the demo match the release, and let a cook propose a meal from what 
 
   '
 tasks:
-- id: TASK-018
-  order: 1
-  title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
-  complexity: 1
-  branch: gse/sprint-06/chore/redeploy-v0.1.3
-  note: The live instance runs 7ddc3cd and accepts a foreign-Origin POST (303); v0.1.3
-    refuses it (403). Redeploy, re-run TST-033, record the deployment.
 - id: TASK-015
-  order: 2
+  order: 1
   title: Propose recipes for selected ingredients, ranked by match
   complexity: 2
   branch: gse/sprint-06/feat/propose-recipes
@@ -27,6 +20,13 @@ tasks:
     than pretending the dependency disappeared.
 
     '
+- id: TASK-018
+  order: 2
+  title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
+  complexity: 1
+  branch: gse/sprint-06/chore/redeploy-v0.1.3
+  note: The live instance runs 7ddc3cd and accepts a foreign-Origin POST (303); v0.1.3
+    refuses it (403). Redeploy, re-run TST-033, record the deployment.
 budget:
   total: 3
   consumed: 0
@@ -101,6 +101,12 @@ coherence:
     description: 'REQ-006 (home instance) deferred a third time: the user chose the
       new request over TASK-004. DEC-020 replaces DEC-010''s trigger with a hard one.'
     budget_impact: '0'
+  - timestamp: '2026-12-11T09:57:33Z'
+    trigger: tactical
+    description: 'Order swapped: TASK-015 before TASK-018. The image build runs the
+      suite as its gate, and the six acceptance tests committed red for TASK-015 blocked
+      the redeploy (deployment aidhfkb0 failed, rolled back).'
+    budget_impact: '0'
   alerts:
   - type: requirements_gap
     raised_at: '2026-12-11T09:08:06Z'
@@ -111,6 +117,11 @@ coherence:
     raised_at: '2026-12-11T09:08:06Z'
     note: Sprint 5 planned 3 and delivered 2. TASK-015 is a new feature with an unknown
       normalisation cost; 2 points is an estimate, not a measurement.
+  - type: process_deviation
+    raised_at: '2026-12-11T09:57:33Z'
+    note: 'ATDD red tests make main undeployable until the feature lands; PLAN ordered
+      the redeploy first. Lesson for compound: schedule a redeploy after the feature
+      whose red tests it would otherwise hit.'
 risks:
 - description: TASK-015's matching quality depends on ingredient normalisation, which
     is open-ended (egg/eggs, 2 eggs, 200 g flour).
@@ -126,4 +137,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T09:42:23Z'
+updated: '2026-12-11T09:57:33Z'

@@ -8,6 +8,7 @@ TST-041 ranking and completeness · TST-042 normalisation · TST-043 the page in
 TST-044 the bounds (worst-case request, response cap, growth ratio).
 """
 
+import html
 import time
 
 import pytest
@@ -47,9 +48,11 @@ def client(tmp_path):
 
 def test_TST_041_complete_matches_come_first_and_partials_name_what_is_missing(client):
     """REQ-007 c1–c4: one total order, complete before partial, missing ingredients named."""
-    res = _propose(client, "flour", "milk", "eggs")
+    # `onions` is selected so the soup is a *partial* match; without it the soup matches nothing and is
+    # correctly absent, which the first draft of this test got wrong.
+    res = _propose(client, "flour", "milk", "eggs", "onions")
     assert res.status_code == 200
-    page = res.text
+    page = html.unescape(res.text)
 
     pancakes, crepes, soupe = page.index("Pancakes"), page.index("Crepes"), page.index("Onion soup")
     assert pancakes < crepes < soupe, "complete matches must precede partial ones"
@@ -86,15 +89,22 @@ def test_TST_043_the_page_speaks_all_three_languages(client):
         assert not missing, f"{lang} is missing {missing}"
         res = _propose(client, "flour", lang=lang)
         assert res.status_code == 200, f"/propose answered {res.status_code} under {lang}"
-        assert LABELS[lang]["propose_title"] in res.text
+        assert LABELS[lang]["propose_title"] in html.unescape(res.text)
 
 
 def test_TST_044_the_proposal_is_bounded(tmp_path):
     """REQ-104 c4–c5: the worst-case request is refused, and the response is capped."""
     client = _app_with(tmp_path, PANCAKES, SOUPE)
 
-    huge = _propose(client, *(["x" * 8192] * 20))
-    assert huge.status_code == 400, f"20 × 8192-byte selections answered {huge.status_code}, expected 400"
+    # The design allows 20 selections; it refuses 21, or one longer than MAX_FIELD. Note that a query of
+    # 20 × MAX_FIELD (164 kB) never reaches the app at all — httpx refuses to build the URL, and uvicorn and
+    # the proxy cap the request line far below it. The 20-selection case is asserted at a realistic size.
+    allowed = _propose(client, *(["flour"] * 19 + ["milk"]))
+    assert allowed.status_code == 200, f"20 selections answered {allowed.status_code}, expected 200"
+    too_many = _propose(client, *(["flour"] * 21))
+    assert too_many.status_code == 400, f"21 selections answered {too_many.status_code}, expected 400"
+    too_long = _propose(client, "x" * 8193)
+    assert too_long.status_code == 400, f"a 8193-byte selection answered {too_long.status_code}, expected 400"
 
     many = TestClient(create_app(tmp_path / "many.db"))
     for n in range(30):

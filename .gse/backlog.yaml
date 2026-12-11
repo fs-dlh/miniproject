@@ -158,7 +158,7 @@ tasks:
 - id: TASK-015
   title: Propose recipes for selected ingredients, ranked by match
   artefact_type: code
-  status: planned
+  status: review
   sprint: 6
   origin: end-user
   origin_ref: INT-002
@@ -177,7 +177,29 @@ tasks:
   created: '2026-12-11T08:55:34Z'
   git:
     branch: gse/sprint-06/feat/propose-recipes
-    branch_status: planned
+    branch_status: committed
+  test_evidence:
+    status: pass
+    campaign: TCP-015
+    run_at: '2026-12-11T09:56:46Z'
+    run_ended_at: '2026-12-11T09:57:05Z'
+    command: uv run --frozen pytest -q --cov-fail-under=87
+    commit: c15bcc4 + working tree
+    collected: 349
+    selected: 46
+    passed: 46
+    failed: 0
+    skipped: 0
+    deselected: 68
+    coverage_pct: 91.4
+    verifiers:
+      TST-041: PASS
+      TST-042: PASS
+      TST-043: PASS
+      TST-044: PASS
+      TST-045: deploy level — runs in TASK-018
+    note: Six proposal tests green after three of the tests themselves were corrected
+      (TCP-015).
 - id: TASK-016
   title: Recipe cost calculation, after a decision on the ingredient data model
   artefact_type: code
@@ -222,7 +244,11 @@ tasks:
     re-run TST-033, record the new deployment, and correct any claim that described
     the tag as if it described the running app. Also adds the live foreign-Origin
     probe to deploy_check.sh (REQ-103 c3), so the advisor''s observation is re-checked
-    against the host, not just in-process.'
+    against the host, not just in-process. BLOCKED 2026-12-11T09:51:58Z: the deploy
+    build failed (deployment aidhfkb0) because `main` carries the six red acceptance
+    tests of TASK-015 — the image build runs the suite as its gate. The instance kept
+    running its previous build (Coolify rolled back). This task cannot complete before
+    TASK-015 greens them.'
   traces:
     derives_from:
     - PLN-004

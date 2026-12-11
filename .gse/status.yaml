@@ -4,8 +4,8 @@ gse:
 project: RecipeBox
 current_sprint: 6
 current_phase: LC01
-last_activity: tests
-last_activity_timestamp: '2026-12-11T09:42:23Z'
+last_activity: produce
+last_activity_timestamp: '2026-12-11T09:57:33Z'
 sprints:
   '1':
     kind: adopted-baseline
@@ -42,7 +42,7 @@ task_status_snapshot:
   TASK-012: open
   TASK-013: open
   TASK-014: open
-  TASK-015: planned
+  TASK-015: review
   TASK-016: open
   TASK-017: open
   TASK-018: planned
@@ -64,7 +64,7 @@ health:
   note: 'At delivery. git_hygiene 10.0 after the branch cleanup (16 -> 1). ai_integrity
     10.0 is residual risk, not this sprint''s history: five [AI-INTEGRITY] findings
     existed, one CRITICAL, all fixed.'
-activity_start_sha: d1780691ff5f81610b26507e7696918786c84a7e
+activity_start_sha: c15bcc4b3e393ae608b1f0b85665a8094d90e347
 review_findings_open: 0
 updated: '2026-12-11T09:07:46Z'
 consecutive_acceptances: 1

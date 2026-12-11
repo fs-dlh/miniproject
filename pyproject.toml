@@ -1,6 +1,6 @@
 [project]
 name = "recipebox"
-version = "0.1.0"
+version = "0.1.4"
 description = "Web app: FastAPI pages and JSON API, SQLite"
 requires-python = ">=3.12"
 dependencies = [

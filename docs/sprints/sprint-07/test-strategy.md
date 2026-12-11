@@ -3,7 +3,7 @@ gse:
   type: test
   sprint: 7
   branch: gse/sprint-07/integration
-  status: seeded
+  status: draft
   carried_from: 6
   created: "2026-12-11"
   updated: "2026-12-11"
@@ -15,7 +15,58 @@ gse:
 
 # Test Strategy — Sprint 7 (seeded from sprint 6)
 
-> **Two sections only** — `## Test Strategy` and `## Test Data`, carried by `/gse:compound` Step 4.5.
+> **Two sections only** — `## Test Strategy` and `
+## Sprint 7 — observing the home instance
+
+`REQ-006` is observed **on the machine**, not through `TestClient`. The `e2e container` level was retired
+(`DEC-027`); this sprint adds a level of its own, because none of these assertions can run in the repository:
+
+| Level | Harness | What it proves | Where it runs |
+|---|---|---|---|
+| **e2e home** | `tests/e2e/home_check.sh` | the instance is reachable from another LAN device, runs without Docker, survives a reboot unattended, holds her data, fits the machine | on the machine, by the operator |
+
+### TST-046 — reachable from another device on the LAN
+
+- **Validates:** REQ-006
+- **Level:** e2e home
+- `home_check.sh reach --url http://<machine>:8000`, run **from her phone or another computer**. A `127.0.0.1`
+  or `localhost` target is refused by the script: it proves the server answers itself, not the LAN.
+
+### TST-047 — no Docker in the running path
+
+- **Validates:** REQ-006
+- **Level:** e2e home
+- The serving process is `uvicorn app.main:app`, and `docker ps` shows no RecipeBox container. A machine without
+  Docker passes trivially, which is the point.
+
+### TST-048 — survives a reboot unattended
+
+- **Validates:** REQ-006
+- **Level:** e2e home · two phases, like the deploy check
+- `boot-pre` asserts `systemctl is-enabled recipebox`; the operator reboots; `boot-post --url …` polls for 200
+  within 60 s **without a login**. Two phases because the reboot is an operator action, and the second phase
+  cannot be faked from a running shell.
+
+### TST-049 — her recipes, never the samples
+
+- **Validates:** REQ-006
+- **Level:** e2e home
+- The database exists at the configured path, holds at least one recipe, contains none of the three demo titles,
+  and its permissions are `600`. This is the criterion that catches "we ran the seed on the real box".
+
+### TST-050 — fits the machine
+
+- **Validates:** REQ-006 (and REQ-101 c1)
+- **Level:** e2e home
+- `VmRSS` of the serving process is read on the machine and compared with the 512 MB bound. This replaces
+  `TST-020` as REQ-101 c1's live observation (`DEC-027` retired its level); `TCP-008` remains the historical
+  x86_64 figure.
+
+**What this level cannot do:** all five are operator-run, so the sprint's evidence is whatever the transcripts
+show. That is a weaker guarantee than the pytest suite, and it is stated rather than assumed — the alternative
+(asserting the home instance from CI) would require a machine the project does not have.
+
+## Test Data`, carried by `/gse:compound` Step 4.5.
 > TST definitions stay in the sprint that wrote them: sprint 6 declared **TST-041…TST-045** (complete-matches-first
 > ranking, the closed normalisation rule set, three languages, the bounds, the live foreign-`Origin` probe); their
 > specifications and the reason for each are in `docs/sprints/sprint-06/test-strategy.md`. Sprint 5 added

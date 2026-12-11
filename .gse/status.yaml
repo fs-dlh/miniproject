@@ -4,8 +4,8 @@ gse:
 project: RecipeBox
 current_sprint: 7
 current_phase: LC01
-last_activity: preview
-last_activity_timestamp: '2026-12-11T11:00:12Z'
+last_activity: tests
+last_activity_timestamp: '2026-12-11T11:01:54Z'
 sprints:
   '1':
     kind: adopted-baseline

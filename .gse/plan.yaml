@@ -1,156 +1,65 @@
-id: PLN-005
-sprint: 6
+id: PLN-006
+sprint: 7
 mode: full
-status: completed
-goal: 'Make the demo match the release, and let a cook propose a meal from what is
-  already in the cupboard. Redeploy main so the public instance stops contradicting
-  v0.1.3, then ship "propose recipes from selected ingredients" — the one new end-user
-  request that needs no new data and no cloud.
+status: draft
+goal: >
+  Run the product where it was meant to run: install RecipeBox natively on the old home machine, on the LAN, with
+  no Docker — the card's purpose, at 0 of 3 for three sprints. Then correct the preview sentence that states the
+  ranking rule backwards.
 
-  '
 tasks:
-- id: TASK-015
-  order: 1
-  title: Propose recipes for selected ingredients, ranked by match
-  complexity: 2
-  branch: gse/sprint-06/feat/propose-recipes
-  note: 'Taken WITHOUT TASK-014: the minimal ingredient normalisation (strip quantities
-    and units, singularise) is implemented here, and TASK-014 later reuses it for
-    the search filter. Recorded as a resequencing in coherence.scope_changes rather
-    than pretending the dependency disappeared.
+  - id: TASK-004
+    order: 1
+    title: "Home instance: install it on the old 1 GB Linux machine, leave it running"
+    complexity: 2
+    branch: "gse/sprint-07/feat/home-instance"
+    note: "DEC-020's deadline: deliver REQ-006 or retire it. This sprint delivers it. Needs the user at the machine; the agent prepares everything that can be prepared without it."
+  - id: TASK-020
+    order: 2
+    title: "Correct the preview sentence that states the ranking rule backwards"
+    complexity: 1
+    branch: "gse/sprint-07/docs/preview-ranking"
+    note: "The approved preview says the shorter list wins between complete matches; REQ-007 c3 and the code rank by ingredient count descending."
 
-    '
-- id: TASK-018
-  order: 2
-  title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
-  complexity: 1
-  branch: gse/sprint-06/chore/redeploy-v0.1.3
-  note: The live instance runs 7ddc3cd and accepts a foreign-Origin POST (303); v0.1.3
-    refuses it (403). Redeploy, re-run TST-033, record the deployment.
 budget:
   total: 3
   consumed: 0
   remaining: 3
+
 workflow:
-  expected:
-  - collect
-  - assess
-  - plan
-  - reqs
-  - design
-  - preview
-  - tests
-  - produce
-  - review
-  - deliver
+  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
   completed:
-  - activity: plan
-    completed_at: '2026-12-11T09:08:06Z'
-    notes: 'PLN-005 opened: TASK-018 redeploy (1) + TASK-015 propose recipes (2) =
-      3 of 3 points. Advisor #5 accepted into the sprint (DEC-019). REQ-006 deferred
-      a third time — DEC-020 fixes a hard trigger for sprint 7.'
-  - activity: reqs
-    completed_at: '2026-12-11T09:20:44Z'
-    notes: REQ-007 (6 criteria) + REQ-104 (3) added; REQ-103 gained c3 (foreign Origin
-      refused); REQ-006 names DEC-020. Independent pass found 2 HIGH + 3 MEDIUM, all
-      applied.
-  - activity: design
-    completed_at: '2026-12-11T09:30:08Z'
-    notes: DES-011..014 + DEC-023..025; security pass found 2 HIGH (corpus read vs
-      512 MB; unbounded new tables) and 2 MEDIUM, all applied. Design approved; 5
-      inform-tier choices accepted.
-  - activity: preview
-    completed_at: '2026-12-11T09:38:57Z'
-    notes: 'Static preview for TASK-015; UX pass found 4 MEDIUM + 1 LOW, all applied:
-      textarea replaces pills (no JS), words replace the 2/4 fraction, 11 i18n keys
-      in three languages, one link added to index.html, accessible wording instead
-      of bare glyphs.'
-  - activity: tests
-    completed_at: '2026-12-11T09:42:23Z'
-    notes: TST-041..045 declared (ranking, normalisation, i18n, bounds, live Origin
-      probe); six acceptance tests committed red (404 /propose); manifest and strategy
-      in parity.
-  - activity: produce
-    completed_at: '2026-12-11T10:01:01Z'
-    notes: TASK-015 (propose page, 46 tests green) then TASK-018 (redeploy bb9e117,
-      TST-045 now 403). Order swapped mid-sprint after the first deploy failed on
-      the red tests.
-  - activity: review
-    completed_at: '2026-12-11T10:09:05Z'
-    notes: '19 findings: HIGH 7, MEDIUM 11, LOW 1; 5 AI-INTEGRITY (2 HIGH). The bounds
-      the page claims are not bounds, and four tests cannot fail on what they exist
-      to catch. TASK-015/018 -> fixing.'
-  - activity: fix
-    completed_at: '2026-12-11T10:29:30Z'
-    notes: All 18 blocking findings fixed (7 HIGH + 11 MEDIUM); 1 LOW remains. TASK-015
-      and TASK-018 -> done.
-  active: deliver
-  pending: []
+    - activity: plan
+      completed_at: "2026-12-11T10:46:15Z"
+      notes: "PLN-006 opened: TASK-004 home instance (2) + TASK-020 preview correction (1) = 3 of 3. DEC-020 honoured; DEC-026 fires — the e2e container level is retired by DEC-027."
+  active: reqs
+  pending: [design, preview, tests, produce, review, deliver]
   skipped:
-  - activity: collect
-    reason: PLAN invoked directly. No new external source exists this sprint; sprint
-      5's release, alignment report and the end-user intake (INT-002) were read instead.
-      Third sprint running with this substitution — recorded, not smoothed over.
-  - activity: assess
-    reason: 'Same session: the intake document (INT-002) is itself the gap analysis
-      for the four new requests, and sprint 5''s alignment.md carries the requirement-to-test
-      state.'
+    - activity: collect
+      reason: "PLAN invoked directly. Fourth sprint without a fresh collect; the sprint-6 alignment report and the pool were read instead. This is now a pattern, not an exception."
+    - activity: assess
+      reason: "Same session: sprint 6's alignment.md carries the requirement-to-test state, and compound's compound.md carries the gap analysis."
+
 coherence:
-  last_evaluated: '2026-12-11T09:08:06Z'
+  last_evaluated: "2026-12-11T10:46:15Z"
   scope_changes:
-  - timestamp: '2026-12-11T09:08:06Z'
-    trigger: plan
-    description: 'Sprint 6 selected TASK-018 (1) + TASK-015 (2). TASK-015 resequenced
-      ahead of TASK-014: it carries the minimal normaliser that TASK-014 will reuse.'
-    budget_impact: 0 (within 3)
-  - timestamp: '2026-12-11T09:08:06Z'
-    trigger: advisor
-    description: 'Advisor #5 accepted as TASK-018 (DEC-019) — the deployment, not
-      the tag, must match the release notes.'
-    budget_impact: +1 pt
-  - timestamp: '2026-12-11T09:08:06Z'
-    trigger: plan
-    description: 'REQ-006 (home instance) deferred a third time: the user chose the
-      new request over TASK-004. DEC-020 replaces DEC-010''s trigger with a hard one.'
-    budget_impact: '0'
-  - timestamp: '2026-12-11T09:57:33Z'
-    trigger: tactical
-    description: 'Order swapped: TASK-015 before TASK-018. The image build runs the
-      suite as its gate, and the six acceptance tests committed red for TASK-015 blocked
-      the redeploy (deployment aidhfkb0 failed, rolled back).'
-    budget_impact: '0'
-  - timestamp: '2026-12-11T10:09:05Z'
-    trigger: review
-    description: 18 blocking findings -> fix inserted before deliver
-    budget_impact: '0'
+    - timestamp: "2026-12-11T10:46:15Z"
+      trigger: plan
+      description: "TASK-004 scheduled (DEC-020's deadline); TASK-011 retired by DEC-027 after two deferrals; TASK-020 added from compound."
+      budget_impact: "0"
   alerts:
-  - type: requirements_gap
-    raised_at: '2026-12-11T09:08:06Z'
-    note: 'REQ-006 is 0 of 3 for the third sprint. DEC-020: sprint 7 must deliver
-      it or retire it. Choosing new features again while the card''s purpose is unbuilt
-      is the largest open risk in the project.'
-  - type: velocity_risk
-    raised_at: '2026-12-11T09:08:06Z'
-    note: Sprint 5 planned 3 and delivered 2. TASK-015 is a new feature with an unknown
-      normalisation cost; 2 points is an estimate, not a measurement.
-  - type: process_deviation
-    raised_at: '2026-12-11T09:57:33Z'
-    note: 'ATDD red tests make main undeployable until the feature lands; PLAN ordered
-      the redeploy first. Lesson for compound: schedule a redeploy after the feature
-      whose red tests it would otherwise hit.'
+    - type: requirements_gap
+      raised_at: "2026-12-11T10:46:15Z"
+      note: "REQ-006 is 0 of 3. If it is not observably true at delivery, DEC-020 requires retiring it rather than a fourth deferral."
+    - type: budget_pressure
+      raised_at: "2026-12-11T10:46:15Z"
+      note: "3 of 3 points allocated; nothing left for the three reopened findings (RVW-110/111/113) — they stay open and visible."
+
 risks:
-- description: TASK-015's matching quality depends on ingredient normalisation, which
-    is open-ended (egg/eggs, 2 eggs, 200 g flour).
-  mitigation: Scope it to a documented rule set — strip a leading quantity+unit, case-fold,
-    singularise English plurals — and stop there. Anything beyond it becomes TASK-014's
-    job, not this sprint's.
-- description: The redeploy rebuilds from main and may surface drift the local tests
-    cannot see (the demo carries live sample data edited by visitors).
-  mitigation: Re-run TST-033 phases 1-2 after deploying and confirm the three sample
-    titles are intact; the volume survives by design (DEC-012).
-- description: REQ-006 is deferred again; the product's own purpose stays unbuilt
-    while the demo grows features.
-  mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
-    REQ-006 with a DEC.'
-created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T10:35:47Z'
+  - description: "The home install needs the old machine, which the agent cannot reach; half of this task is an operator action."
+    mitigation: "Prepare everything reachable without it (systemd unit, install script, a checklist), then one session at the machine. If the machine is unavailable, DEC-020 says retire REQ-006 rather than defer it."
+  - description: "A 1 GB machine may not run the app comfortably (RSS measured at ~52 MiB on the server, but the old CPU and disk are unknown)."
+    mitigation: "Measure on the machine, not from the server's numbers; record the real figure as the REQ-101 c1 observation for the home target."
+
+created: "2026-12-11T10:46:15Z"
+updated: "2026-12-11T10:46:15Z"

@@ -9,8 +9,8 @@ tasks:
   title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
     unit and notes'
   artefact_type: doc
-  status: open
-  sprint: null
+  status: planned
+  sprint: 7
   deferred_until: 2026-12-10T18:00 (user is at the course, not at the home machine)
   origin: assess
   origin_ref: GAP-04
@@ -24,6 +24,9 @@ tasks:
   note: Home instance — the card's purpose. The 18:00 deferral lapsed 2026-12-10;
     DEC-010 accepts REQ-006 unverified for sprint 5. Next sprint either schedules
     it or retires the requirement.
+  git:
+    branch: gse/sprint-07/feat/home-instance
+    branch_status: planned
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of
     browser tests
@@ -82,7 +85,7 @@ tasks:
   title: Run the e2e container level — deferred from sprint 5 (Docker credentials
     blocked locally)
   artefact_type: test
-  status: open
+  status: deferred
   sprint: null
   origin: deliver-deferral
   origin_ref: DEC-018
@@ -92,7 +95,8 @@ tasks:
     so no image can be fetched in this environment. The claims TST-020 checks were
     observed on the real host by TST-033 and the GSE-MEM probe (TCP-013), but the
     *level* did not run. Run `tests/e2e/container_check.sh` where Docker can authenticate,
-    and record its TCP.'
+    and record its TCP. RETIRED by DEC-027 (2026-12-11): not scheduled in a third
+    sprint, so the level leaves the ledger deliberately.'
   traces:
     derives_from:
     - PLN-004
@@ -296,8 +300,8 @@ tasks:
 - id: TASK-020
   title: Correct the preview sentence that states the ranking rule backwards
   artefact_type: doc
-  status: open
-  sprint: null
+  status: planned
+  sprint: 7
   origin: compound
   origin_ref: MU-7
   complexity: 1
@@ -309,6 +313,9 @@ tasks:
     derives_from:
     - REQ-007
   created: '2026-12-11T10:45:01Z'
+  git:
+    branch: gse/sprint-07/docs/preview-ranking
+    branch_status: planned
 - id: TASK-021
   title: Make READ_LIMIT consistent with REQ-007 c3 (or amend the requirement)
   artefact_type: code

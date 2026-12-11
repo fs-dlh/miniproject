@@ -772,3 +772,23 @@ Traces: DES-014, DEC-021.
 - **Excluded alternative:** **counting `TCP-016` as the container level** — refused again, for the reason `DEC-018` gave: the ledger would then claim a level ran in an environment it did not run in. **Blocking delivery indefinitely** — refused: the gap is environmental, named, and has an owner in the pool.
 - **Consequence:** the level ledger now shows the gap for two consecutive sprints. If `TASK-011` is not scheduled in sprint 7, the level should be retired deliberately (`DEC` with reasons) rather than deferred a third time — the same rule `DEC-020` sets for `REQ-006`.
 - **Traces:** derives_from: [DEC-018, TASK-011]; impacts: [REQ-103, REQ-101]. **Status:** accepted · **Decided by:** user
+
+
+---
+
+## DEC-027 — The e2e container level is retired, not deferred a third time
+
+- **Sprint:** 7 · **Type:** test coverage · **Tier:** Gate (user-chosen at planning)
+- **Date:** 2026-12-11 · **Activity:** /gse:plan --strategic
+- **Decision:** the `e2e container` level leaves the test ledger. `TASK-011` is retired; `DEC-018` and `DEC-026` are closed by this entry.
+- **Context:** the level could not run in two consecutive sprints because the local Docker credential helper cannot decrypt its key in a non-interactive shell. `DEC-026` set this exact rule: a third deferral means retirement, deliberately, with reasons.
+- **Options considered:** (a) third deferral; (b) retire the level now; (c) block delivery until Docker works.
+- **Chosen:** (b).
+- **Excluded alternative:** **a (third deferral)** — excluded: the rule was written precisely so that a gap cannot become permanent furniture. **c (block)** — excluded: the level's claims are observed on the real host by `TCP-016` (survival across a container replacement, RSS), which is a stronger environment than a local container; blocking would trade a real verification for a ceremonial one.
+- **Consequence horizon:**
+  - **Now:** `tests/e2e/container_check.sh` remains in the repository and can be run by anyone whose Docker works; it is no longer a delivery gate.
+  - **3 months:** if a local-container regression appears that the host campaigns cannot see, revive it with a new TST and a reason — retirement is not deletion.
+  - **1 year:** the ledger stops claiming a level that never ran, which is the property that made `RVW-076` a HIGH finding.
+- **Reversibility:** High — the script is untouched.
+- **Review trigger:** a defect that only a local container could have caught.
+- **Traces:** derives_from: [DEC-018, DEC-026]; impacts: [TASK-011, test-strategy]. **Status:** accepted · **Decided by:** user

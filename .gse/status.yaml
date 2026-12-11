@@ -2,8 +2,8 @@ gse:
   type: status
   updated: '2026-12-10T11:50:00Z'
 project: RecipeBox
-current_sprint: 6
-current_phase: LC03
+current_sprint: 7
+current_phase: LC01
 last_activity: deliver
 last_activity_timestamp: '2026-12-11T10:35:47Z'
 sprints:
@@ -36,9 +36,9 @@ sprints:
 activity_history: []
 sessions_without_progress: 0
 task_status_snapshot:
-  TASK-004: open
+  TASK-004: planned
   TASK-010: delivered
-  TASK-011: open
+  TASK-011: deferred
   TASK-012: open
   TASK-013: open
   TASK-014: open
@@ -47,6 +47,8 @@ task_status_snapshot:
   TASK-017: open
   TASK-018: delivered
   TASK-019: open
+  TASK-020: planned
+  TASK-021: open
 health:
   score: 8.1
   last_computed: '2026-12-11T10:35:47Z'
@@ -65,7 +67,7 @@ health:
     its whole budget including the order swap.
 activity_start_sha: null
 review_findings_open: 0
-updated: '2026-12-11T09:07:46Z'
+updated: '2026-12-11T10:46:15Z'
 consecutive_acceptances: 1
 pushback_dismissed: 0
 fix_attempts_on_current_symptom: 0

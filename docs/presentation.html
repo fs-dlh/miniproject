@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecipeBox — the project, the progress, the methodology feedback</title>
+<style>
+  :root {
+    --paper: #f7f5f0;
+    --ink: #1c1b19;
+    --muted: #6b665e;
+    --rule: #d9d3c8;
+    --accent: #0f6b5c;
+    --warn: #8a4b0f;
+    --bad: #8e1b1b;
+    --card: #fffdf8;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --step: clamp(0.85rem, min(0.62rem + 0.78vw, 2.32vh), 1.55rem);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #23211e;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { height: 100%; }
+  .slide {
+    display: none;
+    height: 100%;
+    padding: clamp(18px, 2.4vw, 40px) clamp(24px, 4vw, 72px);
+    background: var(--paper);
+    overflow: auto;
+  }
+  .slide.active { display: flex; flex-direction: column; gap: clamp(8px, 1.05vw, 16px); }
+
+  /* ---------- shared typography ---------- */
+  .kicker {
+    font: 600 clamp(0.7rem, 0.62rem + 0.2vw, 0.82rem)/1 var(--mono);
+    letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  }
+  h1 { font-size: clamp(1.8rem, 1.1rem + 2.4vw, 3.1rem); line-height: 1.02; margin: .12em 0 0; letter-spacing: -.02em; }
+  h2 { font-size: clamp(1.3rem, .95rem + 1.2vw, 1.95rem); line-height: 1.08; margin: 0; letter-spacing: -.015em; }
+  h3 { font: 700 clamp(0.85rem, .78rem + .22vw, 1rem)/1.2 var(--sans); margin: 0 0 .45em; }
+  p { margin: 0 0 .7em; }
+  .lede { font-size: clamp(.92rem, .8rem + .35vw, 1.12rem); color: var(--muted); max-width: 62ch; }
+  .small { font-size: clamp(.78rem, .72rem + .18vw, .92rem); color: var(--muted); }
+  code, .mono { font-family: var(--mono); font-size: .9em; }
+  strong { font-weight: 650; }
+  .accent { color: var(--accent); }
+  .bad { color: var(--bad); }
+  .warn { color: var(--warn); }
+
+  /* ---------- layout helpers ---------- */
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  .head .num { font: 700 clamp(.75rem,.68rem+.2vw,.9rem)/1 var(--mono); color: var(--muted); white-space: nowrap; padding-top: .5em; }
+  .cols { display: grid; gap: clamp(14px, 1.8vw, 28px); grid-template-columns: 1.15fr .85fr; align-items: start; }
+  .cols3 { display: grid; gap: clamp(10px, 1.3vw, 20px); grid-template-columns: repeat(3, 1fr); align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(9px, 1vw, 15px); }
+  ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: .4em; }
+  ul.clean li { padding-left: 1.15em; position: relative; }
+  ul.clean li::before { content: ""; position: absolute; left: 0; top: .55em; width: .42em; height: .42em; border-radius: 50%; background: var(--accent); }
+  ul.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: .38em; }
+  ul.ticks li { padding-left: 1.5em; position: relative; }
+  ul.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  ul.costs { list-style: none; margin: 0; padding: 0; display: grid; gap: .38em; }
+  ul.costs li { padding-left: 1.5em; position: relative; }
+  ul.costs li::before { content: "–"; position: absolute; left: .15em; color: var(--warn); font-weight: 700; }
+
+  /* ---------- metrics ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .metric { background: var(--card); padding: clamp(8px, .9vw, 12px); }
+  .metric .v { font: 700 clamp(1.15rem, .9rem + 1vw, 1.75rem)/1 var(--sans); letter-spacing: -.02em; }
+  .metric .k { font: 500 .78em/1.3 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: .92em; }
+  th, td { text-align: left; padding: .34em .55em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font: 600 .78em/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.tag { font-family: var(--mono); white-space: nowrap; }
+
+  /* ---------- page 1 hero ---------- */
+  .url { font: 600 clamp(.95rem, .8rem + .6vw, 1.25rem)/1.3 var(--mono); color: var(--accent); word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: .45em; font: 600 .8em/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .dot { width: .62em; height: .62em; border-radius: 50%; background: #2e9e6b; box-shadow: 0 0 0 3px rgba(46,158,107,.18); }
+  .caveat { border-left: 4px solid var(--bad); background: #fdf3f2; padding: .7em .9em; border-radius: 0 8px 8px 0; }
+  .caveat strong { color: var(--bad); }
+  .three-up { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.2vw, 18px); }
+  .three-up .n { font: 700 clamp(1.3rem, 1rem + 1vw, 1.8rem)/1 var(--sans); letter-spacing: -.03em; }
+  .three-up .l { font-size: .86em; color: var(--muted); }
+
+  /* ---------- pager ---------- */
+  .pager { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 8px; align-items: center; z-index: 9; }
+  .pager button {
+    font: 600 .8rem/1 var(--mono); color: #f7f5f0; background: #3a3733; border: 1px solid #55514b;
+    padding: .55em .8em; border-radius: 7px; cursor: pointer;
+  }
+  .pager button[aria-current="true"] { background: var(--accent); border-color: var(--accent); }
+  .pager button:hover { border-color: #f7f5f0; }
+  .pager button:focus-visible { outline: 2px solid #f7f5f0; outline-offset: 2px; }
+  .hint { position: fixed; left: 18px; bottom: 18px; color: #b9b3a8; font: 500 .74rem/1.2 var(--mono); z-index: 9; }
+
+  @media (max-width: 900px) {
+    .cols, .cols3, .three-up, .metrics { grid-template-columns: 1fr; }
+    .slide { overflow: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .slide.active { animation: rise .28s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ---------- print: exactly three pages ---------- */
+  @page { size: 297mm 167mm; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    .pager, .hint { display: none !important; }
+    .slide { display: flex !important; height: 167mm; width: 297mm; page-break-after: always; break-after: page; overflow: hidden; }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ================= PAGE 1 — THE PROJECT ================= -->
+  <section class="slide active" id="p1" aria-label="Page 1 of 3: the project">
+    <header class="head">
+      <div>
+        <div class="kicker">Course mini-project</div>
+        <h1>RecipeBox</h1>
+        <p class="lede">Her recipes, at home, on her own network. No account, no cloud, no Docker on the machine that keeps them.</p>
+      </div>
+      <div class="num">1 / 3</div>
+    </header>
+
+    <div class="cols">
+      <div>
+        <h3>What it does</h3>
+        <ul class="clean">
+          <li><strong>Keeps recipes</strong> — title, ingredients, steps; add, edit, delete. One ingredient or step per line, exactly as typed.</li>
+          <li><strong>Finds them</strong> — search ignores case and accents across Turkish, French and English, including <code>İ</code>&nbsp;→&nbsp;<code>i</code>.</li>
+          <li><strong>Speaks three languages</strong> — interface in English, French, Turkish; each recipe keeps the language it was written in.</li>
+          <li><strong>Needs nothing installed on the phone</strong> — server-rendered HTML, no JavaScript, readable on any tablet or phone on the LAN.</li>
+        </ul>
+
+        <h3 style="margin-top:.9em">How it is built</h3>
+        <p class="small">
+          Python 3.12 · FastAPI · Jinja2 · SQLite · pytest.
+          One process, one database file. The search index is folded once at write time
+          (<code>search_text</code>), so a query never scans and re-folds the table.
+        </p>
+      </div>
+
+      <div style="display:grid; gap:14px">
+        <div class="card">
+          <div class="kicker">Live now</div>
+          <p class="url">miniproject-v01.gse.streamtex.org</p>
+          <p class="small" style="margin:.4em 0 0">
+            <span class="status"><span class="dot"></span> HTTP 200 · verified</span><br>
+            Course demo on a shared ARM64 host, sample data only. The host is time-boxed — this URL expires with the course.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="kicker">Two environments, one codebase</div>
+          <table>
+            <tr><td><strong>At home</strong></td><td>native <code>uv sync</code> + uvicorn, <code>./data/app.db</code>, no container</td></tr>
+            <tr><td><strong>On the course</strong></td><td>ARM64 container, persistent <code>/data</code> volume, seeds once</td></tr>
+          </table>
+        </div>
+
+        <div class="caveat">
+          <strong>The honest line:</strong> the product's own requirement — the home instance — is
+          <strong>0 of 3</strong> criteria verified. What is deployed is the course demo, not her kitchen server.
+        </div>
+      </div>
+    </div>
+
+    <div class="three-up">
+      <div class="card"><div class="n">9</div><div class="l">requirements, 8 implemented</div></div>
+      <div class="card"><div class="n">40</div><div class="l">tests passing · 90.18 % coverage (floor 87)</div></div>
+      <div class="card"><div class="n">3</div><div class="l">interface languages, no client-side JavaScript</div></div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2 — PROGRESS ================= -->
+  <section class="slide" id="p2" aria-label="Page 2 of 3: the progress">
+    <header class="head">
+      <div>
+        <div class="kicker">Five sprints · four releases</div>
+        <h2>What was built, and what tried to stop it</h2>
+      </div>
+      <div class="num">2 / 3</div>
+    </header>
+
+    <table>
+      <thead><tr><th>Sprint</th><th>Goal</th><th>Delivered</th><th>Release</th></tr></thead>
+      <tbody>
+        <tr><td class="tag">S1</td><td>Adopt the existing code, write the first requirements</td><td>working app, 16 tests</td><td class="tag">v0.1.0</td></tr>
+        <tr><td class="tag">S2</td><td>Search, demo data, container persistence</td><td>folded search index, seed policy, container check</td><td class="tag">v0.1.1</td></tr>
+        <tr><td class="tag">S3</td><td>Design system, two sessions on one store</td><td>layout, languages, shared database</td><td class="tag">v0.1.2</td></tr>
+        <tr><td class="tag">S4</td><td>Deliver, then repair what the review found</td><td>delivery; deploy deferred</td><td class="tag">—</td></tr>
+        <tr><td class="tag">S5</td><td>Put the app online; make the evidence checkable</td><td>live deployment, 24 findings fixed</td><td class="tag">v0.1.3</td></tr>
+      </tbody>
+    </table>
+
+    <div class="metrics">
+      <div class="metric"><div class="v">8.6<span style="font-size:.55em;color:var(--muted)">/10</span></div><div class="k">health at delivery</div></div>
+      <div class="metric"><div class="v">40</div><div class="k">tests passing</div></div>
+      <div class="metric"><div class="v">90.18<span style="font-size:.55em">%</span></div><div class="k">coverage · floor 87</div></div>
+      <div class="metric"><div class="v">0</div><div class="k">blocking findings open</div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>Sprint 5 in one line</h3>
+        <p class="small">
+          A 2-point task — one deploy — produced <strong>28 review findings</strong> in five categories
+          (1 CRITICAL, 5 HIGH, 18 MEDIUM, 4 LOW). The deploy took one session; the <em>evidence</em> took four more.
+          That ratio is the sprint's real lesson: for infrastructure work the deliverable is the evidence, not the service.
+        </p>
+        <p class="small">
+          Health went <strong>6.1 → 8.6</strong> — the same sprint measured with 24 findings open, then after its own repair.
+          Branches went <strong>16 → 1</strong> at delivery.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Six defects the process caught</h3>
+        <ul class="ticks" style="font-size:.92em">
+          <li>No persistent <code>/data</code> — the database would have died on the next redeploy, silently.</li>
+          <li>Nothing seeded the instance: the “healthy 200” was an empty page.</li>
+          <li>Anonymous, unbounded writes on a volume shared with a whole class.</li>
+          <li>Any web page could delete recipes (cross-site POST).</li>
+          <li>Invented timestamps: the sprint recorded as planned four hours <em>after</em> it was delivered.</li>
+          <li>A dashboard that counted zero findings for four sprints.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 3 — METHODOLOGY FEEDBACK ================= -->
+  <section class="slide" id="p3" aria-label="Page 3 of 3: GSE-One feedback">
+    <header class="head">
+      <div>
+        <div class="kicker">GSE-One · what it gave, what it cost, what to fix</div>
+        <h2>Feedback from five sprints of use</h2>
+      </div>
+      <div class="num">3 / 3</div>
+    </header>
+
+    <div class="cols3">
+      <div class="card">
+        <h3 class="accent">What worked</h3>
+        <ul class="ticks" style="font-size:.92em">
+          <li><strong>Gates that stopped real things.</strong> “No PRODUCE without REQS” and the delivery trace gate were never bureaucratic — they caught missing verifiers.</li>
+          <li><strong>Review with fresh contexts.</strong> Five independent readers found defects the author could not see, including the only CRITICAL.</li>
+          <li><strong>Decision journal.</strong> 18 decisions (DEC-001…018), each with the excluded alternative — the reason a sprint-4 mistake could be corrected rather than repeated.</li>
+          <li><strong>Traceability audits.</strong> They found stale prose-vs-field contradictions three sprints running.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="warn">What cost us</h3>
+        <ul class="costs" style="font-size:.92em">
+          <li><strong>Ceremony against a 3-point budget.</strong> Nine fix passes for one task; the methodology has no “small repair” mode that keeps the audit trail.</li>
+          <li><strong>Tool defects discovered mid-sprint</strong>: the dashboard parser counted nothing for four sprints; the P16 counter could never be written because its field was nested.</li>
+          <li><strong>No timestamp discipline.</strong> Nothing prevented hand-written <code>Z</code> times, and five mechanisms read those files.</li>
+          <li><strong>A deferral on an unchecked premise.</strong> “Needs a paid host” was false; it delayed the only deliverable by a sprint.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="accent">Five concrete proposals</h3>
+        <ul class="clean" style="font-size:.92em">
+          <li><strong>One finding format, or a block parser.</strong> The board must count what <code>review.md</code> actually contains (also: a dimension scoring <code>0.0</code> must not vanish from the radar).</li>
+          <li><strong>Make evidence contracts executable.</strong> “Rejected, not downgraded” was prose until a test parsed the record — that pattern belongs in the template.</li>
+          <li><strong>Counters at root level</strong>, plus a startup check that the tool can read the file it writes to.</li>
+          <li><strong>Derive every timestamp</strong> from git or the clock; label estimates. Never hand-write one.</li>
+          <li><strong>A deferral must cite a checked fact</strong>, not an assumption.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; gap:clamp(16px,2vw,32px); flex-wrap:wrap; align-items:center">
+      <div>
+        <div class="kicker">Filed upstream</div>
+        <p class="small" style="margin:.3em 0 0">
+          <strong>#26</strong> validate state files against their schema · <strong>#27</strong> generate
+          <code>test_evidence</code> instead of typing it · <strong>#28</strong> a filled TST example in the template.
+          Two duplicates (#24, #25) were closed after they were filed twice by mistake.
+        </p>
+      </div>
+      <div style="flex:1 1 240px">
+        <div class="kicker">Corroborated by existing tickets</div>
+        <p class="small" style="margin:.3em 0 0">
+          Our findings independently reproduced <strong>#21</strong> (deferred gates and triggers are not enforced)
+          and <strong>#22</strong> (the P16 counters are never written) — evidence that these are methodology
+          defects, not project ones.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="pager" aria-label="Slide navigation">
+  <button type="button" data-go="1" aria-current="true" aria-label="Page 1">1</button>
+  <button type="button" data-go="2" aria-label="Page 2">2</button>
+  <button type="button" data-go="3" aria-label="Page 3">3</button>
+</nav>
+<div class="hint">← → navigate · P to print</div>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.pager button'));
+    var current = 0;
+
+    function show(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+      buttons.forEach(function (b, i) {
+        if (i === current) { b.setAttribute('aria-current', 'true'); } else { b.removeAttribute('aria-current'); }
+      });
+      if (location.hash !== '#p' + (current + 1)) {
+        history.replaceState(null, '', '#p' + (current + 1));
+      }
+      slides[current].scrollTop = 0;
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { show(parseInt(b.dataset.go, 10) - 1); });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(current + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); show(0); }
+      else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+      else if (e.key === 'p' || e.key === 'P') { window.print(); }
+      else if (/^[1-9]$/.test(e.key)) { show(parseInt(e.key, 10) - 1); }
+    });
+
+    var fromHash = /^#p([1-3])$/.exec(location.hash);
+    show(fromHash ? parseInt(fromHash[1], 10) - 1 : 0);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+== phase 1: https://miniproject-v01.gse.streamtex.org ==
+PHASE_AT=2026-12-11T09:58:41Z
+PASS: the public instance answers 200 over HTTPS and lists the sample recipes
+PASS: a write carrying a foreign Origin is refused (REQ-103 c3)
+MARKER_ID=7
+MARKER=GSE probe 2026-12-11T09:58:42Z c1817b67
+PASS: marker created — redeploy, then run verify (which no longer deletes it):
+  PUBLIC_URL=https://miniproject-v01.gse.streamtex.org EXPECTED_HOST=miniproject-v01.gse.streamtex.org MARKER_ID=7 MARKER="GSE probe 2026-12-11T09:58:42Z c1817b67" ./tests/e2e/deploy_check.sh verify

@@ -8,7 +8,7 @@ tasks:
 - id: TASK-004
   title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
     unit and notes'
-  artefact_type: doc
+  artefact_type: config
   status: planned
   sprint: 7
   deferred_until: 2026-12-10T18:00 (user is at the course, not at the home machine)
@@ -25,7 +25,7 @@ tasks:
     DEC-010 accepts REQ-006 unverified for sprint 5. Next sprint either schedules
     it or retires the requirement.
   git:
-    branch: gse/sprint-07/feat/home-instance
+    branch: gse/sprint-07/chore/home-instance
     branch_status: planned
 - id: TASK-010
   title: First deploy on the course server (ARM64), and record the CI exclusion of

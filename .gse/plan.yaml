@@ -55,9 +55,8 @@ workflow:
     notes: 'DES-015/016 + DEC-028: systemd unit under an unprivileged user, idempotent
       install script, unit hardened by the inline security pass. Design approved;
       5 inform-tier choices accepted.'
-  active: preview
+  active: tests
   pending:
-  - tests
   - produce
   - review
   - deliver
@@ -69,6 +68,11 @@ workflow:
   - activity: assess
     reason: 'Same session: sprint 6''s alignment.md carries the requirement-to-test
       state, and compound''s compound.md carries the gap analysis.'
+  - activity: preview
+    reason: 'No screen can change: `git diff v0.1.4..HEAD -- app/` is empty. TASK-004
+      adds `deploy/home/` (a systemd unit and an install script) and TASK-020 edits
+      one Markdown sentence. Unlike sprint 5, the reason is verifiable by an empty
+      diff rather than by a description of the sprint.'
 coherence:
   last_evaluated: '2026-12-11T10:46:15Z'
   scope_changes:
@@ -97,4 +101,4 @@ risks:
   mitigation: Measure on the machine, not from the server's numbers; record the real
     figure as the REQ-101 c1 observation for the home target.
 created: '2026-12-11T10:46:15Z'
-updated: '2026-12-11T10:55:22Z'
+updated: '2026-12-11T11:00:12Z'

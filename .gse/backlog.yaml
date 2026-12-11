@@ -293,4 +293,37 @@ tasks:
     derives_from:
     - INT-002
   created: '2026-12-11T09:15:17Z'
+- id: TASK-020
+  title: Correct the preview sentence that states the ranking rule backwards
+  artefact_type: doc
+  status: open
+  sprint: null
+  origin: compound
+  origin_ref: MU-7
+  complexity: 1
+  note: The approved preview says "the shorter ingredient list wins" between complete
+    matches; REQ-007 c3 and app/propose.py rank by ingredient count DESCENDING. The
+    user approved that sentence, so it is corrected in sprint 7 rather than overwritten
+    silently.
+  traces:
+    derives_from:
+    - REQ-007
+  created: '2026-12-11T10:45:01Z'
+- id: TASK-021
+  title: Make READ_LIMIT consistent with REQ-007 c3 (or amend the requirement)
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: compound
+  origin_ref: RVW-111
+  complexity: 2
+  note: 'READ_LIMIT 2000 < MAX_RECIPES 5000: above 2000 rows the oldest recipes are
+    never consulted, so "always counted" is false and the page does not say so. Either
+    page the read, raise the limit with a stated omission line, or amend c3. Needs
+    a decision, not a one-line change.'
+  traces:
+    derives_from:
+    - REQ-007
+    - RVW-111
+  created: '2026-12-11T10:45:01Z'
 updated: '2026-12-10T15:03:05Z'

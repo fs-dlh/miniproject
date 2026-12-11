@@ -146,7 +146,8 @@ adds a layer of claims whose verifiers are one level weaker than the claims.
 
 ### RVW-110 — `propose` imports from `db`, inverting the documented direction
 - severity: MEDIUM · perspective: architect
-- status: fixed · fixed_by_commit: 0d2223d
+- status: open (reopened) · fixed_by_commit: 0d2223d
+- Reopened by compound (2026-12-11): `fold` was moved to `app/text.py` (done) but the design overview was never updated — `app/propose.py` appears in no component diagram of sprint 6.
 - location: `app/propose.py:14`, `docs/sprints/sprint-06/design.md:88-90,54-86`
 - finding: `from app.db import fold` drags `sqlite3` and `settings` into a module documented as pure, and the
   first reuse `DES-011` mandates (`TASK-014` in `db`) creates the cycle `db → propose → db`. The design's
@@ -155,7 +156,8 @@ adds a layer of claims whose verifiers are one level weaker than the claims.
 
 ### RVW-111 — The write check is not atomic, and the read hides its own truncation
 - severity: MEDIUM · perspectives: code-reviewer, architect
-- status: fixed · fixed_by_commit: 0d2223d
+- status: open (reopened) · fixed_by_commit: 0d2223d
+- Reopened by compound: the atomic insert is done; the second clause is not. `READ_LIMIT` (2000) is below `MAX_RECIPES` (5000), so above 2 000 rows the oldest recipes are never read, while `REQ-007` c3 says partials are *always counted* — and the page says nothing.
 - location: `app/main.py:167`, `app/db.py:83`
 - finding: count-then-insert on two connections with no transaction lets two concurrent posts both pass at
   `MAX_RECIPES - 1`; the store then exceeds the ceiling permanently, and because the read `LIMIT` equals the
@@ -174,7 +176,8 @@ adds a layer of claims whose verifiers are one level weaker than the claims.
 
 ### RVW-113 — The Quality Coverage matrix was not re-run, and `REQ-104` c1–c3 is unmeasured
 - severity: MEDIUM · perspective: requirements-analyst
-- status: fixed · fixed_by_commit: 0d2223d
+- status: open (reopened) · fixed_by_commit: 0d2223d
+- Reopened by compound: the matrix was edited but still shows `REQ-104 c1–c2 ✅` at `reqs.md:279,290` against `c1–c3 unverified` at `:251,270`; and `TST-044c` asserts 2 s on the test client, not 500 ms on the container. No campaign records that test.
 - location: `docs/sprints/sprint-06/reqs.md:271,280-282`, `test-strategy.md:29,52`
 - finding: the Performance row still says *"no latency target — accepted"*, though `REQ-104` sets 500 ms at the
   cap; the Reliability/Security/Deployment rows cite `TCP-013` though `TCP-016` supersedes it; and no run exists

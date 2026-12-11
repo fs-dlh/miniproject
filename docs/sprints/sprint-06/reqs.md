@@ -248,7 +248,7 @@ below. The first activity that edits this file sets `status: draft`.
   4. Given a request at the shape the page can produce — at most 20 selections, each ≤ `MAX_FIELD`, and at most `MAX_FIELD` characters in total after splitting — then the route answers `200` or refuses `400`, and the process stays under its memory ceiling. Larger requests never reach the application: the server's request-line limit rejects them before routing (`TCP-015` records this).
   5. Given a full store at `MAX_RECIPES`, then a proposal response lists at most 25 partial matches and states how many were omitted, so the response size is bounded independently of the store.
 - **Priority:** should
-- **Traces:** derives_from (TASK-015) | tested_by (TST-044, TST-044b — **c1–c3 unverified at the cap**, RVW-113) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-015) | tested_by (TST-044, TST-044b) | **c1–c2 measured only as an instrumented regression guard (TST-044c, 2 s on the test client); the 500 ms figure at the cap on the course container is NOT measured; c3 unverified** (RVW-113 reopened) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 

@@ -1,0 +1,373 @@
+activity: compound
+sprint: 6
+created_at: 20261211T103639Z
+status:
+  gse:
+    type: status
+    updated: '2026-12-10T11:50:00Z'
+  project: RecipeBox
+  current_sprint: 6
+  current_phase: LC03
+  last_activity: deliver
+  last_activity_timestamp: '2026-12-11T10:35:47Z'
+  sprints:
+    '1':
+      kind: adopted-baseline
+      opened: '2026-12-10'
+      plan: null
+      artefacts: docs/sprints/sprint-01/reqs.md, docs/sprints/sprint-01/test-strategy.md
+      note: Code and tests were written on 2026-12-10 before this state existed; 16
+        tests green, 12 files uncommitted at adoption time.
+      activity_history:
+      - activity: collect
+        completed_at: '2026-12-10T09:56:15Z'
+        notes: 'Internal inventory: 27 project files, 0 tracked artefacts, 12 uncommitted,
+          one merged branch. [time = the adoption commit 4bc00c7 that first recorded
+          this entry; no per-activity commit exists]'
+        estimated: true
+      - activity: assess
+        completed_at: '2026-12-10T09:56:15Z'
+        notes: 'Gap analysis against the card: 3/7 goals covered, 2 partial, 2 uncovered
+          (GAP-01..06); 5 pool tasks created. [time = the adoption commit 4bc00c7
+          that first recorded this entry; no per-activity commit exists]'
+        estimated: true
+      - activity: hug
+        completed_at: '2026-12-10T09:56:15Z'
+        notes: Profile rewritten in the canonical schema; all 13 dimensions resolved
+          (4 confirmed inferences, 9 answered). [time = the adoption commit 4bc00c7
+          that first recorded this entry; no per-activity commit exists]
+        estimated: true
+  activity_history: []
+  sessions_without_progress: 0
+  task_status_snapshot:
+    TASK-004: open
+    TASK-010: delivered
+    TASK-011: open
+    TASK-012: open
+    TASK-013: open
+    TASK-014: open
+    TASK-015: delivered
+    TASK-016: open
+    TASK-017: open
+    TASK-018: delivered
+    TASK-019: open
+  health:
+    score: 8.1
+    last_computed: '2026-12-11T10:35:47Z'
+    mode: full
+    dimensions:
+      requirements_coverage: 9.1
+      test_pass_rate: 10.0
+      design_debt: 10.0
+      review_findings: 9.7
+      complexity_budget: 0.0
+      traceability: 6.0
+      git_hygiene: 10.0
+      ai_integrity: 10.0
+    excluded: []
+    note: At delivery. complexity_budget 0.0 is 3 of 3 points spent — the sprint used
+      its whole budget including the order swap.
+  activity_start_sha: null
+  review_findings_open: 0
+  updated: '2026-12-11T09:07:46Z'
+  consecutive_acceptances: 1
+  pushback_dismissed: 0
+  fix_attempts_on_current_symptom: 0
+  counters_last_write: '2026-12-10T15:15:37.864253Z'
+backlog:
+  gse:
+    type: backlog
+    sprint: null
+    status: draft
+    created: '2026-12-10'
+    updated: '2026-12-10T14:00:00Z'
+  tasks:
+  - id: TASK-004
+    title: 'Home instance: install it on the old 1 GB Linux machine, leave a systemd
+      unit and notes'
+    artefact_type: doc
+    status: open
+    sprint: null
+    deferred_until: 2026-12-10T18:00 (user is at the course, not at the home machine)
+    origin: assess
+    origin_ref: GAP-04
+    complexity: 2
+    traces:
+      derives_from:
+      - GAP-04
+      implements:
+      - REQ-006
+    created: '2026-12-10'
+    note: Home instance — the card's purpose. The 18:00 deferral lapsed 2026-12-10;
+      DEC-010 accepts REQ-006 unverified for sprint 5. Next sprint either schedules
+      it or retires the requirement.
+  - id: TASK-010
+    title: First deploy on the course server (ARM64), and record the CI exclusion
+      of browser tests
+    artefact_type: config
+    status: delivered
+    sprint: 5
+    origin: advisor
+    origin_ref: https://github.com/fs-dlh/miniproject/issues/1
+    github_issue: 1
+    complexity: 2
+    note: 'Deployed to the shared course instance: https://miniproject-v01.gse.streamtex.org
+      (commit 7159a6d). TST-033 phases 1-2 PASS with a container swap between them,
+      phase timestamps captured; REQ-101 c2a aarch64 observed, c1 52.1 MiB at startup.
+      DEC-012 fixes two deployment-layer defects; DEC-013 records the learner-id correction
+      and the removal of the superseded deployment. Evidence: TCP-012. Review closed
+      2026-12-10: 24 of 24 blocking findings fixed (RVW-073..092); 4 LOW (RVW-097..100)
+      remain tracked and non-blocking.'
+    traces:
+      derives_from:
+      - REQ-101
+      implements:
+      - REQ-101
+      - REQ-103
+    created: '2026-12-10'
+    git:
+      branch: gse/sprint-05/chore/first-deploy
+      branch_status: deleted
+      worktree_status: removed
+    deferred_at: '2026-12-10T13:19:59Z'
+    review_findings_fixed: 24
+    test_evidence:
+      status: pass
+      campaign: TCP-012
+      run_at: '2026-12-10T15:00:07Z'
+      run_ended_at: '2026-12-10T15:00:13Z'
+      command: uv run --frozen pytest -q --cov-fail-under=87
+      commit: 4ad6abf
+      collected: 99
+      selected: 31
+      passed: 31
+      failed: 0
+      skipped: 0
+      deselected: 68
+      coverage_pct: 90.12
+      verifiers:
+        TST-033: phases 1-2 PASS — TCP-012 (deploy)
+        TST-020: TCP-008 (container check)
+      note: 31 of 31 selected tests passed; 68 visual tests were deselected by the
+        project's own addopts (-m 'not visual', DEC-008) and did not run — they are
+        not passes. In the image build the visual group is absent, so it collects
+        32 and reports 30 passed, 2 skipped. The two verifiers of this task's requirements
+        are shell suites (TST-033, TST-020), not pytest cases.
+    completed_at: '2026-12-10T15:28:32Z'
+    delivered_at: '2026-12-10T15:35:47Z'
+  - id: TASK-011
+    title: Run the e2e container level — deferred from sprint 5 (Docker credentials
+      blocked locally)
+    artefact_type: test
+    status: open
+    sprint: null
+    origin: deliver-deferral
+    origin_ref: DEC-018
+    complexity: 1
+    note: 'Sprint 5 delivered without a local container campaign: `docker pull` fails
+      with "error getting credentials … gpg: public key decryption failed: Timeout",
+      so no image can be fetched in this environment. The claims TST-020 checks were
+      observed on the real host by TST-033 and the GSE-MEM probe (TCP-013), but the
+      *level* did not run. Run `tests/e2e/container_check.sh` where Docker can authenticate,
+      and record its TCP.'
+    traces:
+      derives_from:
+      - PLN-004
+      implements:
+      - REQ-003
+      - REQ-101
+    created: '2026-12-10'
+  - id: TASK-012
+    title: 'Search misses dotless "ı" when the stored text has a capital "I" (advisor
+      #3)'
+    artefact_type: code
+    status: open
+    sprint: null
+    origin: advisor
+    origin_ref: https://github.com/fs-dlh/miniproject/issues/3
+    github_issue: 3
+    complexity: 2
+    note: 'Advisor ticket #3. `fold()` maps capital `I` to `i` but leaves lowercase
+      `ı` alone, so a recipe stored with a capital I is unfindable by a query typed
+      with `ı` — a real defect in DEC-002''s folding claim, distinct from the `İ`
+      case fixed by RVW-002.'
+    traces:
+      derives_from:
+      - REQ-002
+      implements:
+      - REQ-002
+    created: '2026-12-10T15:36:44Z'
+  - id: TASK-013
+    title: 'Record the corrected deploy premise in the card, not only in DEC-009 (advisor
+      #4)'
+    artefact_type: doc
+    status: open
+    sprint: null
+    origin: advisor
+    origin_ref: https://github.com/fs-dlh/miniproject/issues/4
+    github_issue: 4
+    complexity: 1
+    note: 'Advisor ticket #4. The plan risk said the deploy needed a paid host; it
+      did not. DEC-009 carries a correction block and DEC-013 the learner-id fix,
+      but `docs/project.md` still describes the old assumption. One-paragraph fix
+      so the card and the journal agree.'
+    traces:
+      derives_from:
+      - DEC-009
+      implements:
+      - REQ-103
+    created: '2026-12-10T15:36:44Z'
+  - id: TASK-014
+    title: 'Ingredient search: filter by ingredient and match across spellings'
+    artefact_type: code
+    status: open
+    sprint: null
+    origin: end-user
+    origin_ref: INT-002
+    complexity: 3
+    note: 'Request #1, scoped by OQ-002: ingredient filter **with normalised matching**
+      (case-fold, strip leading quantity+unit, singularise). Builds the shared normaliser
+      TASK-015/016/017 reuse.'
+    traces:
+      derives_from:
+      - INT-002
+    created: '2026-12-11T08:55:34Z'
+  - id: TASK-015
+    title: Propose recipes for selected ingredients, ranked by match
+    artefact_type: code
+    status: delivered
+    sprint: 6
+    origin: end-user
+    origin_ref: INT-002
+    complexity: 2
+    note: 'Request #3. Match a set of selected ingredients against each recipe, show
+      the best fits and what is missing. No new data, no external service. Depends
+      on the normalisation from TASK-014. Acceptance criteria live in REQ-007 (six,
+      including the total ranking order and the closed normalisation rule set) and
+      REQ-104 (the performance bound at MAX_RECIPES).'
+    traces:
+      derives_from:
+      - INT-002
+      implements:
+      - REQ-007
+      - REQ-104
+    created: '2026-12-11T08:55:34Z'
+    git:
+      branch: gse/sprint-06/feat/propose-recipes
+      branch_status: deleted
+    test_evidence:
+      status: pass
+      campaign: TCP-015
+      run_at: '2026-12-11T09:56:46Z'
+      run_ended_at: '2026-12-11T09:57:05Z'
+      command: uv run --frozen pytest -q --cov-fail-under=87
+      commit: c15bcc4 + working tree
+      collected: 349
+      selected: 46
+      passed: 46
+      failed: 0
+      skipped: 0
+      deselected: 68
+      coverage_pct: 91.4
+      verifiers:
+        TST-041: PASS
+        TST-042: PASS
+        TST-043: PASS
+        TST-044: PASS
+        TST-045: deploy level — runs in TASK-018
+      note: Six proposal tests green after three of the tests themselves were corrected
+        (TCP-015).
+    completed_at: '2026-12-11T10:29:30Z'
+    review_findings_fixed: 19
+    delivered_at: '2026-12-11T10:35:47Z'
+  - id: TASK-016
+    title: Recipe cost calculation, after a decision on the ingredient data model
+    artefact_type: code
+    status: open
+    sprint: null
+    origin: end-user
+    origin_ref: INT-002
+    complexity: 4
+    note: 'Request #4. Ingredients are free-text lines ("200 g flour") with no quantity,
+      unit or price fields. Either parse the text (fragile) or restructure into ingredient
+      rows (migration of REQ-001/003, the form, the seed and the tests). Needs OQ-004/OQ-005
+      settled in DESIGN first.'
+    traces:
+      derives_from:
+      - INT-002
+    created: '2026-12-11T08:55:34Z'
+  - id: TASK-017
+    title: Similar recipes across languages, once an ingredient vocabulary exists
+    artefact_type: code
+    status: open
+    sprint: null
+    origin: end-user
+    origin_ref: INT-002
+    complexity: 2
+    note: 'Request #2, scoped by OQ-003: **same-language** similarity by shared ingredients.
+      The cross-language half moved to TASK-019, which needs the vocabulary.'
+    traces:
+      derives_from:
+      - INT-002
+    created: '2026-12-11T08:55:34Z'
+  - id: TASK-018
+    title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
+    artefact_type: config
+    status: delivered
+    sprint: 6
+    origin: advisor
+    origin_ref: https://github.com/fs-dlh/miniproject/issues/5
+    github_issue: 5
+    complexity: 1
+    note: 'Advisor #5, verified: the live instance runs 7ddc3cd and accepts a POST
+      with a foreign Origin (303), while v0.1.3 (9cedfca) refuses it with 403. Redeploy,
+      re-run TST-033, record the new deployment, and correct any claim that described
+      the tag as if it described the running app. Also adds the live foreign-Origin
+      probe to deploy_check.sh (REQ-103 c3), so the advisor''s observation is re-checked
+      against the host, not just in-process. BLOCKED 2026-12-11T09:51:58Z: the deploy
+      build failed (deployment aidhfkb0) because `main` carries the six red acceptance
+      tests of TASK-015 — the image build runs the suite as its gate. The instance
+      kept running its previous build (Coolify rolled back). This task cannot complete
+      before TASK-015 greens them.'
+    traces:
+      derives_from:
+      - PLN-004
+      implements:
+      - REQ-103
+    created: '2026-12-11T09:05:25Z'
+    git:
+      branch: gse/sprint-06/chore/redeploy-v0.1.3
+      branch_status: deleted
+    test_evidence:
+      status: pass
+      campaign: TCP-016
+      run_at: '2026-12-11T09:58:41Z'
+      command: ./tests/e2e/deploy_check.sh add|verify (+ TST-045 probe)
+      commit: bb9e117
+      passed: 2
+      total: 2
+      verifiers:
+        TST-033: phases 1-2 PASS
+        TST-045: foreign-Origin write refused 403 (was 404)
+        TST-038: record accepted
+      note: First attempt (aidhfkb0) failed on TASK-015 red tests and was rolled back;
+        after the order swap the same deploy succeeded.
+    completed_at: '2026-12-11T10:29:30Z'
+    review_findings_fixed: 6
+    delivered_at: '2026-12-11T10:35:47Z'
+  - id: TASK-019
+    title: Canonical ingredient vocabulary with per-language aliases (unblocks cross-language)
+    artefact_type: design
+    status: open
+    sprint: null
+    origin: end-user
+    origin_ref: INT-002
+    complexity: 3
+    note: 'Created by OQ-003: cross-language similarity (flour / farine / un) needs
+      a canonical ingredient with aliases, not better search. Blocked on OQ-006 (data
+      model) in DESIGN.'
+    traces:
+      derives_from:
+      - INT-002
+    created: '2026-12-11T09:15:17Z'
+  updated: '2026-12-10T15:03:05Z'

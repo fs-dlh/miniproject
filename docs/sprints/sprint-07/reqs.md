@@ -3,7 +3,7 @@ gse:
   type: requirement
   sprint: 7
   branch: gse/sprint-07/integration
-  status: seeded
+  status: approved
   carried_from: 6
   elicitation_summary: >
     Carried from sprint 6, which is where it was elicited: the end-user listed four requests verbatim in
@@ -15,7 +15,7 @@ gse:
   created: "2026-12-11"
   updated: "2026-12-11"
   traces:
-    derives_from: [PLN-005]
+    derives_from: [PLN-006]
     decided_by: [DEC-010, DEC-015, DEC-018, DEC-019, DEC-020, DEC-021, DEC-022, DEC-023, DEC-024, DEC-025]
 ---
 
@@ -143,18 +143,20 @@ contradictions this file has to carry because they were written at sprint 6's cl
 - **Feature:** home-instance
 - **Status:** approved
 - **Since:** sprint 4
-- **Changed:** —
+- **Changed:** sprint 7 — criteria made observable from outside the machine (what "runs at home" means in checks); delivery scheduled as TASK-004 under DEC-020's deadline
 - **Type:** functional
 - **Actor:** the cook at home
 - **Capability:** open one URL from a phone or tablet on the home network and read her own recipes
 - **Rationale:** the card's whole purpose; today the app has only ever run on the course server or a laptop
 - **Priority:** Must — restored at carry-over (see the header note); the card's purpose, per DEC-010
-- **Delivery:** **0 of 3 verified as at sprint 6's close; TASK-004 stays in the pool.** Sprint 6 spent its 3 points on TASK-018 (1) and TASK-015 (2). **DEC-020** records the third deferral and binds sprint 7: deliver TASK-004 or retire REQ-006 with a DEC — **no fourth deferral**. DEC-010 accepted the gap for sprint 5 only; its review trigger has fired. When TASK-004 enters a sprint it must carry `traces.implements: [REQ-006].`
+- **Delivery:** **scheduled for sprint 7 as TASK-004** (2 of 3 points). `DEC-020`'s deadline is this sprint: the criteria are **observed on the machine** or the requirement is retired with a DEC — no fourth deferral.
 - **Scope note:** this is the **product**. Docker is not part of it: the home instance is `uv sync` + uvicorn on the old x86_64 machine, and the container exists only for the course deployment and for testing the deployment mechanics.
 - **Acceptance Criteria:**
-  1. Given the old 1 GB Linux machine with the app installed natively (`uv sync` + one uvicorn worker, no Docker), when a phone on the same LAN opens the URL, then it answers 200 and lists the recipes.
-  2. Given the app running there, when the machine reboots, then the service comes back without a manual start (systemd unit enabled).
-  3. Given the home instance, then its database is `./data/app.db` and it holds real recipes, never the sample set.
+  1. **Reachable from the LAN, not from the machine itself.** Given the app running on the old machine, when **another device on the same network** (her phone or a laptop) opens `http://<machine>:8000/`, then it answers 200 and lists her recipes. A check run on the machine against `127.0.0.1` does not satisfy this criterion.
+  2. **No Docker in the running path.** Given the machine, then the serving process is `uvicorn` started by `uv run`, no RecipeBox container exists (`docker ps` shows none), and the app answers with `docker` stopped.
+  3. **Survives a reboot unattended.** Given the service installed as a `systemd` unit, when the machine reboots, then `systemctl is-enabled recipebox` is `enabled` and the URL answers 200 within 60 seconds **without anyone logging in**.
+  4. **Holds her recipes, never the samples.** Given the instance, then the database is at `$DATA_DIR/$DB_FILE` (`./data/app.db` by default) and contains her recipes; the three demo titles are **absent**.
+  5. **Fits the machine.** Given a 1 GB machine, then the resident memory of the serving process stays under **512 MB**, measured **on that machine** — the figure that matters for `REQ-101` c1 is this one, not the course host's.
 - **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (—) | supersedes (—) | superseded_by (—)
 
 ### REQ-007 — Propose a recipe from the ingredients she has
@@ -202,9 +204,9 @@ contradictions this file has to carry because they were written at sprint 6's cl
      - **c2a — course instance:** the course container is **built on the ARM64 course server** (no cross-build, no multi-arch manifest) and runs there. Observed by the deployment itself: the build happens on that host and the container reports its architecture.
      - **c2b — home product:** runs **natively on x86_64** Linux with no Docker; the container is a course/test vehicle, never a runtime dependency of the delivered app. This is `REQ-006` criterion 1 and is **not verified** (0/3, accepted by DEC-010).
   3. **Runtime** dependencies are pure Python (no compiled extension). Build and test groups may ship compiled wheels — `coverage`, `greenlet` and `playwright` do — provided each publishes an aarch64 wheel.
-- **Measurement:** criterion 1 asserted by `tests/e2e/container_check.sh` (TCP-008). **c2a** observed in the deployment log (`GSE-ARCH aarch64 Linux`, emitted inside the container) — note that this proves *running* on ARM64, and the build is evidenced by the same deployment's build log, not by the container's architecture. **c2b** needs the home install (TASK-004) — a container URL cannot evidence it. Criterion 3 by inspecting `uv.lock` per group.
+- **Measurement:** criterion 1 is measured **on the home machine** during `TASK-004` (sprint 7: RSS of the serving process) — its previous verifier, `TST-020`/`tests/e2e/container_check.sh`, belonged to the `e2e container` level **retired by DEC-027**, so the old trace is no longer a live verifier. `TCP-008` remains the historical observation on x86_64. **c2a** observed in the deployment log (`GSE-ARCH aarch64 Linux`, emitted inside the container) — note that this proves *running* on ARM64, and the build is evidenced by the same deployment's build log, not by the container's architecture. **c2b** needs the home install (TASK-004) — a container URL cannot evidence it. Criterion 3 by inspecting `uv.lock` per group.
 - **Priority:** Must
-- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TST-020 — criterion 1) | c2a: TCP-012 (TASK-010) | c2b: TASK-004 / REQ-006 c1 | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (docs/project.md § Technology, DEC-005) | tested_by (TASK-004 home measurement — criterion 1; TST-020 retired, DEC-027) | c2a: TCP-012 (TASK-010) | c2b: TASK-004 / REQ-006 c1 | supersedes (—) | superseded_by (—)
 - **Delivery:** criteria 1 and 3 delivered. **c2 is not met:** c2a verified 2026-12-10 (TCP-012); **c2b unverified** — it is REQ-006 criterion 1, 0 of 3, accepted by DEC-010. Recording "c2 delivered" was the defect RVW-076 named.
 - **Note:** clients — an iPhone or a tablet — are outside this requirement: they receive rendered HTML over HTTP and run none of this code.
 
@@ -278,7 +280,7 @@ None. No REQ has ever been retired; no id has been reused.
 | REQ-004 | ui-languages | 1 | TST-013…016 | — |
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-013) |
-| REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; **DEC-020** binds sprint 7) |
+| REQ-006 | home-instance | 4 | **none yet — TSTs written at TESTS**; every criterion observed on the machine | **TASK-004 (sprint 7)** |
 | REQ-103 | public-instance | 4 | TST-033 ✅ + TST-045 ✅ (TCP-016); TST-038 enforces the record | TASK-010 ✅; TASK-018 ✅ (TCP-016) |
 | REQ-007 | propose-recipes | 6 | TST-041, 041b, 042, 042b, 044 ✅ (TCP-015) | TASK-015 ✅ (TCP-015) |
 | REQ-104 | propose-recipes | 6 | TST-044 (c4–c5) ✅; **c1–c3 unmeasured** | TASK-015 ✅ (TCP-015) |

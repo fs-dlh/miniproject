@@ -2,64 +2,95 @@ id: PLN-006
 sprint: 7
 mode: full
 status: draft
-goal: >
-  Run the product where it was meant to run: install RecipeBox natively on the old home machine, on the LAN, with
-  no Docker — the card's purpose, at 0 of 3 for three sprints. Then correct the preview sentence that states the
-  ranking rule backwards.
+goal: 'Run the product where it was meant to run: install RecipeBox natively on the
+  old home machine, on the LAN, with no Docker — the card''s purpose, at 0 of 3 for
+  three sprints. Then correct the preview sentence that states the ranking rule backwards.
 
+  '
 tasks:
-  - id: TASK-004
-    order: 1
-    title: "Home instance: install it on the old 1 GB Linux machine, leave it running"
-    complexity: 2
-    branch: "gse/sprint-07/feat/home-instance"
-    note: "DEC-020's deadline: deliver REQ-006 or retire it. This sprint delivers it. Needs the user at the machine; the agent prepares everything that can be prepared without it."
-  - id: TASK-020
-    order: 2
-    title: "Correct the preview sentence that states the ranking rule backwards"
-    complexity: 1
-    branch: "gse/sprint-07/docs/preview-ranking"
-    note: "The approved preview says the shorter list wins between complete matches; REQ-007 c3 and the code rank by ingredient count descending."
-
+- id: TASK-004
+  order: 1
+  title: 'Home instance: install it on the old 1 GB Linux machine, leave it running'
+  complexity: 2
+  branch: gse/sprint-07/feat/home-instance
+  note: 'DEC-020''s deadline: deliver REQ-006 or retire it. This sprint delivers it.
+    Needs the user at the machine; the agent prepares everything that can be prepared
+    without it.'
+- id: TASK-020
+  order: 2
+  title: Correct the preview sentence that states the ranking rule backwards
+  complexity: 1
+  branch: gse/sprint-07/docs/preview-ranking
+  note: The approved preview says the shorter list wins between complete matches;
+    REQ-007 c3 and the code rank by ingredient count descending.
 budget:
   total: 3
   consumed: 0
   remaining: 3
-
 workflow:
-  expected: [collect, assess, plan, reqs, design, preview, tests, produce, review, deliver]
+  expected:
+  - collect
+  - assess
+  - plan
+  - reqs
+  - design
+  - preview
+  - tests
+  - produce
+  - review
+  - deliver
   completed:
-    - activity: plan
-      completed_at: "2026-12-11T10:46:15Z"
-      notes: "PLN-006 opened: TASK-004 home instance (2) + TASK-020 preview correction (1) = 3 of 3. DEC-020 honoured; DEC-026 fires — the e2e container level is retired by DEC-027."
-  active: reqs
-  pending: [design, preview, tests, produce, review, deliver]
+  - activity: plan
+    completed_at: '2026-12-11T10:46:15Z'
+    notes: 'PLN-006 opened: TASK-004 home instance (2) + TASK-020 preview correction
+      (1) = 3 of 3. DEC-020 honoured; DEC-026 fires — the e2e container level is retired
+      by DEC-027.'
+  - activity: reqs
+    completed_at: '2026-12-11T10:49:27Z'
+    notes: REQ-006 rewritten to five observable criteria (LAN from another device,
+      no Docker, unattended reboot, her data, fits 1 GB); REQ-101 c1 re-homed to the
+      home measurement after DEC-027 retired TST-020. Approved.
+  active: design
+  pending:
+  - preview
+  - tests
+  - produce
+  - review
+  - deliver
   skipped:
-    - activity: collect
-      reason: "PLAN invoked directly. Fourth sprint without a fresh collect; the sprint-6 alignment report and the pool were read instead. This is now a pattern, not an exception."
-    - activity: assess
-      reason: "Same session: sprint 6's alignment.md carries the requirement-to-test state, and compound's compound.md carries the gap analysis."
-
+  - activity: collect
+    reason: PLAN invoked directly. Fourth sprint without a fresh collect; the sprint-6
+      alignment report and the pool were read instead. This is now a pattern, not
+      an exception.
+  - activity: assess
+    reason: 'Same session: sprint 6''s alignment.md carries the requirement-to-test
+      state, and compound''s compound.md carries the gap analysis.'
 coherence:
-  last_evaluated: "2026-12-11T10:46:15Z"
+  last_evaluated: '2026-12-11T10:46:15Z'
   scope_changes:
-    - timestamp: "2026-12-11T10:46:15Z"
-      trigger: plan
-      description: "TASK-004 scheduled (DEC-020's deadline); TASK-011 retired by DEC-027 after two deferrals; TASK-020 added from compound."
-      budget_impact: "0"
+  - timestamp: '2026-12-11T10:46:15Z'
+    trigger: plan
+    description: TASK-004 scheduled (DEC-020's deadline); TASK-011 retired by DEC-027
+      after two deferrals; TASK-020 added from compound.
+    budget_impact: '0'
   alerts:
-    - type: requirements_gap
-      raised_at: "2026-12-11T10:46:15Z"
-      note: "REQ-006 is 0 of 3. If it is not observably true at delivery, DEC-020 requires retiring it rather than a fourth deferral."
-    - type: budget_pressure
-      raised_at: "2026-12-11T10:46:15Z"
-      note: "3 of 3 points allocated; nothing left for the three reopened findings (RVW-110/111/113) — they stay open and visible."
-
+  - type: requirements_gap
+    raised_at: '2026-12-11T10:46:15Z'
+    note: REQ-006 is 0 of 3. If it is not observably true at delivery, DEC-020 requires
+      retiring it rather than a fourth deferral.
+  - type: budget_pressure
+    raised_at: '2026-12-11T10:46:15Z'
+    note: 3 of 3 points allocated; nothing left for the three reopened findings (RVW-110/111/113)
+      — they stay open and visible.
 risks:
-  - description: "The home install needs the old machine, which the agent cannot reach; half of this task is an operator action."
-    mitigation: "Prepare everything reachable without it (systemd unit, install script, a checklist), then one session at the machine. If the machine is unavailable, DEC-020 says retire REQ-006 rather than defer it."
-  - description: "A 1 GB machine may not run the app comfortably (RSS measured at ~52 MiB on the server, but the old CPU and disk are unknown)."
-    mitigation: "Measure on the machine, not from the server's numbers; record the real figure as the REQ-101 c1 observation for the home target."
-
-created: "2026-12-11T10:46:15Z"
-updated: "2026-12-11T10:46:15Z"
+- description: The home install needs the old machine, which the agent cannot reach;
+    half of this task is an operator action.
+  mitigation: Prepare everything reachable without it (systemd unit, install script,
+    a checklist), then one session at the machine. If the machine is unavailable,
+    DEC-020 says retire REQ-006 rather than defer it.
+- description: A 1 GB machine may not run the app comfortably (RSS measured at ~52
+    MiB on the server, but the old CPU and disk are unknown).
+  mitigation: Measure on the machine, not from the server's numbers; record the real
+    figure as the REQ-101 c1 observation for the home target.
+created: '2026-12-11T10:46:15Z'
+updated: '2026-12-11T10:49:27Z'

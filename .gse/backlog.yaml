@@ -333,4 +333,22 @@ tasks:
     - REQ-007
     - RVW-111
   created: '2026-12-11T10:45:01Z'
+- id: TASK-022
+  title: project-audit reports clean while REQ-006 is a Must requirement with no TST
+  artefact_type: test
+  status: open
+  sprint: null
+  origin: sprint-7-reqs
+  origin_ref: REQ-006
+  complexity: 1
+  note: After REQ-006's criteria were rewritten, `project-audit.py --check traceability`
+    returned an empty findings list although REQ-006 is still Must with `tested_by
+    (—)`. It had reported AUD-001 for the same requirement minutes earlier. Either
+    the parser stopped seeing the block or the check is conditional in a way nobody
+    documented — a green gate that cannot see a gap is the defect class of RVW-104.
+  traces:
+    derives_from:
+    - REQ-006
+    - AUD-001
+  created: '2026-12-11T10:49:27Z'
 updated: '2026-12-10T15:03:05Z'

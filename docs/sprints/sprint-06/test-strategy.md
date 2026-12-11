@@ -3,7 +3,7 @@ gse:
   type: test
   sprint: 6
   branch: gse/sprint-06/integration
-  status: seeded
+  status: draft
   carried_from: 5
   created: "2026-12-11"
   updated: "2026-12-11T08:50:08Z"
@@ -14,7 +14,51 @@ gse:
 
 # Test Strategy — Sprint 6 (seeded from sprint 5)
 
-> **Two sections only** — `## Test Strategy` and `## Test Data`, carried by `/gse:compound` Step 4.5.
+> **Two sections only** — `## Test Strategy` and `
+
+## Sprint 6 — the proposal page
+
+`TASK-015` adds one route and one template; `TASK-018` adds one probe to an existing script. The pyramid does not
+change; the verifiers do.
+
+| TST | Level | Proves | REQ |
+|---|---|---|---|
+| **TST-041** | integration | complete matches precede partials; partials name what is missing; no-match says so | REQ-007 c1–c4 |
+| **TST-042** | integration | the closed normalisation rule set, symmetric (her `2 eggs` matches a stored `eggs`) | REQ-007 c5–c6 |
+| **TST-043** | integration | the page renders in en/fr/tr with no literal text (`KeyError` would 500) | REQ-004 |
+| **TST-044** | integration | the bounds: 20 × `MAX_FIELD` is refused `400`, the response lists ≤ 25 partials and states the rest, and 10× the recipes does not cost 10× the time per recipe | REQ-104 c3–c5 |
+| **TST-045** | deploy | a POST carrying a foreign `Origin` is refused `403` **on the live host** | REQ-103 c3 |
+
+### TST-041 — the proposal is one total order, and partials say what is missing
+
+Complete matches first (ingredient count, then title), partials after (selected used, then fewest missing, then
+title). A partial lists the original lines she did not select. No match prints the empty state and no recipe name.
+
+### TST-042 — the normalisation rule set is closed and symmetric
+
+Case-fold → strip a quantity and unit from a closed list → strip a leading article or quantifier → singularise.
+Asserted on the four worked examples of `REQ-007` c6 (`1 pinch of salt`, `2 slices of bread`, `some salt`,
+`200 g red lentils`) and on the symmetric case, where her typed `2 eggs` must match a stored `eggs`.
+
+### TST-043 — the proposal page speaks three languages
+
+The eleven `propose_*` keys exist in `LABELS` for en, fr and tr, and `GET /propose` answers 200 under each UI
+language. A key added to one dictionary only would raise `KeyError` and answer 500 — this test is what catches it.
+
+### TST-044 — the proposal is bounded
+
+The worst-case request (20 selections × `MAX_FIELD`) is refused `400`; a full response lists at most 25 partial
+matches and states how many were omitted; and the ratio gate — 10× the recipes must not cost 10× the time per
+recipe — rejects an O(recipes × lines) implementation. The 5000-row measurement runs at DELIVER; this test uses the
+smaller populations that would still expose a quadratic cost.
+
+### TST-045 — the live host refuses a foreign-Origin write
+
+Added to `deploy_check.sh`'s `add` phase: `POST /recipes/999999/delete` with `Origin: https://evil.example` must
+answer `403`. A `404` means the request reached the route, i.e. the instance runs a build without the cross-site
+guard — the exact discrepancy advisor #5 found between tag `v0.1.3` and the deployment.
+
+## Test Data`, carried by `/gse:compound` Step 4.5.
 > TST definitions stay in the sprint that wrote them: sprint 5 added **TST-038** (the deploy record is checked,
 > not trusted), **TST-039** (the public write path has a bound) and **TST-040** (a cross-site page cannot change
 > the instance) — their specifications, and the reason for each, are in

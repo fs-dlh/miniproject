@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # TST-033 — REQ-103: the public course instance answers over HTTPS and keeps a recipe across a redeploy.
+# TST-045 — REQ-103 c3 (same script): a write carrying a foreign Origin is refused with 403.
 #
 #   PUBLIC_URL=https://<host> EXPECTED_HOST=<host> ./tests/e2e/deploy_check.sh add
 #       → asserts HTTPS 200 + the sample titles, creates a nonce-titled marker, prints MARKER_ID and MARKER
@@ -139,6 +140,16 @@ case "$PHASE" in
     IFS='|' read -ra titles <<<"$EXPECTED_TITLES"
     for title in "${titles[@]}"; do expect_on_page "/" "$title"; done
     echo "PASS: the public instance answers 200 over HTTPS and lists the sample recipes"
+
+    # TST-045 — REQ-103 c3: a write from another origin must be refused (advisor #5).
+    # It targets a non-existent id so that an unprotected build leaves nothing behind: 404 = the request
+    # reached the route (unprotected), 403 = refused.
+    origin_code="$(curl -q -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST \
+      "$PUBLIC_URL/recipes/999999/delete" -H 'Origin: https://evil.example')" \
+      || fail "the foreign-Origin probe failed at the transport layer"
+    [ "$origin_code" = "403" ] ||
+      fail "a POST with a foreign Origin answered $origin_code, expected 403 — this build has no cross-site guard (advisor #5)"
+    echo "PASS: a write carrying a foreign Origin is refused (REQ-103 c3)"
 
     # An unguessable nonce makes the title unique to this run, so "clean by id" cannot hit a peer's row
     # even if the id is guessed (RVW-086).

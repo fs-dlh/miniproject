@@ -158,7 +158,7 @@ tasks:
 - id: TASK-015
   title: Propose recipes for selected ingredients, ranked by match
   artefact_type: code
-  status: review
+  status: fixing
   sprint: 6
   origin: end-user
   origin_ref: INT-002
@@ -233,7 +233,7 @@ tasks:
 - id: TASK-018
   title: 'Redeploy main so the public instance matches v0.1.3 (advisor #5)'
   artefact_type: config
-  status: review
+  status: fixing
   sprint: 6
   origin: advisor
   origin_ref: https://github.com/fs-dlh/miniproject/issues/5

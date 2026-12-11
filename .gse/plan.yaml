@@ -1,7 +1,7 @@
 id: PLN-005
 sprint: 6
 mode: full
-status: active
+status: completed
 goal: 'Make the demo match the release, and let a cook propose a meal from what is
   already in the cupboard. Redeploy main so the public instance stops contradicting
   v0.1.3, then ship "propose recipes from selected ingredients" — the one new end-user
@@ -153,4 +153,4 @@ risks:
   mitigation: 'DEC-020 sets sprint 7 as the last chance: deliver TASK-004 or retire
     REQ-006 with a DEC.'
 created: '2026-12-11T09:08:06Z'
-updated: '2026-12-11T10:29:30Z'
+updated: '2026-12-11T10:35:47Z'

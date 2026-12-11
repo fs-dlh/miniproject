@@ -759,3 +759,16 @@ name — no row-order dependence; alias matching uses the **same** `normalise()`
 cannot acquire a second folding rule. Writes are a local CLI, seeded at deploy.
 
 Traces: DES-014, DEC-021.
+
+
+---
+
+## DEC-026 — The e2e container level is deferred a second time
+
+- **Sprint:** 6 · **Type:** test-coverage deviation · **Tier:** Gate (user-chosen)
+- **Date:** 2026-12-11 · **Activity:** /gse:deliver
+- **Decision:** sprint 6 is delivered with the `e2e container` level unexecuted for the **second** sprint. It stays tracked by `TASK-011` and is bounded by `DEC-018`.
+- **Context:** `docker pull` still fails with `error getting credentials … gpg: public key decryption failed: Timeout` — the local Docker credential helper cannot decrypt its key in a non-interactive shell. The same Dockerfile built and passed on the course host during this sprint (`44 passed, 3 skipped` in `TCP-016`), and the level's *claims* (survival across a container replacement, RSS) were observed there.
+- **Excluded alternative:** **counting `TCP-016` as the container level** — refused again, for the reason `DEC-018` gave: the ledger would then claim a level ran in an environment it did not run in. **Blocking delivery indefinitely** — refused: the gap is environmental, named, and has an owner in the pool.
+- **Consequence:** the level ledger now shows the gap for two consecutive sprints. If `TASK-011` is not scheduled in sprint 7, the level should be retired deliberately (`DEC` with reasons) rather than deferred a third time — the same rule `DEC-020` sets for `REQ-006`.
+- **Traces:** derives_from: [DEC-018, TASK-011]; impacts: [REQ-103, REQ-101]. **Status:** accepted · **Decided by:** user

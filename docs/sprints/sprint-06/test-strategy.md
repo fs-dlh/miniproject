@@ -31,10 +31,14 @@ change; the verifiers do.
 
 ### TST-041 — the proposal is one total order, and partials say what is missing
 
+- **Validates:** REQ-007
+
 Complete matches first (ingredient count, then title), partials after (selected used, then fewest missing, then
 title). A partial lists the original lines she did not select. No match prints the empty state and no recipe name.
 
 ### TST-042 — the normalisation rule set is closed and symmetric
+
+- **Validates:** REQ-007
 
 Case-fold → strip a quantity and unit from a closed list → strip a leading article or quantifier → singularise.
 Asserted on the four worked examples of `REQ-007` c6 (`1 pinch of salt`, `2 slices of bread`, `some salt`,
@@ -42,10 +46,14 @@ Asserted on the four worked examples of `REQ-007` c6 (`1 pinch of salt`, `2 slic
 
 ### TST-043 — the proposal page speaks three languages
 
+- **Validates:** REQ-004
+
 The eleven `propose_*` keys exist in `LABELS` for en, fr and tr, and `GET /propose` answers 200 under each UI
 language. A key added to one dictionary only would raise `KeyError` and answer 500 — this test is what catches it.
 
 ### TST-044 — the proposal is bounded
+
+- **Validates:** REQ-104
 
 The worst-case request (20 selections × `MAX_FIELD`) is refused `400`; a full response lists at most 25 partial
 matches and states how many were omitted; and the ratio gate — 10× the recipes must not cost 10× the time per
@@ -53,6 +61,8 @@ recipe — rejects an O(recipes × lines) implementation. The 5000-row measureme
 smaller populations that would still expose a quadratic cost.
 
 ### TST-045 — the live host refuses a foreign-Origin write
+
+- **Validates:** REQ-103
 
 Added to `deploy_check.sh`'s `add` phase: `POST /recipes/999999/delete` with `Origin: https://evil.example` must
 answer `403`. A `404` means the request reached the route, i.e. the instance runs a build without the cross-site

@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import db, settings
 from app.i18n import LABELS, RECIPE_LANGUAGES, UI_LANGUAGES
-from app.propose import MAX_SELECTIONS, MAX_SHOWN_PARTIALS, normalise, propose
+from app.propose import MAX_SELECTIONS, MAX_SHOWN, READ_LIMIT, normalise, propose
 from app.validation import MAX_FIELD, InvalidRecipe, clean_recipe
 
 HERE = Path(__file__).parent
@@ -130,17 +130,22 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 if key and key not in seen:
                     seen.add(key)
                     selected.append(part)
+        # The bound applies to the SELECTIONS, not to the query parameters: the page submits one textarea
+        # value, so counting parameters let thousands of lines through (RVW-101).
+        if len(selected) > MAX_SELECTIONS:
+            raise HTTPException(status_code=400, detail=f"at most {MAX_SELECTIONS} ingredients")
+        if sum(len(part) for part in selected) > MAX_FIELD:
+            raise HTTPException(status_code=400, detail=f"the selection exceeds {MAX_FIELD} characters in total")
 
-        rows = db.ingredients_index(path)
+        terms = [normalise(part) for part in selected]
+        rows = db.ingredients_index(path, terms, READ_LIMIT) if selected else []
         ranked = propose(rows, selected) if rows else []
-        complete = [r for r in ranked if not r["missing"]]
-        partial = [r for r in ranked if r["missing"]]
-        omitted = max(0, len(partial) - MAX_SHOWN_PARTIALS)
+        shown = ranked[:MAX_SHOWN]
+        omitted = max(0, len(ranked) - len(shown))
 
         return render(request, "propose.html",
                       typed="\n".join(with_), understood=selected,
-                      results=complete + partial[:MAX_SHOWN_PARTIALS],
-                      omitted=omitted, empty_box=not rows)
+                      results=shown, omitted=omitted, empty_box=not db.has_recipes(path))
 
     @app.get("/new", response_class=HTMLResponse)
     def new_recipe(request: Request):

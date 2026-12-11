@@ -20,10 +20,13 @@ template, eleven i18n keys, `db.ingredients_index`, one link. Tests: `tests/test
 ux-advocate not spawned: the preview had its own pass and the implementation follows that wireframe — stated, not
 silently skipped.
 
-**Totals:** 14 findings — HIGH 5 · MEDIUM 8 · LOW 1. No [AI-INTEGRITY] finding this sprint.
+**Totals:** 19 findings — HIGH 7 · MEDIUM 11 · LOW 1, of which 5 are [AI-INTEGRITY] (2 HIGH).
 
-The page works and the deploy is real. The **bounds** it claims are not bounds, and **three of its tests cannot
-fail** on the defects those bounds were written to prevent.
+What was verified, and against what: **a course container of `bb9e117` serves sample data and refuses a
+foreign-`Origin` write**. That is the whole of it. The **home product** (`REQ-006`, `REQ-101` c2b) is 0 of 3 and has
+never run. The page's **bounds are not bounds**, and **four of its tests cannot fail** on the defects those bounds
+exist to prevent. `bb9e117` is 15 commits past `v0.1.3` and was deployed before this review — the public URL
+serves code that had five HIGH findings open at the time.
 
 ---
 
@@ -171,6 +174,7 @@ DA execution: isolated.
 
 ### RVW-115 [HIGH] — `TCP-016`'s before/after table is mislabelled, and the 404 has no provenance in it
 - tags: [AI-INTEGRITY] · perspective: devil-advocate
+- status: fixed · fixed_by_commit: PENDING
 - location: `test-reports/deploy-bb9e117-2026-12-11.md:52`
 - finding: the record contrasts "**404** before / **403** after". But `deploy_before` (`…T095743`) finished at
   `09:58:35.447` **after** the fix was already deployed, and phase 1 at `09:58:41` shows that same container
@@ -183,6 +187,7 @@ DA execution: isolated.
 
 ### RVW-116 [HIGH] — "The page works and the deploy is real" is a verdict, and four statements stay false
 - tags: [AI-INTEGRITY] · perspective: devil-advocate
+- status: fixed · fixed_by_commit: PENDING
 - location: `docs/sprints/sprint-06/review.md:25-26`
 - finding: (i) `REQ-104` c1–c2 has no run at the cap — the remedy labels it unverified, which is a disclaimer
   standing in for a measurement; (ii) c4 (20 × `MAX_FIELD`) is **unfalsifiable as written**, since such a request

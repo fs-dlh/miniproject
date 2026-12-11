@@ -72,17 +72,30 @@ def reindex(path: Path) -> int:
     return repaired
 
 
-def ingredients_index(path: Path) -> list[dict]:
-    """Title + ingredients only, newest first — the proposal never needs steps (DES-011).
+def ingredients_index(path: Path, terms: list[str], limit: int) -> list[dict]:
+    """Rows that mention at least one term, title + ingredients only, newest first (DES-011).
 
-    Reading `list_recipes()` here would pull every step too: at MAX_RECIPES that is ~83 MB per request.
+    Two bounds, both load-bearing: the SQL prefilter means a specific selection materialises only the recipes
+    that could match, and `limit` is a read budget, deliberately **not** `max_recipes()` (the write ceiling).
+    Reading `list_recipes()` here would pull every step too: at the cap that is ~83 MB per request, and
+    re-normalising it per request is what RVW-102 measured.
     """
+    wanted = [t for t in dict.fromkeys(terms) if t]
+    if not wanted:
+        return []
+    where = " OR ".join(["instr(search_text, ?) > 0"] * len(wanted))
     with connect(path) as conn:
         rows = conn.execute(
-            "SELECT id, title, ingredients, language FROM recipes ORDER BY id DESC"
-            " LIMIT ?", (settings.max_recipes(),)
+            f"SELECT id, title, ingredients, language FROM recipes WHERE {where}"
+            " ORDER BY id DESC LIMIT ?", (*wanted, limit)
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def has_recipes(path: Path) -> bool:
+    """Whether the box holds anything at all — the empty state must not be inferred from a filtered read."""
+    with connect(path) as conn:
+        return conn.execute("SELECT 1 FROM recipes LIMIT 1").fetchone() is not None
 
 
 def list_recipes(path: Path, query: str = "") -> list[dict]:

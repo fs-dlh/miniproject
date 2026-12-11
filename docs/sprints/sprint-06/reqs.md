@@ -145,7 +145,7 @@ below. The first activity that edits this file sets `status: draft`.
 
 ### REQ-007 — Propose a recipe from the ingredients she has
 - **Feature:** propose-recipes
-- **Status:** draft
+- **Status:** reviewed
 - **Since:** sprint 6
 - **Changed:** —
 - **Type:** functional
@@ -161,7 +161,7 @@ below. The first activity that edits this file sets `status: draft`.
   5. An ingredient matches a selection when the two **normalised** strings contain one another on word boundaries — symmetric, so her typed "2 eggs" also matches a stored "eggs". The page displays the original line, never the normalised one.
   6. The normalisation is a **closed rule set**, applied to both sides: case-fold; strip a leading quantity and unit from a closed list (`g`, `kg`, `ml`, `l`, `tbsp`, `tsp`, `pinch`, `slice`, `slice of`, `slices`, `slices of`, `cup`, `cups`); then strip a leading article or quantifier (`a`, `an`, `of`, `some`, `the`); then singularise English plurals. With that rule set: `1 pinch of salt` matches "salt", `2 slices of bread` matches "bread", `some salt` matches "salt", `200 g red lentils` matches "lentils".
 - **Out of scope for this requirement:** cross-language matching (`TASK-019`) and quantities/prices (`TASK-016`).
-- **Traces:** derives_from (TASK-015, INT-002, DEC-021) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-015, INT-002, DEC-021) | tested_by (TST-041, TST-041b, TST-042, TST-042b, TST-044 — TCP-015) | supersedes (—) | superseded_by (—)
 
 ## Non-Functional Requirements
 
@@ -219,13 +219,13 @@ below. The first activity that edits this file sets `status: draft`.
   4. Given the deployment record for the running instance, then it satisfies the ordering invariant enforced by TST-038.
 - **Measurement:** **TST-033** — `PUBLIC_URL=https://… EXPECTED_HOST=… tests/e2e/deploy_check.sh add`, then `… MARKER_ID=<id> MARKER="<title>" … verify` between and after the redeploy: asserts 200 over HTTPS, the three sample titles, then that **that** marker is still there. The DELIVER TCP **must record the redeploy** (image digest or build id before and after): without it, a phase-2 PASS is not attributable to survival. Since DEC-016 the script requires `EXPECTED_HOST`, writes a nonce into the marker title, and `verify` does not delete the evidence (`clean` does). `tests/e2e/container_check.sh` (TST-020) is **not** evidence for this requirement: it speaks plain HTTP to `127.0.0.1`. Since RVW-075, **TST-038** parses every live deploy record and rejects one that does not satisfy the ordering invariant. Criterion 3 is verified in-process by **TST-040** and, from sprint 6 (TASK-018), by a live foreign-`Origin` probe added to `deploy_check.sh` — the advisor found precisely this behaviour on the deployed build (issue #5).
 - **Priority:** Must
-- **Delivery:** **verified 2026-12-10** — TCP-012 at commit `7159a6d`, re-verified by **TCP-013** at `85f38dd`. **Not verified against v0.1.3**: the public instance runs `7ddc3cd`, one commit before the cross-site fix, and accepts a foreign-Origin POST (advisor #5, verified). TASK-018 redeploys and re-runs TST-033 in sprint 6. Phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T151758` → `…T151850`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
+- **Delivery:** **verified 2026-12-11 against `bb9e117`** — TCP-016: phases 1–2 passed, the marker survived a container replacement, and `TST-045` observed the foreign-Origin write **refused with 403** on the host (it answered 404 on the earlier `7ddc3cd` build, which carried no TCP). The deployed build is **15 commits past `v0.1.3` and was unreviewed when deployed** (RVW-116). **Valid until the course instance is reaped** (RVW-095). Phases 1–2 passed against `https://miniproject-v01.gse.streamtex.org`; the marker survived a container replacement (`…T151758` → `…T151850`). **Valid until the course instance is reaped**: the host and token are course-scoped, so this PASS expires with them — re-verify or retire at course end (RVW-095).
 - **Traces:** derives_from (docs/project.md § Demo, advisor ticket #1) | tested_by (TST-033 — TCP-013; c3 = TST-040 now, live probe in TASK-018) | implements TASK-010, TASK-018 | supersedes (—) | superseded_by (—)
 - **Note:** the public demo stays writable and unauthenticated with sample data only — the card accepts that, and rewriting it is out of scope. "Through the browser" is exercised as an HTTP POST against the form's route, never through a real browser (RVW-100, open, LOW).
 
 ### REQ-104 — A proposal answers quickly on the course container
 - **Feature:** propose-recipes
-- **Status:** draft
+- **Status:** reviewed
 - **Since:** sprint 6
 - **Changed:** —
 - **Type:** non-functional
@@ -240,7 +240,7 @@ below. The first activity that edits this file sets `status: draft`.
   4. Given the worst-case request (20 selections of `MAX_FIELD` characters each), then the route answers or refuses `400` within the same bound and the process stays under its memory ceiling — the three-term case cannot falsify this.
   5. Given a full store at `MAX_RECIPES`, then a proposal response lists at most 25 partial matches and states how many were omitted, so the response size is bounded independently of the store.
 - **Priority:** should
-- **Traces:** derives_from (TASK-015) | tested_by (—) | supersedes (—) | superseded_by (—)
+- **Traces:** derives_from (TASK-015) | tested_by (TST-044, TST-044b — **c1–c3 unverified at the cap**, RVW-113) | supersedes (—) | superseded_by (—)
 
 ## Retired Requirements
 
@@ -257,9 +257,9 @@ None. No REQ has ever been retired; no id has been reused.
 | REQ-005 | demo-data | 2 | TST-017…019, TST-021, TST-022 | TASK-002 ✅ |
 | REQ-101 | deployment-limits | 2 | TST-020 (c1); c2a = TCP-012; **c2b = REQ-006 (0/3)** | TASK-010 ✅ (TCP-013) |
 | REQ-006 | home-instance | 4 | **0/3 — none** | TASK-004 (pool; **DEC-020** binds sprint 7) |
-| REQ-103 | public-instance | 4 | TST-033 ✅ (TCP-013); TST-038 enforces the record; **c3 = TST-040 + live probe (TASK-018)** | TASK-010 ✅; **TASK-018 redeploys (sprint 6)** |
-| REQ-007 | propose-recipes | 6 | **none yet — TSTs are written at TESTS** | TASK-015 (sprint 6) |
-| REQ-104 | propose-recipes | 6 | **none yet — TSTs are written at TESTS** | TASK-015 (sprint 6) |
+| REQ-103 | public-instance | 4 | TST-033 ✅ + TST-045 ✅ (TCP-016); TST-038 enforces the record | TASK-010 ✅; TASK-018 ✅ (TCP-016) |
+| REQ-007 | propose-recipes | 6 | TST-041, 041b, 042, 042b, 044 ✅ (TCP-015) | TASK-015 ✅ (TCP-015) |
+| REQ-104 | propose-recipes | 6 | TST-044 (c4–c5) ✅; **c1–c3 unmeasured** | TASK-015 ✅ (TCP-015) |
 | REQ-102 | test-evidence | 3 | TST-027 (c2); TST-034 (c1 ✅, TCP-010) — **TST-032 is not evidence for this REQ** | TASK-006 (sprint 4) |
 
 ## Quality Coverage

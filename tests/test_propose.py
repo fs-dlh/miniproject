@@ -80,6 +80,22 @@ def test_TST_042_normalisation_is_the_closed_rule_set_and_matches_both_ways(tmp_
     assert "Odd lines" in _propose(client, "2 eggs").text, "her typed '2 eggs' must match a stored 'eggs'"
 
 
+def test_TST_042b_normalise_is_the_closed_rule_set():
+    """REQ-007 c6 — exact equality. Containment on the page passes with a no-op `normalise` (RVW-103);
+    only asserting the function itself constrains the quantity strip, the closed unit list, the article
+    strip and the plural rule."""
+    from app.propose import normalise
+
+    assert normalise("1 pinch of salt") == "salt"
+    assert normalise("2 slices of bread") == "bread"
+    assert normalise("some salt") == "salt"
+    assert normalise("200 g red lentils") == "red lentil"
+    assert normalise("2 eggs") == "egg"
+    assert normalise("Flour") == "flour"
+    # the list is closed: a plausible unit that is not on it must not be stripped
+    assert normalise("1 tablespoon of honey") == "tablespoon of honey"
+
+
 def test_TST_043_the_page_speaks_all_three_languages(client):
     """REQ-004: no literal text; the keys exist in en, fr and tr and the page renders in each."""
     keys = [k for k in LABELS["en"] if k.startswith("propose_")]
@@ -106,6 +122,12 @@ def test_TST_044_the_proposal_is_bounded(tmp_path):
     too_long = _propose(client, "x" * 8193)
     assert too_long.status_code == 400, f"a 8193-byte selection answered {too_long.status_code}, expected 400"
 
+    # The page submits ONE textarea value; 21 lines inside it must be refused (RVW-101).
+    packed = "\n".join(f"ing{n}" for n in range(21))
+    packed_res = client.get("/propose", params=[("with", packed)])
+    assert packed_res.status_code == 400, (
+        f"21 newline-separated selections in one value answered {packed_res.status_code}, expected 400")
+
     many = TestClient(create_app(tmp_path / "many.db"))
     for n in range(30):
         many.post("/recipes", data={"title": f"Partial {n:02d}", "ingredients": "flour\nyeast",
@@ -114,6 +136,17 @@ def test_TST_044_the_proposal_is_bounded(tmp_path):
     assert res.status_code == 200
     assert len([line for line in res.text.splitlines() if "Partial " in line]) <= 25
     assert "more" in res.text, "the omitted matches must be stated, not silently dropped"
+
+    # Every recipe is a COMPLETE match here: the render budget must bound the page anyway (RVW-105).
+    full = TestClient(create_app(tmp_path / "full.db"))
+    for n in range(30):
+        full.post("/recipes", data={"title": f"Complete {n:02d}", "ingredients": "flour",
+                                    "steps": "Bake.", "language": "en"}, follow_redirects=False)
+    complete_res = _propose(full, "flour")
+    assert complete_res.status_code == 200
+    listed = [line for line in complete_res.text.splitlines() if "Complete " in line]
+    assert len(listed) <= 25, f"{len(listed)} complete matches rendered, the budget is 25"
+    assert "more" in complete_res.text
 
 
 def test_TST_044b_cost_does_not_grow_with_the_square_of_the_store(tmp_path):

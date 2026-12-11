@@ -24,7 +24,8 @@ UNITS = frozenset({
 ARTICLES = frozenset({"a", "an", "the", "of", "some", "any", "one"})
 
 MAX_SELECTIONS = 20
-MAX_SHOWN_PARTIALS = 25
+MAX_SHOWN = 25          # one budget for the whole list, complete and partial alike (RVW-105)
+READ_LIMIT = 2000      # recipes the read may materialise; not the write ceiling (RVW-102)
 
 QUANTITY = re.compile(r"^\s*\d+(?:[.,/]\d+)?\s*")
 BOUNDARY = re.compile(r"\b")

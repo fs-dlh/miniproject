@@ -58,6 +58,10 @@
   .pager button:focus-visible { outline: 2px solid #f7f5f0; outline-offset: 2px; }
   .hint { position: fixed; left: 18px; bottom: 18px; color: #b9b3a8; font: 500 .72rem/1.2 var(--mono); z-index: 9; }
 
+  /* page 3 has no closing note: keep the head and lede up, centre the three cards in what is left */
+  #p3 { justify-content: flex-start; }
+  #p3 .row { margin-block: auto; }
+
   @media (max-width: 900px) { .row { grid-template-columns: 1fr; } .step { grid-template-columns: 1fr; gap: .1em; } }
   @media (prefers-reduced-motion: no-preference) {
     .slide.active { animation: fade .25s ease-out; }
@@ -165,10 +169,6 @@
       </div>
     </div>
 
-    <div class="note">
-      <strong>My own mistake, found and fixed:</strong> the record said the plan was written
-      <em>after</em> the result — impossible. I corrected every date from the project's history.
-    </div>
   </section>
 
 </body>

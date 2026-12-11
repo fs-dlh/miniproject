@@ -50,9 +50,13 @@ workflow:
     notes: REQ-006 rewritten to five observable criteria (LAN from another device,
       no Docker, unattended reboot, her data, fits 1 GB); REQ-101 c1 re-homed to the
       home measurement after DEC-027 retired TST-020. Approved.
-  active: design
+  - activity: design
+    completed_at: '2026-12-11T10:55:22Z'
+    notes: 'DES-015/016 + DEC-028: systemd unit under an unprivileged user, idempotent
+      install script, unit hardened by the inline security pass. Design approved;
+      5 inform-tier choices accepted.'
+  active: preview
   pending:
-  - preview
   - tests
   - produce
   - review
@@ -93,4 +97,4 @@ risks:
   mitigation: Measure on the machine, not from the server's numbers; record the real
     figure as the REQ-101 c1 observation for the home target.
 created: '2026-12-11T10:46:15Z'
-updated: '2026-12-11T10:49:27Z'
+updated: '2026-12-11T10:55:22Z'

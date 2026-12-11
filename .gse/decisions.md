@@ -792,3 +792,20 @@ Traces: DES-014, DEC-021.
 - **Reversibility:** High — the script is untouched.
 - **Review trigger:** a defect that only a local container could have caught.
 - **Traces:** derives_from: [DEC-018, DEC-026]; impacts: [TASK-011, test-strategy]. **Status:** accepted · **Decided by:** user
+
+
+---
+
+## DEC-028 — The home instance runs as a systemd service under a dedicated user
+
+- **Sprint:** 7 · **Type:** technology / infrastructure · **Tier:** Gate
+- **Date:** 2026-12-11 · **Activity:** /gse:design
+- **Decision:** `recipebox.service`, a system-level `systemd` unit running `uvicorn` as the unprivileged user `recipebox`, `Restart=on-failure`, enabled at boot; installed by the committed, idempotent `deploy/home/install.sh`.
+- **Context:** `REQ-006` c3 makes `systemctl is-enabled recipebox` the observable for "comes back after a reboot". Something must own that name, run without an administrator's privileges on a LAN-facing port, and survive a crash.
+- **Options considered:** (a) system unit + dedicated user; (b) user unit under her login; (c) `cron @reboot`; (d) `nohup`.
+- **Chosen:** (a).
+- **Excluded alternative:** **b (user unit)** — excluded: a user unit needs lingering enabled to start before login, which is one more silent failure mode on a machine nobody administers. **c/d** — excluded: no restart on crash, and nothing to observe.
+- **Consequence horizon:** **Now:** one unit file and one script to review. **3 months:** the service survives reboots and crashes without her doing anything. **1 year:** if the machine is replaced, the script is the whole migration.
+- **Reversibility:** Low cost.
+- **Review trigger:** a crash the unit fails to restart, or `enable` not surviving an upgrade of `systemd`.
+- **Traces:** derives_from: [REQ-006, DES-015, DES-016]; impacts: [TASK-004]. **Status:** accepted · **Decided by:** agent, offered for acceptance

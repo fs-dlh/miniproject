@@ -3,7 +3,7 @@ gse:
   type: design
   sprint: 7
   branch: gse/sprint-07/integration
-  status: seeded
+  status: approved
   carried_from: 6
   created: "2026-12-11"
   updated: "2026-12-11"
@@ -275,8 +275,69 @@ either (the proposal page is a pure module over the same database)._
 | Deployment configuration | versioned `deploy/coolify.json` + a drift checker | configuration a rebuild depends on must be reviewable and checkable | documenting it in a TCP only (DEC-017) |
 | Test gating | pytest + `--cov-fail-under=87` in the image build; visual suite in its own dependency group | one coverage floor, enforced where the whole suite runs | floor in global `addopts` (DES-005) |
 
+## This sprint's design — the home runtime
+
+No application component is added. What sprint 7 designs is the **runtime that outlives a reboot**, on a 1 GB
+machine nobody administers, which is what `REQ-006` c3 now asks for.
+
+| Component | Responsibility | Files |
+|---|---|---|
+| *unchanged app* | `uvicorn app.main:app`, `DATA_DIR` → her database | `app/` |
+| **systemd unit** `recipebox.service` | start at boot, restart on failure, run unprivileged | `deploy/home/recipebox.service` |
+| **install script** | put code, unit and data in place, idempotently | `deploy/home/install.sh` |
+
+### DES-015 — A system-level `systemd` unit, a dedicated unprivileged user, `Restart=on-failure`
+
+- `ExecStart` runs `uvicorn` from the project's `uv` environment with `--host 0.0.0.0 --port 8000`;
+  `WorkingDirectory` is the install directory; `Environment=DATA_DIR=/var/lib/recipebox`.
+- The unit runs as user `recipebox` (created by the script), not as her login user and not as root: the service
+  listens on the LAN, so it must not carry an administrator's privileges.
+- `Restart=on-failure`, `RestartSec=5`, `WantedBy=multi-user.target`, and the script runs `systemctl enable
+  recipebox` — that `enable` is exactly the observable `REQ-006` c3 names.
+- **Excluded:** `docker` (refused by the card), `cron @reboot` (no restart on crash), `nohup`/screen (dies with
+  the session), a root unit (a LAN service should not run as root).
+
+### DES-016 — The install is a committed, idempotent script, not a list of manual commands
+
+- `deploy/home/install.sh` creates the user and directories, copies the unit, installs the environment, enables
+  and starts the service, and prints the URL. Running it twice changes nothing.
+- Rationale: `REQ-006` c1–c4 are observed *on that machine*, and a manual procedure cannot be re-run to check
+  whether it was done. The script is also the artefact a reviewer reads.
+- **Excluded:** a checklist in `docs/` — it is untestable and drifts; and a `Makefile` target that assumes an
+  already-provisioned host.
+
+## Security Notes
+
+Design-level pass, run **inline** (session length, not spawn availability) — so the same reader wrote and
+audited it; said here rather than implied.
+
+- **The service is unauthenticated on the LAN.** Accepted by the card (`REQ-103` note): home network, sample-free
+  personal data, no accounts. It binds `0.0.0.0`, so any device on that network reaches it — the accepted risk,
+  restated where the decision is made rather than buried.
+- **Unprivileged user, hardened unit.** `recipebox` owns the data directory only; the unit carries
+  `NoNewPrivileges=yes`, `PrivateTmp=yes`, `ProtectSystem=strict` with `ReadWritePaths=/var/lib/recipebox`, so a
+  compromise cannot write outside the data directory.
+- **Data permissions:** `install.sh` sets the data directory `0700` and the database `0600`, owned by `recipebox`.
+- **No secret in this design.** The unit file contains no token, no key; the deploy credentials remain in the
+  operator's environment for the course host only.
+- **Supply chain:** no new runtime dependency — the service runs the same `uv` environment the tests run.
+
 ## Open Questions
 
 _None pending. The three questions of sprint 6 were resolved there (`OQ-004` → `DEC-023`, `OQ-005` → `DEC-024`,
 `OQ-006` → `DEC-025`) and are not carried; `OQ-advisor-2` was resolved by `DEC-006`. Their resolutions are the
 DEC ids; the questions stay in `docs/sprints/sprint-06/design.md`._
+
+## Inform-tier Decisions
+
+Accepted by the user at design closure (2026-12-11T10:55:22Z).
+
+- Data lives in `/var/lib/recipebox`, not in her home directory: one owner for the service and one place a
+  backup can be pointed at.
+- Port `8000` and the unit name `recipebox`, matching what `REQ-006` c3 observes.
+- `RestartSec=5` — long enough not to thrash on a failing start, short enough to be back before a reboot check
+  gives up (60 s).
+- The install script prints the URL on success, because the operator is standing at the machine and that is the
+  one fact she needs to type into her phone.
+- Unit hardening directives were added by the (inline) security pass rather than chosen up front; they are
+  recorded here so their origin is not lost.

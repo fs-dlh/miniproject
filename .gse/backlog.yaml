@@ -140,4 +140,67 @@ tasks:
     implements:
     - REQ-103
   created: '2026-12-10T15:36:44Z'
+- id: TASK-014
+  title: 'Ingredient search: filter by ingredient and match across spellings'
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: end-user
+  origin_ref: INT-002
+  complexity: 2
+  note: 'Request #1. Search already matches ingredients via search_text (REQ-002 c2,
+    TST-008), so this is the refinement: an ingredient-only filter and normalised
+    matching (egg/eggs/2 eggs). It also builds the canonical-ingredient groundwork
+    items 15-17 need.'
+  traces:
+    derives_from:
+    - INT-002
+  created: '2026-12-11T08:55:34Z'
+- id: TASK-015
+  title: Propose recipes for selected ingredients, ranked by match
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: end-user
+  origin_ref: INT-002
+  complexity: 2
+  note: 'Request #3. Match a set of selected ingredients against each recipe, show
+    the best fits and what is missing. No new data, no external service. Depends on
+    the normalisation from TASK-014.'
+  traces:
+    derives_from:
+    - INT-002
+  created: '2026-12-11T08:55:34Z'
+- id: TASK-016
+  title: Recipe cost calculation, after a decision on the ingredient data model
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: end-user
+  origin_ref: INT-002
+  complexity: 4
+  note: 'Request #4. Ingredients are free-text lines ("200 g flour") with no quantity,
+    unit or price fields. Either parse the text (fragile) or restructure into ingredient
+    rows (migration of REQ-001/003, the form, the seed and the tests). Needs OQ-004/OQ-005
+    settled in DESIGN first.'
+  traces:
+    derives_from:
+    - INT-002
+  created: '2026-12-11T08:55:34Z'
+- id: TASK-017
+  title: Similar recipes across languages, once an ingredient vocabulary exists
+  artefact_type: code
+  status: open
+  sprint: null
+  origin: end-user
+  origin_ref: INT-002
+  complexity: 3
+  note: 'Request #2. Similarity by shared ingredients is easy; cross-language matching
+    (flour / farine) needs a canonical ingredient with per-language aliases, or an
+    external translation service that contradicts the card. Blocked on OQ-003 and
+    OQ-006.'
+  traces:
+    derives_from:
+    - INT-002
+  created: '2026-12-11T08:55:34Z'
 updated: '2026-12-10T15:03:05Z'
